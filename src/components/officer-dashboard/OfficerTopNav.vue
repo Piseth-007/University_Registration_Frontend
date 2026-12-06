@@ -4,7 +4,7 @@ import type {
   OfficerNavId,
   OfficerNotificationDropdownItem,
 } from '../../types/admissions'
-import { useI18n } from '../../i18n'
+import LanguageDropdown from '../layout/LanguageDropdown.vue'
 
 defineProps<{
   officerName: string
@@ -29,7 +29,6 @@ const emit = defineEmits<{
   (e: 'logout'): void
 }>()
 
-const { activeLang, setLanguage } = useI18n()
 </script>
 
 <template>
@@ -113,36 +112,8 @@ const { activeLang, setLanguage } = useI18n()
         />
       </div>
 
-      <!-- Language Switcher (KH / EN) -->
-      <div
-        class="inline-flex items-center rounded-[4px] border border-[#E2E4E9] bg-[#F5F6F8] p-0.5 text-[11.5px]"
-        data-no-i18n="true"
-      >
-        <button
-          type="button"
-          class="px-2 py-1 rounded-[3px] transition-colors cursor-pointer"
-          :class="
-            activeLang === 'KH'
-              ? 'bg-[#781D2B] text-white font-semibold'
-              : 'text-[#555555] hover:text-[#781D2B]'
-          "
-          @click="setLanguage('KH')"
-        >
-          ខ្មែរ
-        </button>
-        <button
-          type="button"
-          class="px-2 py-1 rounded-[3px] transition-colors cursor-pointer"
-          :class="
-            activeLang === 'EN'
-              ? 'bg-[#781D2B] text-white font-semibold'
-              : 'text-[#555555] hover:text-[#781D2B]'
-          "
-          @click="setLanguage('EN')"
-        >
-          EN
-        </button>
-      </div>
+      <!-- Language Switcher Dropdown (KH / EN with Flags) -->
+      <LanguageDropdown />
 
       <!-- Notification Icon & Dropdown -->
       <div class="relative">

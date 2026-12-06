@@ -2,6 +2,7 @@
 import type { LanguageCode } from '../../types/admissions'
 import { isStudentAuthenticated, navigateTo, navigateToStudentPortal } from '../../router'
 import { useI18n } from '../../i18n'
+import LanguageDropdown from './LanguageDropdown.vue'
 
 defineProps<{
   activeLang?: LanguageCode
@@ -11,10 +12,9 @@ const emit = defineEmits<{
   (e: 'update:activeLang', lang: LanguageCode): void
 }>()
 
-const { activeLang: globalLang, setLanguage, t } = useI18n()
+const { activeLang: globalLang, t } = useI18n()
 
 function handleSelectLang(lang: LanguageCode) {
-  setLanguage(lang)
   emit('update:activeLang', lang)
 }
 </script>
@@ -45,32 +45,11 @@ function handleSelectLang(lang: LanguageCode) {
           {{ t('Contact Us') }}
         </a>
         <span class="text-[#d5cfc7]">|</span>
-        <div class="inline-flex items-center gap-1.5" data-no-i18n="true">
-          <button
-            type="button"
-            class="px-1 py-0.5 cursor-pointer transition-colors"
-            :class="
-              (activeLang ?? globalLang) === 'KH'
-                ? 'text-crimson font-semibold'
-                : 'text-ink-secondary hover:text-crimson'
-            "
-            @click="handleSelectLang('KH')"
-          >
-            ភាសាខ្មែរ
-          </button>
-          <button
-            type="button"
-            class="px-1 py-0.5 cursor-pointer transition-colors"
-            :class="
-              (activeLang ?? globalLang) === 'EN'
-                ? 'text-crimson font-semibold'
-                : 'text-ink-secondary hover:text-crimson'
-            "
-            @click="handleSelectLang('EN')"
-          >
-            English
-          </button>
-        </div>
+        <LanguageDropdown
+          :model-value="activeLang ?? globalLang"
+          compact
+          @change="handleSelectLang"
+        />
       </div>
     </div>
   </div>
