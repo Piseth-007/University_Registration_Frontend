@@ -1,5 +1,6 @@
 import { computed, ref, type Component } from 'vue'
 import { scrollToSection } from '../utils/helpers'
+import { t } from '../i18n'
 import HomeView from '../views/HomeView.vue'
 import AboutUniversityView from '../views/AboutUniversityView.vue'
 import AcademicBackgroundView from '../views/AcademicBackgroundView.vue'
@@ -12,7 +13,14 @@ import DocumentUploadView from '../views/DocumentUploadView.vue'
 import ExaminationResultsView from '../views/ExaminationResultsView.vue'
 import ExaminationView from '../views/ExaminationView.vue'
 import FacultyMajorView from '../views/FacultyMajorView.vue'
+import GoogleCallbackView from '../views/GoogleCallbackView.vue'
 import HelpSupportView from '../views/HelpSupportView.vue'
+import {
+  authUser,
+  getDefaultRouteForUser,
+  isAuthenticated,
+  logoutWithApi,
+} from '../stores/auth'
 import LoginView from '../views/LoginView.vue'
 import MyProfileView from '../views/MyProfileView.vue'
 import NotificationsView from '../views/NotificationsView.vue'
@@ -31,52 +39,28 @@ export interface RouteRecord {
   requiresAuth?: boolean
 }
 
-const AUTH_STORAGE_KEY = 'urs_student_authenticated'
-const AUTH_EMAIL_STORAGE_KEY = 'urs_student_email'
+export const isStudentAuthenticated = isAuthenticated
 
-export const isStudentAuthenticated = ref<boolean>(
-  typeof window !== 'undefined'
-    ? window.localStorage.getItem(AUTH_STORAGE_KEY) === 'true'
-    : false,
+export const authenticatedStudentEmail = computed<string>(
+  () => authUser.value?.email || '',
 )
 
-export const authenticatedStudentEmail = ref<string>(
-  typeof window !== 'undefined'
-    ? window.localStorage.getItem(AUTH_EMAIL_STORAGE_KEY) || ''
-    : '',
-)
-
-export function loginStudentSession(email?: string): void {
-  isStudentAuthenticated.value = true
-  if (email) {
-    authenticatedStudentEmail.value = email
-  }
-  if (typeof window !== 'undefined') {
-    window.localStorage.setItem(AUTH_STORAGE_KEY, 'true')
-    if (email) {
-      window.localStorage.setItem(AUTH_EMAIL_STORAGE_KEY, email)
-    }
-  }
-  navigateTo('/dashboard')
+export function loginStudentSession(): void {
+  navigateTo(getDefaultRouteForUser(authUser.value))
 }
 
-export function logoutStudentSession(): void {
-  isStudentAuthenticated.value = false
-  authenticatedStudentEmail.value = ''
-  if (typeof window !== 'undefined') {
-    window.localStorage.removeItem(AUTH_STORAGE_KEY)
-    window.localStorage.removeItem(AUTH_EMAIL_STORAGE_KEY)
-  }
+export async function logoutStudentSession(): Promise<void> {
+  await logoutWithApi()
   navigateTo('/login')
 }
 
 /**
- * Navigates to the Student Dashboard if the student is already logged in,
+ * Navigates to the user's portal dashboard if already logged in,
  * or to the Student Login page (/login) if authentication is required first.
  */
 export function navigateToStudentPortal(): void {
   if (isStudentAuthenticated.value) {
-    navigateTo('/dashboard')
+    navigateTo(getDefaultRouteForUser(authUser.value))
   } else {
     navigateTo('/login')
   }
@@ -136,6 +120,12 @@ export const routes: RouteRecord[] = [
     name: 'forgot-password',
     title: 'Reset Your Password — University Registration System',
     component: LoginView,
+  },
+  {
+    path: '/auth/google/callback',
+    name: 'google-callback',
+    title: 'Google Sign-In — University Registration System',
+    component: GoogleCallbackView,
   },
   {
     path: '/dashboard',
@@ -310,7 +300,8 @@ export function navigateTo(target: string): void {
 
   const matched = routes.find((r) => r.path === normalizedPath) ?? routes[0]
   if (matched) {
-    document.title = matched.title
+    ;(document as unknown as { __origTitle?: string }).__origTitle = matched.title
+    document.title = t(matched.title)
   }
 
   if (normalizedHash) {

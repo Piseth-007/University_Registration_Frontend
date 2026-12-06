@@ -12,7 +12,8 @@ import {
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
-import { navigateTo } from '../router'
+import { logoutStudentSession, navigateTo } from '../router'
+import { authUser, userInitials } from '../stores/auth'
 import type {
   OfficerManagedApplicationRecord,
   OfficerManagementInteractionState,
@@ -312,17 +313,17 @@ function handleSelectSidebarModule(id: OfficerNavId) {
       :officer-id="officerProfileSummary.officerId"
       @select="handleSelectSidebarModule"
       @close-mobile="mobileSidebarOpen = false"
-      @logout="navigateTo('/login')"
+      @logout="logoutStudentSession()"
     />
 
     <!-- Right Content Area -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Top Navigation Bar -->
       <OfficerTopNav
-        :officer-name="officerProfileSummary.officerName"
-        :role-title="officerProfileSummary.roleTitle"
+        :officer-name="authUser?.name || officerProfileSummary.officerName"
+        :role-title="authUser?.role?.description || officerProfileSummary.roleTitle"
         :officer-id="officerProfileSummary.officerId"
-        :avatar-initials="officerProfileSummary.avatarInitials"
+        :avatar-initials="authUser ? userInitials : officerProfileSummary.avatarInitials"
         active-section-label="Applications"
         v-model:global-search-query="globalSearchQuery"
         :notifications="notifications"
@@ -347,7 +348,7 @@ function handleSelectSidebarModule(id: OfficerNavId) {
           })
         "
         @select-nav="handleSelectSidebarModule"
-        @logout="navigateTo('/login')"
+        @logout="logoutStudentSession()"
       />
 
       <!-- Main Staff Workspace (Desktop 1440px Frame) -->

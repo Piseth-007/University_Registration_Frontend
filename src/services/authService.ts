@@ -1,0 +1,98 @@
+import { apiRequest } from './api'
+
+export interface AuthRole {
+  id: number
+  name: 'admin' | 'staff' | 'student' | string
+  description?: string | null
+}
+
+export interface AuthUser {
+  id: number
+  name: string
+  email: string
+  role_id: number
+  role?: AuthRole | null
+  google_id?: string | null
+  avatar?: string | null
+  email_verified_at?: string | null
+  created_at?: string
+  updated_at?: string
+}
+
+export interface AuthResponse {
+  message: string
+  user: AuthUser
+  token: string
+}
+
+export interface UserResponse {
+  message: string
+  user: AuthUser
+}
+
+export interface LogoutResponse {
+  message: string
+}
+
+export interface GoogleRedirectResponse {
+  url: string
+}
+
+export interface LoginApiPayload {
+  email: string
+  password: string
+}
+
+export interface RegisterApiPayload {
+  name: string
+  email: string
+  password: string
+  password_confirmation: string
+}
+
+export function loginApi(payload: LoginApiPayload): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/auth/login', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  })
+}
+
+export function registerApi(payload: RegisterApiPayload): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/auth/register', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  })
+}
+
+export function fetchCurrentUserApi(): Promise<UserResponse> {
+  return apiRequest<UserResponse>('/auth/user', {
+    method: 'GET',
+  })
+}
+
+export function logoutApi(): Promise<LogoutResponse> {
+  return apiRequest<LogoutResponse>('/auth/logout', {
+    method: 'POST',
+  })
+}
+
+export function getGoogleAuthUrlApi(): Promise<GoogleRedirectResponse> {
+  return apiRequest<GoogleRedirectResponse>('/auth/google', {
+    method: 'GET',
+    skipAuth: true,
+  })
+}
+
+export function handleGoogleCallbackApi(queryString: string): Promise<AuthResponse> {
+  const normalizedQuery = queryString
+    ? queryString.startsWith('?')
+      ? queryString
+      : `?${queryString}`
+    : ''
+  return apiRequest<AuthResponse>(`/auth/google/callback${normalizedQuery}`, {
+    method: 'GET',
+    skipAuth: true,
+  })
+}

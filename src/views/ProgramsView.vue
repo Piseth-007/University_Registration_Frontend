@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { AcademicProgramItem, DegreeLevel, StudyMode } from '../types/admissions'
+import { computed, onMounted, ref } from 'vue'
+import type {
+  AcademicProgramItem,
+  DegreeLevel,
+  FacultyDirectoryItem,
+  StudyMode,
+} from '../types/admissions'
 import {
   academicProgramsCatalog,
   academicStrengths,
@@ -9,6 +14,12 @@ import {
   facultyDirectoryList,
   studyModeOptions,
 } from '../data/programsPageData'
+import {
+  fetchFacultiesApi,
+  fetchMajorsApi,
+  mapApiFacultyToDirectoryItem,
+  mapApiMajorToProgramItem,
+} from '../services/programService'
 import { filterAcademicPrograms, scrollToSection } from '../utils/helpers'
 
 import ProgramsHeroBanner from '../components/programs/ProgramsHeroBanner.vue'
@@ -24,10 +35,30 @@ const selectedFacultyId = ref<string>('ALL')
 const selectedDegreeLevel = ref<DegreeLevel | 'ALL'>('ALL')
 const selectedStudyMode = ref<StudyMode | 'ALL'>('ALL')
 
-const selectedProgram = ref<AcademicProgramItem>(academicProgramsCatalog[0]!)
+const faculties = ref<FacultyDirectoryItem[]>(facultyDirectoryList)
+const programs = ref<AcademicProgramItem[]>(academicProgramsCatalog)
+const selectedProgram = ref<AcademicProgramItem>(programs.value[0]!)
+
+onMounted(async () => {
+  try {
+    const [facultiesRes, majorsRes] = await Promise.all([
+      fetchFacultiesApi(),
+      fetchMajorsApi(),
+    ])
+    if (facultiesRes.data.length > 0) {
+      faculties.value = facultiesRes.data.map(mapApiFacultyToDirectoryItem)
+    }
+    if (majorsRes.data.length > 0) {
+      programs.value = majorsRes.data.map(mapApiMajorToProgramItem)
+      selectedProgram.value = programs.value[0]!
+    }
+  } catch {
+    // Keep fallback catalog data if backend is unavailable
+  }
+})
 
 const filteredPrograms = computed(() =>
-  filterAcademicPrograms(academicProgramsCatalog, {
+  filterAcademicPrograms(programs.value, {
     searchQuery: searchQuery.value,
     facultyId: selectedFacultyId.value,
     degreeLevel: selectedDegreeLevel.value,
@@ -37,7 +68,7 @@ const filteredPrograms = computed(() =>
 
 function handleSelectFacultyFromDirectory(facultyId: string) {
   selectedFacultyId.value = facultyId
-  const firstMatch = academicProgramsCatalog.find((p) => p.facultyId === facultyId)
+  const firstMatch = programs.value.find((p) => p.facultyId === facultyId)
   if (firstMatch) {
     selectedProgram.value = firstMatch
   }
@@ -62,7 +93,7 @@ function handleViewProgramDetails(prog: AcademicProgramItem) {
     <ProgramsHeroBanner />
     <AcademicOverviewSection :structure-blocks="academicStructureBlocks" />
     <FacultyDirectorySection
-      :faculties="facultyDirectoryList"
+      :faculties="faculties"
       :selected-faculty-id="selectedFacultyId"
       @select-faculty="handleSelectFacultyFromDirectory"
     />
@@ -72,7 +103,7 @@ function handleViewProgramDetails(prog: AcademicProgramItem) {
       v-model:selected-degree-level="selectedDegreeLevel"
       v-model:selected-study-mode="selectedStudyMode"
       :programs="filteredPrograms"
-      :faculties="facultyDirectoryList"
+      :faculties="faculties"
       :degree-levels="degreeLevelOptions"
       :study-modes="studyModeOptions"
       :active-program-id="selectedProgram.id"
@@ -81,7 +112,7 @@ function handleViewProgramDetails(prog: AcademicProgramItem) {
     />
     <ProgramDetailsSection
       :program="selectedProgram"
-      :all-programs="academicProgramsCatalog"
+      :all-programs="programs"
       @select-program="handleViewProgramDetails"
     />
     <WhyStudyWithUsSection :strengths="academicStrengths" />

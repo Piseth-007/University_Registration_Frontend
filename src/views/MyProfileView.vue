@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
 import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
@@ -16,6 +16,8 @@ import {
   dashboardStudentProfile,
 } from '../data/studentDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { authUser, userInitials } from '../stores/auth'
+import { useI18n } from '../i18n'
 import type {
   ChangePasswordFormState,
   DashboardNavId,
@@ -32,7 +34,41 @@ const isEditingContact = ref(false)
 const passwordModalOpen = ref(false)
 const savedSuccessMessage = ref<string | null>(null)
 
+const { activeLang, setLanguage } = useI18n()
+
 const profileData = reactive<StudentProfilePageData>(createInitialStudentProfileData())
+profileData.preferences.language = activeLang.value === 'KH' ? 'Khmer' : 'English'
+
+watch(
+  authUser,
+  (user) => {
+    if (!user) return
+    profileData.summary.fullName = user.name
+    profileData.summary.emailAddress = user.email
+    profileData.personalInfo.fullNameEnglish = user.name
+    profileData.contactInfo.emailAddress = user.email
+    profileData.summary.avatarInitials = userInitials.value
+  },
+  { immediate: true },
+)
+
+watch(activeLang, (lang) => {
+  const mapped = lang === 'KH' ? 'Khmer' : 'English'
+  if (profileData.preferences.language !== mapped) {
+    profileData.preferences.language = mapped
+  }
+})
+
+watch(
+  () => profileData.preferences.language,
+  (prefLang) => {
+    const targetCode = prefLang === 'Khmer' ? 'KH' : 'EN'
+    if (activeLang.value !== targetCode) {
+      setLanguage(targetCode)
+    }
+  },
+)
+
 const backupContactInfo = ref({ ...profileData.contactInfo })
 
 const contactErrors = ref<Record<string, string>>({})
@@ -213,8 +249,8 @@ function handleSidebarSelect(id: DashboardNavId) {
     <div class="flex-1 flex flex-col min-w-0">
       <!-- Top Navigation Bar with Breadcrumb: Student Portal / My Profile -->
       <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
+        :student-name="authUser?.name || dashboardStudentProfile.studentName"
+        :avatar-initials="authUser ? userInitials : dashboardStudentProfile.avatarInitials"
         :applicant-id="dashboardStudentProfile.applicantId"
         :unread-count="3"
         active-section-label="My Profile"

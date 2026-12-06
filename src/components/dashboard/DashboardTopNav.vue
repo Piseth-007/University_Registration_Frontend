@@ -2,6 +2,7 @@
 import { ref } from 'vue'
 import { logoutStudentSession, navigateTo } from '../../router'
 import type { DashboardNavId } from '../../types/admissions'
+import { useI18n } from '../../i18n'
 
 defineProps<{
   studentName: string
@@ -21,6 +22,7 @@ const emit = defineEmits<{
 }>()
 
 const profileDropdownOpen = ref(false)
+const { activeLang, setLanguage } = useI18n()
 </script>
 
 <template>
@@ -167,6 +169,37 @@ const profileDropdownOpen = ref(false)
           class="w-full pl-9 pr-3 py-1.5 text-[13px] text-[#252525] bg-[#F5F6F8] border border-[#E0E2E7] rounded-[4px] focus:bg-white focus:border-[#781D2B] focus:outline-none transition-colors"
           @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
         />
+      </div>
+
+      <!-- Language Switcher (KH / EN) -->
+      <div
+        class="inline-flex items-center rounded-[4px] border border-[#E2E4E9] bg-[#F5F6F8] p-0.5 text-[11.5px]"
+        data-no-i18n="true"
+      >
+        <button
+          type="button"
+          class="px-2 py-1 rounded-[3px] transition-colors cursor-pointer"
+          :class="
+            activeLang === 'KH'
+              ? 'bg-[#781D2B] text-white font-semibold'
+              : 'text-[#555555] hover:text-[#781D2B]'
+          "
+          @click="setLanguage('KH')"
+        >
+          ខ្មែរ
+        </button>
+        <button
+          type="button"
+          class="px-2 py-1 rounded-[3px] transition-colors cursor-pointer"
+          :class="
+            activeLang === 'EN'
+              ? 'bg-[#781D2B] text-white font-semibold'
+              : 'text-[#555555] hover:text-[#781D2B]'
+          "
+          @click="setLanguage('EN')"
+        >
+          EN
+        </button>
       </div>
 
       <!-- Notification Icon with Unread Indicator -->

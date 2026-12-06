@@ -11,7 +11,8 @@ import {
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
-import { navigateTo } from '../router'
+import { logoutStudentSession, navigateTo } from '../router'
+import { authUser, userInitials } from '../stores/auth'
 import type {
   OfficerApplicationRecord,
   OfficerApplicationStatus,
@@ -174,17 +175,17 @@ function handleSelectModule(moduleId: OfficerNavId) {
       :officer-id="officerProfileSummary.officerId"
       @select="handleSelectModule"
       @close-mobile="mobileSidebarOpen = false"
-      @logout="navigateTo('/login')"
+      @logout="logoutStudentSession()"
     />
 
     <!-- Right Content Area: Top Nav + Main Dashboard + Footer -->
     <div class="flex-1 flex flex-col min-w-0">
       <!-- 2. Top Navigation Bar -->
       <OfficerTopNav
-        :officer-name="officerProfileSummary.officerName"
-        :role-title="officerProfileSummary.roleTitle"
+        :officer-name="authUser?.name || officerProfileSummary.officerName"
+        :role-title="authUser?.role?.description || officerProfileSummary.roleTitle"
         :officer-id="officerProfileSummary.officerId"
-        :avatar-initials="officerProfileSummary.avatarInitials"
+        :avatar-initials="authUser ? userInitials : officerProfileSummary.avatarInitials"
         :active-section-label="activeSectionLabel"
         v-model:global-search-query="globalSearchQuery"
         :notifications="notifications"
@@ -205,7 +206,7 @@ function handleSelectModule(moduleId: OfficerNavId) {
         "
         @mark-all-notifications-read="handleMarkAllNotificationsRead"
         @select-nav="handleSelectModule"
-        @logout="navigateTo('/login')"
+        @logout="logoutStudentSession()"
       />
 
       <!-- Main Staff Administration Workspace (Desktop 1440px Frame) -->

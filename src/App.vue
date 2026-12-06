@@ -1,15 +1,16 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import type { LanguageCode, NavItem } from './types/admissions'
+import type { NavItem } from './types/admissions'
 import { navItems } from './data/admissionsData'
 import { useRoute } from './router'
+import { useI18n } from './i18n'
 
 import TopUtilityBar from './components/layout/TopUtilityBar.vue'
 import BrandHeader from './components/layout/BrandHeader.vue'
 import MainNavbar from './components/layout/MainNavbar.vue'
 import SiteFooter from './components/layout/SiteFooter.vue'
 
-const activeLang = ref<LanguageCode>('EN')
+const { activeLang, setLanguage } = useI18n()
 const selectedSectionId = ref<string>('home')
 
 const { path, matchedRoute } = useRoute()
@@ -50,7 +51,7 @@ function handleNavSelect(item: NavItem) {
 <template>
   <div id="top" class="page-wrapper">
     <template v-if="!isPortalLayout">
-      <TopUtilityBar v-model:active-lang="activeLang" />
+      <TopUtilityBar :active-lang="activeLang" @update:active-lang="setLanguage" />
       <BrandHeader />
       <MainNavbar
         :items="navItems"

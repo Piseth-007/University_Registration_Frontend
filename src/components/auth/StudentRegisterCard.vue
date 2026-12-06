@@ -1,6 +1,12 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
-import { loginStudentSession } from '../../router'
+import { navigateTo } from '../../router'
+import { ApiError } from '../../services/api'
+import {
+  getDefaultRouteForUser,
+  redirectToGoogleOAuth,
+  registerWithApi,
+} from '../../stores/auth'
 import type { AuthScreenMode, StudentRegisterPayload } from '../../types/admissions'
 import { validateRegisterForm } from '../../utils/helpers'
 import AuthFooterLinks from './AuthFooterLinks.vue'
@@ -25,7 +31,10 @@ const form = reactive<StudentRegisterPayload>({
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
 const submitted = ref(false)
+const isSubmitting = ref(false)
+const isGoogleLoading = ref(false)
 const registerSuccess = ref(false)
+const apiError = ref('')
 const fieldErrors = ref<Partial<Record<keyof StudentRegisterPayload, string>>>({})
 
 watch(
@@ -48,19 +57,61 @@ watch(
   { immediate: true },
 )
 
-function handleSubmit() {
+async function handleSubmit() {
   submitted.value = true
   registerSuccess.value = false
+  apiError.value = ''
   const errors = validateRegisterForm(form)
   fieldErrors.value = errors
 
-  if (Object.keys(errors).length === 0) {
+  if (Object.keys(errors).length > 0) {
+    return
+  }
+
+  isSubmitting.value = true
+  try {
+    const response = await registerWithApi({
+      name: form.fullName,
+      email: form.email,
+      password: form.password,
+      password_confirmation: form.confirmPassword,
+    })
     registerSuccess.value = true
-    loginStudentSession(form.email)
+    navigateTo(getDefaultRouteForUser(response.user))
+  } catch (error) {
+    if (error instanceof ApiError) {
+      apiError.value = error.message
+      if (error.errors) {
+        const mappedErrors: Partial<Record<keyof StudentRegisterPayload, string>> = {}
+        if (error.errors.name?.[0]) mappedErrors.fullName = error.errors.name[0]
+        if (error.errors.email?.[0]) mappedErrors.email = error.errors.email[0]
+        if (error.errors.password?.[0]) mappedErrors.password = error.errors.password[0]
+        fieldErrors.value = mappedErrors
+      }
+    } else {
+      apiError.value = 'Registration failed. Please try again.'
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+async function handleGoogleRegister() {
+  apiError.value = ''
+  isGoogleLoading.value = true
+  try {
+    await redirectToGoogleOAuth()
+  } catch (error) {
+    apiError.value =
+      error instanceof ApiError
+        ? error.message
+        : 'Unable to start Google Sign-In. Please try again.'
+    isGoogleLoading.value = false
   }
 }
 
 function clearFieldError(field: keyof StudentRegisterPayload) {
+  apiError.value = ''
   if (fieldErrors.value[field]) {
     const next = { ...fieldErrors.value }
     delete next[field]
@@ -110,6 +161,33 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
       <p class="text-[14px] text-[#555555] mt-1.5 leading-relaxed">
         Register an account to begin your university application.
       </p>
+    </div>
+
+    <!-- Error Notification Banner -->
+    <div
+      v-if="apiError"
+      role="alert"
+      class="mb-5 p-3.5 rounded-[2px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] flex items-start gap-2.5"
+    >
+      <svg
+        width="17"
+        height="17"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        class="shrink-0 mt-0.5"
+      >
+        <circle cx="12" cy="12" r="10" />
+        <line x1="12" y1="8" x2="12" y2="12" />
+        <line x1="12" y1="16" x2="12.01" y2="16" />
+      </svg>
+      <div>
+        <p class="font-semibold">Registration failed</p>
+        <p class="text-[12px] mt-0.5">{{ apiError }}</p>
+      </div>
     </div>
 
     <!-- Success Notification Banner -->
@@ -416,7 +494,10 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
             class="text-[11.5px] flex items-center gap-1 min-h-[18px]"
             :class="fieldErrors.password ? 'text-[#B91C1C] font-medium' : 'text-[#6B7280]'"
           >
-            <span>{{ fieldErrors.password || 'At least 8 characters.' }}</span>
+            <span>{{
+              fieldErrors.password ||
+              'Min 8 chars with uppercase, lowercase, number & symbol.'
+            }}</span>
           </p>
         </div>
 
@@ -533,10 +614,12 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
       <!-- Burgundy Create Account Button -->
       <button
         type="submit"
-        class="w-full mt-1 py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14px] rounded-[2px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+        :disabled="isSubmitting || isGoogleLoading"
+        class="w-full mt-1 py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-[14px] rounded-[2px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
       >
         <!-- Lucide UserPlus icon -->
         <svg
+          v-if="!isSubmitting"
           width="16"
           height="16"
           viewBox="0 0 24 24"
@@ -552,7 +635,42 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
           <line x1="19" x2="19" y1="8" y2="14" />
           <line x1="22" x2="16" y1="11" y2="11" />
         </svg>
-        <span>Create Account</span>
+        <span>{{ isSubmitting ? 'Creating Account...' : 'Create Account' }}</span>
+      </button>
+
+      <!-- Divider -->
+      <div class="relative flex items-center py-0.5">
+        <div class="flex-grow border-t border-[#EBECEF]"></div>
+        <span class="shrink mx-3 text-[12px] text-[#6B7280]">or</span>
+        <div class="flex-grow border-t border-[#EBECEF]"></div>
+      </div>
+
+      <!-- Google OAuth Button -->
+      <button
+        type="button"
+        :disabled="isSubmitting || isGoogleLoading"
+        class="w-full py-2.5 px-4 bg-white hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed text-[#252525] font-semibold text-[13.5px] border border-[#D1D5DB] rounded-[2px] transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+        @click="handleGoogleRegister"
+      >
+        <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">
+          <path
+            fill="#4285F4"
+            d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"
+          />
+          <path
+            fill="#34A853"
+            d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"
+          />
+          <path
+            fill="#FBBC05"
+            d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"
+          />
+          <path
+            fill="#EA4335"
+            d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"
+          />
+        </svg>
+        <span>{{ isGoogleLoading ? 'Redirecting to Google...' : 'Continue with Google' }}</span>
       </button>
     </form>
 

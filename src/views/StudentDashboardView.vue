@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import ApplicationProgressCard from '../components/dashboard/ApplicationProgressCard.vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import DashboardMainContent from '../components/dashboard/DashboardMainContent.vue'
@@ -19,6 +19,7 @@ import {
   initialDashboardChecklist,
 } from '../data/studentDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { authUser, userInitials } from '../stores/auth'
 import type {
   DashboardNavId,
   DashboardNotificationItem,
@@ -28,8 +29,19 @@ const activeSidebarId = ref<DashboardNavId>('dashboard')
 const mobileSidebarOpen = ref(false)
 const searchQuery = ref('')
 
-// Editable Student Name
-const studentName = ref<string>(dashboardStudentProfile.studentNamePlaceholder)
+// Editable Student Name (synced with authenticated user when available)
+const studentName = ref<string>(
+  authUser.value?.name || dashboardStudentProfile.studentNamePlaceholder,
+)
+
+watch(
+  () => authUser.value?.name,
+  (newName) => {
+    if (newName) {
+      studentName.value = newName
+    }
+  },
+)
 
 // Interactive Notifications state
 const notifications = ref<DashboardNotificationItem[]>(
@@ -122,9 +134,11 @@ function handleManageApplication() {
       <!-- 2. Top Navigation Bar -->
       <DashboardTopNav
         :student-name="
-          studentName === '[Student Name]' ? dashboardStudentProfile.studentName : studentName
+          studentName === '[Student Name]'
+            ? authUser?.name || dashboardStudentProfile.studentName
+            : studentName
         "
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
+        :avatar-initials="authUser ? userInitials : dashboardStudentProfile.avatarInitials"
         :applicant-id="dashboardStudentProfile.applicantId"
         :unread-count="unreadCount"
         :active-section-label="activeSectionLabel"
