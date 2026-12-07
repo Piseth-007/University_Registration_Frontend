@@ -46,6 +46,8 @@ const emit = defineEmits<{
             <img
               :src="fac.image"
               :alt="fac.name"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover block"
             />
             <span

@@ -12,13 +12,15 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
-import { authUser, userInitials } from '../stores/auth'
+import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerApplicationRecord,
   OfficerApplicationStatus,
   OfficerDashboardInteractionState,
   OfficerNavId,
   OfficerNotificationDropdownItem,
+  OfficerStatCardItem,
+  OfficerStatusDistributionItem,
 } from '../types/admissions'
 
 const activeSidebarId = ref<OfficerNavId>('dashboard')
@@ -39,10 +41,97 @@ const notifications = ref<OfficerNotificationDropdownItem[]>(
 
 const tableSearchQuery = ref('')
 const statusFilter = ref('All')
-const facultyFilter = ref('All Faculties')
+const facultyFilter = ref(assignedStaffFaculty.value)
 const sortDirection = ref<'newest' | 'oldest'>('newest')
 const currentPage = ref(1)
 const pageSize = 5
+
+// Applications strictly scoped to this staff officer's assigned faculty
+const facultyScopedApplications = computed(() =>
+  applications.value.filter(
+    (app) => app.faculty.toLowerCase() === assignedStaffFaculty.value.toLowerCase(),
+  ),
+)
+
+const scopedStatCards = computed<OfficerStatCardItem[]>(() => {
+  const list = facultyScopedApplications.value
+  const total = list.length
+  const submitted = list.filter((a) => a.status === 'Submitted').length
+  const underReview = list.filter((a) => a.status === 'Under Review').length
+  const pending = submitted + underReview
+  const correction = list.filter((a) => a.status === 'Need Correction').length
+  const approved = list.filter((a) => a.status === 'Approved').length
+  const pct = total > 0 ? Math.round((approved / total) * 100) : 0
+
+  return [
+    {
+      id: 'stat-total',
+      label: 'Faculty Applications',
+      value: String(total),
+      trendText: `${assignedStaffFaculty.value} (${academicYear.value})`,
+      icon: 'total',
+      accentTone: 'burgundy',
+    },
+    {
+      id: 'stat-pending',
+      label: 'Pending Review',
+      value: String(pending),
+      trendText: `${submitted} Submitted • ${underReview} Under Review`,
+      icon: 'pending',
+      accentTone: 'amber',
+    },
+    {
+      id: 'stat-correction',
+      label: 'Need Correction',
+      value: String(correction),
+      trendText: 'Awaiting applicant re-upload',
+      icon: 'correction',
+      accentTone: 'orange',
+    },
+    {
+      id: 'stat-approved',
+      label: 'Approved Applications',
+      value: String(approved),
+      trendText: `${pct}% of ${assignedStaffFaculty.value} intake`,
+      icon: 'approved',
+      accentTone: 'green',
+    },
+  ]
+})
+
+const scopedStatusDistribution = computed<OfficerStatusDistributionItem[]>(() => {
+  const list = facultyScopedApplications.value
+  const total = Math.max(1, list.length)
+  const statuses: Array<{ status: OfficerStatusDistributionItem['status']; colorHex: string }> = [
+    { status: 'Approved', colorHex: '#166534' },
+    { status: 'Submitted', colorHex: '#781D2B' },
+    { status: 'Under Review', colorHex: '#B43E52' },
+    { status: 'Need Correction', colorHex: '#D97706' },
+    { status: 'Rejected', colorHex: '#991B1B' },
+  ]
+  return statuses.map((s) => {
+    const count = list.filter((a) => a.status === s.status).length
+    return {
+      status: s.status,
+      count,
+      percentage: Math.round((count / total) * 1000) / 10,
+      colorHex: s.colorHex,
+    }
+  })
+})
+
+const scopedMajorBreakdown = computed(() => {
+  const counts = new Map<string, number>()
+  for (const app of facultyScopedApplications.value) {
+    counts.set(app.major, (counts.get(app.major) ?? 0) + 1)
+  }
+  const entries = Array.from(counts.entries()).map(([majorName, count]) => ({
+    majorName,
+    count,
+  }))
+  const maxScale = Math.max(1, ...entries.map((e) => e.count))
+  return entries.map((e) => ({ ...e, maxScale }))
+})
 
 const isEmptyApplicationsDemo = ref(false)
 const isNoPendingTasksDemo = ref(false)
@@ -58,11 +147,9 @@ const filteredApplications = computed(() => {
     tableSearchQuery.value.trim() || globalSearchQuery.value.trim()
   ).toLowerCase()
 
-  const list = applications.value.filter((app) => {
+  const list = facultyScopedApplications.value.filter((app) => {
     const matchesStatus =
       statusFilter.value === 'All' || app.status === statusFilter.value
-    const matchesFaculty =
-      facultyFilter.value === 'All Faculties' || app.faculty === facultyFilter.value
     const matchesSearch =
       !combinedQuery ||
       app.applicationId.toLowerCase().includes(combinedQuery) ||
@@ -70,7 +157,7 @@ const filteredApplications = computed(() => {
       app.faculty.toLowerCase().includes(combinedQuery) ||
       app.major.toLowerCase().includes(combinedQuery)
 
-    return matchesStatus && matchesFaculty && matchesSearch
+    return matchesStatus && matchesSearch
   })
 
   return [...list].sort((a, b) =>
@@ -158,6 +245,22 @@ function handleSelectModule(moduleId: OfficerNavId) {
   }
   if (moduleId === 'applications') {
     navigateTo('/officer-applications')
+    return
+  }
+  if (moduleId === 'document-verification') {
+    navigateTo('/officer-documents')
+    return
+  }
+  if (moduleId === 'admission-decisions') {
+    navigateTo('/officer-decisions')
+    return
+  }
+  if (moduleId === 'notifications') {
+    navigateTo('/officer-notifications')
+    return
+  }
+  if (moduleId === 'my-profile') {
+    navigateTo('/officer-profile')
     return
   }
   activeSidebarId.value = moduleId
@@ -253,6 +356,11 @@ function handleSelectModule(moduleId: OfficerNavId) {
           v-model:academic-year="academicYear"
           v-model:date-filter="dateFilter"
           :active-state="activeState"
+          :assigned-faculty="assignedStaffFaculty"
+          :stat-cards="scopedStatCards"
+          :status-distribution="scopedStatusDistribution"
+          :total-count="facultyScopedApplications.length"
+          :major-breakdown="scopedMajorBreakdown"
           @select-state="handleSelectState"
         />
 

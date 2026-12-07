@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { profileStatePresets } from '../../data/myProfilePageData'
 import type {
   ProfileInteractionState,
   StudentProfilePageData,
@@ -42,33 +41,6 @@ const emit = defineEmits<{
           <p class="text-[14px] text-[#555555] mt-1.5">
             {{ profileData.pageSubtitle }}
           </p>
-        </div>
-
-        <!-- 9. Interaction States Preview Toolbar -->
-        <div class="flex flex-col sm:items-end gap-2 shrink-0">
-          <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
-            Interaction State Preview
-          </span>
-          <div
-            class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
-            role="group"
-            aria-label="Profile Interaction States"
-          >
-            <button
-              v-for="preset in profileStatePresets"
-              :key="preset.id"
-              type="button"
-              class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
-              :class="
-                activeState === preset.id
-                  ? 'bg-[#781D2B] text-white shadow-2xs'
-                  : 'text-[#252525] hover:text-[#781D2B]'
-              "
-              @click="emit('select-state', preset.id)"
-            >
-              {{ preset.label }}
-            </button>
-          </div>
         </div>
       </div>
 

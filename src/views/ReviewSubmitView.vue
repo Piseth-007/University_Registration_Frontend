@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import ApplicationStepBanner from '../components/personal-info/ApplicationStepBanner.vue'
 import ApplicationOverviewCard from '../components/review-submit/ApplicationOverviewCard.vue'
 import DeclarationAndSubmitActions from '../components/review-submit/DeclarationAndSubmitActions.vue'
@@ -15,11 +12,7 @@ import {
   createInitialReviewSummaryData,
   reviewSubmitStepIndicator,
 } from '../data/reviewSubmitPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
+import { navigateTo } from '../router'
 import type {
   DashboardNavId,
   ReviewApplicationSummaryData,
@@ -28,8 +21,6 @@ import type {
 } from '../types/admissions'
 
 const activeSidebarId = ref<DashboardNavId>('my-application')
-const mobileSidebarOpen = ref(false)
-const searchQuery = ref('')
 
 const summaryData = reactive<ReviewApplicationSummaryData>(createInitialReviewSummaryData())
 const documentRows = ref<ReviewDocumentTableRow[]>(createInitialReviewDocumentRows())
@@ -198,38 +189,8 @@ function handleSidebarSelect(id: DashboardNavId) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 1. Left Sidebar Navigation (My Application highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header with Breadcrumbs, Notifications & Student Profile -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="2"
-        active-section-label="My Application"
-        page-title="My Application — Manage & Review"
-        :breadcrumb-trail="[
-          { label: 'Dashboard', route: '/dashboard' },
-          { label: 'My Application' },
-        ]"
-        v-model:search-query="searchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 2. Application Progress (Step 5 of 5 — Review & Submit Active) -->
         <ApplicationStepBanner
           :steps="reviewSubmitStepIndicator"
@@ -292,59 +253,37 @@ function handleSidebarSelect(id: DashboardNavId) {
             @request-submit="handleRequestSubmit"
           />
         </template>
-      </main>
+          </main>
 
-      <!-- 11. Submission Confirmation Modal -->
-      <SubmissionConfirmationModal
-        :open="confirmModalOpen"
-        :reference-number="summaryData.overview.referenceNumber"
-        :applicant-name="summaryData.overview.applicantName"
-        :selected-major="summaryData.facultyMajor.selectedMajor"
-        @cancel="confirmModalOpen = false"
-        @confirm-submit="handleConfirmSubmit"
-      />
+    <SubmissionConfirmationModal
+      :open="confirmModalOpen"
+      :reference-number="summaryData.overview.referenceNumber"
+      :applicant-name="summaryData.overview.applicantName"
+      :selected-major="summaryData.facultyMajor.selectedMajor"
+      @cancel="confirmModalOpen = false"
+      @confirm-submit="handleConfirmSubmit"
+    />
 
-      <!-- Document Row View Modal -->
-      <div
-        v-if="previewDocumentRow"
-        role="dialog"
-        aria-modal="true"
-        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-        @click.self="previewDocumentRow = null"
-      >
-        <div class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[480px] w-full overflow-hidden">
-          <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
-            <h3 class="text-[16px] font-bold">{{ previewDocumentRow.documentName }}</h3>
-            <button
-              type="button"
-              class="p-1 text-white/85 hover:text-white cursor-pointer"
-              @click="previewDocumentRow = null"
-            >
-              ✕
-            </button>
-          </div>
-          <div class="p-6 text-center space-y-2">
-            <p class="text-[14px] font-bold text-[#252525]">
-              {{ previewDocumentRow.uploadedFile }}
-            </p>
-            <p class="text-[12.5px] text-[#6B7280]">
-              Type: {{ previewDocumentRow.fileType }} • Size: {{ previewDocumentRow.fileSize }} • Status: {{ previewDocumentRow.status }}
-            </p>
-          </div>
-          <div class="px-6 py-3 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end">
-            <button
-              type="button"
-              class="px-4 py-1.75 rounded-[4px] bg-[#781D2B] text-white text-[12.5px] font-semibold cursor-pointer"
-              @click="previewDocumentRow = null"
-            >
-              Close
-            </button>
-          </div>
+    <div
+      v-if="previewDocumentRow"
+      role="dialog"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+      @click.self="previewDocumentRow = null"
+    >
+      <div class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[480px] w-full overflow-hidden">
+        <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
+          <h3 class="text-[16px] font-bold">{{ previewDocumentRow.documentName }}</h3>
+          <button type="button" class="p-1 text-white/85 hover:text-white cursor-pointer" @click="previewDocumentRow = null">✕</button>
+        </div>
+        <div class="p-6 text-center space-y-2">
+          <p class="text-[14px] font-bold text-[#252525]">{{ previewDocumentRow.uploadedFile }}</p>
+          <p class="text-[12.5px] text-[#6B7280]">Type: {{ previewDocumentRow.fileType }} • Size: {{ previewDocumentRow.fileSize }} • Status: {{ previewDocumentRow.status }}</p>
+        </div>
+        <div class="px-6 py-3 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end">
+          <button type="button" class="px-4 py-1.75 rounded-[4px] bg-[#781D2B] text-white text-[12.5px] font-semibold cursor-pointer" @click="previewDocumentRow = null">Close</button>
         </div>
       </div>
-
-      <!-- Portal Footer -->
-      <DashboardFooter />
     </div>
   </div>
 </template>

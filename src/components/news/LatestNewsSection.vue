@@ -86,6 +86,8 @@ const emit = defineEmits<{
             <img
               :src="item.image"
               :alt="item.title"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover block"
             />
             <span

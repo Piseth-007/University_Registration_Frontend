@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import FacultyMajorFormActions from '../components/faculty-major/FacultyMajorFormActions.vue'
 import PortalFacultyCardGrid from '../components/faculty-major/PortalFacultyCardGrid.vue'
 import PortalProgramSelectionList from '../components/faculty-major/PortalProgramSelectionList.vue'
@@ -14,11 +11,7 @@ import {
   portalFacultyCards,
   portalMajorPrograms,
 } from '../data/facultyMajorPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
+import { navigateTo } from '../router'
 import type {
   DashboardNavId,
   PortalDegreeLevel,
@@ -28,8 +21,6 @@ import type {
 import { filterPortalMajorPrograms } from '../utils/helpers'
 
 const activeSidebarId = ref<DashboardNavId>('faculty-major')
-const mobileSidebarOpen = ref(false)
-const topNavSearchQuery = ref('')
 
 // Filter states
 const searchQuery = ref('')
@@ -164,39 +155,8 @@ function handleSidebarSelect(id: DashboardNavId) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 1. Left Sidebar Navigation (Faculty & Major highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header with Breadcrumbs, Notifications & Student Profile -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="2"
-        active-section-label="Faculty & Major"
-        page-title="Faculty & Major"
-        :breadcrumb-trail="[
-          { label: 'Dashboard', route: '/dashboard' },
-          { label: 'My Application', route: '/my-application' },
-          { label: 'Faculty & Major' },
-        ]"
-        v-model:search-query="topNavSearchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 2. Application Progress (Step 3 of 5 — Faculty & Major Active) -->
         <ApplicationStepBanner
           :steps="facultyMajorStepIndicator"
@@ -247,10 +207,6 @@ function handleSidebarSelect(id: DashboardNavId) {
           @save-draft="handleSaveDraft"
           @continue="handleContinue"
         />
-      </main>
-
-      <!-- 9. Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

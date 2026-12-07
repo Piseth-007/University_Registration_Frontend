@@ -21,14 +21,20 @@ export const officerProfileSummary = {
 }
 
 export const officerSidebarItems: OfficerSidebarItem[] = [
-  { id: 'dashboard', label: '1. Dashboard' },
-  { id: 'applications', label: '2. Applications', badge: '320' },
-  { id: 'document-verification', label: '3. Document Verification', badge: '85' },
-  { id: 'admission-decisions', label: '4. Admission Decisions' },
-  { id: 'student-directory', label: '5. Student Directory' },
-  { id: 'reports', label: '6. Reports' },
-  { id: 'notifications', label: '7. Notifications', badge: '4' },
-  { id: 'my-profile', label: '8. My Profile' },
+  { id: 'dashboard', label: 'Dashboard' },
+  { id: 'applications', label: 'Applications', badge: '320' },
+  { id: 'document-verification', label: 'Document Verification', badge: '85' },
+  { id: 'admission-decisions', label: 'Admission Decisions' },
+  { id: 'notifications', label: 'Notifications', badge: '4' },
+  { id: 'my-profile', label: 'My Profile' },
+]
+
+export const adminSidebarItems: OfficerSidebarItem[] = [
+  { id: 'reports', label: 'Overview & Reports' },
+  { id: 'admin-programs', label: 'Faculties & Majors' },
+  { id: 'admin-users', label: 'Staff & Student Users' },
+  { id: 'admin-settings', label: 'Intake & Publishing' },
+  { id: 'admin-audit', label: 'Audit Logs' },
 ]
 
 export const officerInteractionStatePresets: Array<{

@@ -13,7 +13,7 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
-import { authUser, userInitials } from '../stores/auth'
+import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerManagedApplicationRecord,
   OfficerManagementInteractionState,
@@ -41,7 +41,7 @@ const drawerRecord = ref<OfficerManagedApplicationRecord | null>(null)
 const searchQuery = ref('')
 const statusFilter = ref('All Statuses')
 const academicYearFilter = ref('All Years')
-const facultyFilter = ref('All Faculties')
+const facultyFilter = ref(assignedStaffFaculty.value)
 const majorFilter = ref('All Majors')
 const dateRangeFilter = ref('All Submission Dates')
 
@@ -55,17 +55,22 @@ const confirmActionTitle = ref('Confirm Application Review Completion')
 const confirmActionDescription = ref('')
 const pendingCompleteRecord = ref<OfficerManagedApplicationRecord | null>(null)
 
+// Strictly scope records to this staff officer's assigned faculty
+const facultyScopedRecords = computed(() =>
+  records.value.filter(
+    (r) => r.faculty.toLowerCase() === assignedStaffFaculty.value.toLowerCase(),
+  ),
+)
+
 const filteredRecords = computed(() => {
   const q = (searchQuery.value.trim() || globalSearchQuery.value.trim()).toLowerCase()
 
-  const list = records.value.filter((r) => {
+  const list = facultyScopedRecords.value.filter((r) => {
     const matchesStatus =
       statusFilter.value === 'All Statuses' || r.status === statusFilter.value
     const matchesYear =
       academicYearFilter.value === 'All Years' ||
       r.academicYear === academicYearFilter.value
-    const matchesFaculty =
-      facultyFilter.value === 'All Faculties' || r.faculty === facultyFilter.value
     const matchesMajor =
       majorFilter.value === 'All Majors' || r.major === majorFilter.value
 
@@ -78,13 +83,7 @@ const filteredRecords = computed(() => {
       r.faculty.toLowerCase().includes(q) ||
       r.major.toLowerCase().includes(q)
 
-    return (
-      matchesStatus &&
-      matchesYear &&
-      matchesFaculty &&
-      matchesMajor &&
-      matchesSearch
-    )
+    return matchesStatus && matchesYear && matchesMajor && matchesSearch
   })
 
   return [...list].sort((a, b) => {
@@ -274,19 +273,24 @@ function handleConfirmAction() {
   pendingCompleteRecord.value = null
 }
 
+function openApplicationDetail(record: OfficerManagedApplicationRecord) {
+  navigateTo(`/officer-application-detail?id=${encodeURIComponent(record.applicationId)}`)
+}
+
 function handleQuickAction(
   record: OfficerManagedApplicationRecord,
   action: 'start-review' | 'assign' | 'request-correction' | 'mark-complete' | 'history',
 ) {
   if (action === 'start-review') {
     handleStartReview(record)
+    openApplicationDetail(record)
     return
   }
   if (action === 'mark-complete') {
     handleRequestMarkComplete(record)
     return
   }
-  drawerRecord.value = record
+  openApplicationDetail(record)
 }
 
 function handleSelectSidebarModule(id: OfficerNavId) {
@@ -296,6 +300,22 @@ function handleSelectSidebarModule(id: OfficerNavId) {
   }
   if (id === 'applications') {
     navigateTo('/officer-applications')
+    return
+  }
+  if (id === 'document-verification') {
+    navigateTo('/officer-documents')
+    return
+  }
+  if (id === 'admission-decisions') {
+    navigateTo('/officer-decisions')
+    return
+  }
+  if (id === 'notifications') {
+    navigateTo('/officer-notifications')
+    return
+  }
+  if (id === 'my-profile') {
+    navigateTo('/officer-profile')
     return
   }
   activeSidebarId.value = id
@@ -388,7 +408,7 @@ function handleSelectSidebarModule(id: OfficerNavId) {
           @bulk-export="handleBulkExport"
           @sort-by="handleSortBy"
           @change-page="currentPage = $event"
-          @open-detail-drawer="drawerRecord = $event"
+          @open-detail-drawer="openApplicationDetail($event)"
           @quick-action="handleQuickAction"
           @reset-filters="handleResetFilters"
         />

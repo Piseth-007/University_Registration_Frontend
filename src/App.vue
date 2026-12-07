@@ -8,6 +8,7 @@ import { useI18n } from './i18n'
 import TopUtilityBar from './components/layout/TopUtilityBar.vue'
 import BrandHeader from './components/layout/BrandHeader.vue'
 import MainNavbar from './components/layout/MainNavbar.vue'
+import StudentActivityNav from './components/layout/StudentActivityNav.vue'
 import SiteFooter from './components/layout/SiteFooter.vue'
 
 const { activeLang, setLanguage } = useI18n()
@@ -26,21 +27,26 @@ const currentNavId = computed(() => {
 
 const isPortalLayout = computed(
   () =>
-    matchedRoute.value.path === '/dashboard' ||
-    matchedRoute.value.path === '/my-application' ||
-    matchedRoute.value.path === '/application-status' ||
-    matchedRoute.value.path === '/personal-information' ||
-    matchedRoute.value.path === '/academic-background' ||
-    matchedRoute.value.path === '/faculty-major' ||
-    matchedRoute.value.path === '/documents' ||
-    matchedRoute.value.path === '/review-submit' ||
-    matchedRoute.value.path === '/examination' ||
-    matchedRoute.value.path === '/examination-results' ||
-    matchedRoute.value.path === '/notifications' ||
-    matchedRoute.value.path === '/my-profile' ||
-    matchedRoute.value.path === '/help-support' ||
-    matchedRoute.value.path === '/officer-dashboard' ||
-    matchedRoute.value.path === '/officer-applications',
+    matchedRoute.value.path.startsWith('/officer-') ||
+    matchedRoute.value.path.startsWith('/admin/'),
+)
+
+const isStudentActivityRoute = computed(() =>
+  [
+    '/dashboard',
+    '/my-application',
+    '/application-status',
+    '/personal-information',
+    '/academic-background',
+    '/faculty-major',
+    '/documents',
+    '/review-submit',
+    '/examination',
+    '/examination-results',
+    '/notifications',
+    '/my-profile',
+    '/help-support',
+  ].includes(matchedRoute.value.path),
 )
 
 function handleNavSelect(item: NavItem) {
@@ -58,6 +64,7 @@ function handleNavSelect(item: NavItem) {
         :active-id="currentNavId"
         @select="handleNavSelect"
       />
+      <StudentActivityNav v-if="isStudentActivityRoute" />
     </template>
 
     <component :is="matchedRoute.component" />

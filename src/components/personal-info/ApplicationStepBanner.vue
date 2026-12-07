@@ -38,37 +38,6 @@ const emit = defineEmits<{
           Fields marked with an asterisk (<span class="text-[#781D2B] font-bold">*</span>) are mandatory for official university registration.
         </p>
       </div>
-
-      <!-- Validation State Preview Toggle -->
-      <button
-        type="button"
-        class="self-start sm:self-center px-3 py-1.5 rounded-[4px] text-[12px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5 shrink-0"
-        :class="
-          previewValidation
-            ? 'bg-[#FDF2F4] border-[#781D2B] text-[#781D2B]'
-            : 'bg-[#F5F6F8] border-[#D6D9E0] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B]'
-        "
-        @click="emit('toggle-validation-preview')"
-      >
-        <svg
-          width="14"
-          height="14"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="12" r="10" />
-          <line x1="12" y1="8" x2="12" y2="12" />
-          <line x1="12" y1="16" x2="12.01" y2="16" />
-        </svg>
-        <span>
-          {{ previewValidation ? 'Validation Preview: ON' : 'Preview Validation Messages' }}
-        </span>
-      </button>
     </div>
 
     <!-- Horizontal 5-Step Progress Indicator -->

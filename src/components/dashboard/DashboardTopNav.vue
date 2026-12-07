@@ -96,44 +96,6 @@ const profileDropdownOpen = ref(false)
             </span>
           </template>
         </nav>
-
-        <!-- Default Dashboard Breadcrumb (Home / Dashboard) -->
-        <nav v-else aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px] truncate">
-          <a
-            href="/"
-            class="text-[#6B7280] hover:text-[#781D2B] transition-colors font-medium inline-flex items-center gap-1.5"
-            @click.prevent="navigateTo('/')"
-          >
-            <!-- Lucide Home icon -->
-            <svg
-              width="14"
-              height="14"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
-              <polyline points="9 22 9 12 15 12 15 22" />
-            </svg>
-            <span>Home</span>
-          </a>
-          <span class="text-[#C4C7CE]" aria-hidden="true">/</span>
-          <button
-            type="button"
-            class="text-[#252525] font-semibold hover:text-[#781D2B] cursor-pointer truncate"
-            @click="emit('select-nav', 'dashboard')"
-          >
-            Dashboard
-          </button>
-          <template v-if="activeSectionLabel !== 'Dashboard'">
-            <span class="text-[#C4C7CE]" aria-hidden="true">/</span>
-            <span class="text-[#781D2B] font-semibold truncate">{{ activeSectionLabel }}</span>
-          </template>
-        </nav>
       </div>
     </div>
 

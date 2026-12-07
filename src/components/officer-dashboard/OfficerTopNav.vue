@@ -6,17 +6,23 @@ import type {
 } from '../../types/admissions'
 import LanguageDropdown from '../layout/LanguageDropdown.vue'
 
-defineProps<{
-  officerName: string
-  roleTitle: string
-  officerId: string
-  avatarInitials: string
-  activeSectionLabel: string
-  globalSearchQuery: string
-  notifications: OfficerNotificationDropdownItem[]
-  notificationDropdownOpen: boolean
-  profileDropdownOpen: boolean
-}>()
+withDefaults(
+  defineProps<{
+    officerName: string
+    roleTitle: string
+    officerId: string
+    avatarInitials: string
+    activeSectionLabel: string
+    globalSearchQuery: string
+    notifications: OfficerNotificationDropdownItem[]
+    notificationDropdownOpen: boolean
+    profileDropdownOpen: boolean
+    academicYear?: string
+  }>(),
+  {
+    academicYear: '2026–2027',
+  },
+)
 
 const emit = defineEmits<{
   (e: 'open-mobile-sidebar'): void
@@ -60,25 +66,29 @@ const emit = defineEmits<{
         </svg>
       </button>
 
-      <!-- University Logo Placeholder + Breadcrumb -->
-      <nav aria-label="Breadcrumb" class="flex items-center gap-2 text-[13px] truncate">
-        <span class="hidden sm:inline-flex items-center gap-2 font-semibold text-[#555555]">
-          <img
-            src="/images/rupp-logo.png"
-            alt="University Logo"
-            class="w-6 h-6 object-contain"
-          />
-          <span>Staff Administration</span>
-        </span>
-        <span class="hidden sm:inline text-[#C4C7CE]" aria-hidden="true">/</span>
-        <button
-          type="button"
-          class="font-bold text-[#781D2B] hover:underline cursor-pointer truncate"
-          @click="emit('select-nav', 'dashboard')"
+      <!-- Current Academic Year Badge -->
+      <div
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[12.5px] text-[#252525] shrink-0"
+      >
+        <svg
+          width="14"
+          height="14"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="#781D2B"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
         >
-          {{ activeSectionLabel }}
-        </button>
-      </nav>
+          <rect width="18" height="18" x="3" y="4" rx="2" ry="2" />
+          <line x1="16" x2="16" y1="2" y2="6" />
+          <line x1="8" x2="8" y1="2" y2="6" />
+          <line x1="3" x2="21" y1="10" y2="10" />
+        </svg>
+        <span class="text-[#555555] font-medium hidden sm:inline">Academic Year</span>
+        <span class="font-bold text-[#781D2B]">{{ academicYear }}</span>
+      </div>
     </div>
 
     <!-- Right: Global Search + Notification Dropdown + Officer Profile Dropdown -->

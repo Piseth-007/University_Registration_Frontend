@@ -1,35 +1,53 @@
-import { computed, ref, type Component } from 'vue'
+import { computed, defineAsyncComponent, ref, type Component } from 'vue'
 import { scrollToSection } from '../utils/helpers'
 import { t } from '../i18n'
-import HomeView from '../views/HomeView.vue'
-import AboutUniversityView from '../views/AboutUniversityView.vue'
-import AcademicBackgroundView from '../views/AcademicBackgroundView.vue'
-import ApplicationStatusView from '../views/ApplicationStatusView.vue'
-import ProgramsView from '../views/ProgramsView.vue'
-import NewsView from '../views/NewsView.vue'
-import ContactView from '../views/ContactView.vue'
-import ApplyView from '../views/ApplyView.vue'
-import DocumentUploadView from '../views/DocumentUploadView.vue'
-import ExaminationResultsView from '../views/ExaminationResultsView.vue'
-import ExaminationView from '../views/ExaminationView.vue'
-import FacultyMajorView from '../views/FacultyMajorView.vue'
-import GoogleCallbackView from '../views/GoogleCallbackView.vue'
-import HelpSupportView from '../views/HelpSupportView.vue'
 import {
   authUser,
   getDefaultRouteForUser,
   isAuthenticated,
   logoutWithApi,
+  userRoleName,
 } from '../stores/auth'
-import LoginView from '../views/LoginView.vue'
-import MyProfileView from '../views/MyProfileView.vue'
-import NotificationsView from '../views/NotificationsView.vue'
-import OfficerApplicationManagementView from '../views/OfficerApplicationManagementView.vue'
-import OfficerDashboardView from '../views/OfficerDashboardView.vue'
-import PersonalInformationView from '../views/PersonalInformationView.vue'
-import ResultsView from '../views/ResultsView.vue'
-import ReviewSubmitView from '../views/ReviewSubmitView.vue'
-import StudentDashboardView from '../views/StudentDashboardView.vue'
+
+const AdminPanelView = defineAsyncComponent(() => import('../views/AdminPanelView.vue'))
+
+const HomeView = defineAsyncComponent(() => import('../views/HomeView.vue'))
+const AboutUniversityView = defineAsyncComponent(() => import('../views/AboutUniversityView.vue'))
+const AcademicBackgroundView = defineAsyncComponent(() => import('../views/AcademicBackgroundView.vue'))
+const ApplicationStatusView = defineAsyncComponent(() => import('../views/ApplicationStatusView.vue'))
+const ProgramsView = defineAsyncComponent(() => import('../views/ProgramsView.vue'))
+const NewsView = defineAsyncComponent(() => import('../views/NewsView.vue'))
+const ContactView = defineAsyncComponent(() => import('../views/ContactView.vue'))
+const ApplyView = defineAsyncComponent(() => import('../views/ApplyView.vue'))
+const DocumentUploadView = defineAsyncComponent(() => import('../views/DocumentUploadView.vue'))
+const ExaminationResultsView = defineAsyncComponent(() => import('../views/ExaminationResultsView.vue'))
+const ExaminationView = defineAsyncComponent(() => import('../views/ExaminationView.vue'))
+const FacultyMajorView = defineAsyncComponent(() => import('../views/FacultyMajorView.vue'))
+const GoogleCallbackView = defineAsyncComponent(() => import('../views/GoogleCallbackView.vue'))
+const HelpSupportView = defineAsyncComponent(() => import('../views/HelpSupportView.vue'))
+const LoginView = defineAsyncComponent(() => import('../views/LoginView.vue'))
+const MyProfileView = defineAsyncComponent(() => import('../views/MyProfileView.vue'))
+const NotificationsView = defineAsyncComponent(() => import('../views/NotificationsView.vue'))
+const OfficerApplicationDetailView = defineAsyncComponent(
+  () => import('../views/OfficerApplicationDetailView.vue'),
+)
+const OfficerApplicationManagementView = defineAsyncComponent(
+  () => import('../views/OfficerApplicationManagementView.vue'),
+)
+const OfficerDashboardView = defineAsyncComponent(() => import('../views/OfficerDashboardView.vue'))
+const OfficerDocumentVerificationView = defineAsyncComponent(
+  () => import('../views/OfficerDocumentVerificationView.vue'),
+)
+const OfficerAdmissionDecisionsView = defineAsyncComponent(
+  () => import('../views/OfficerAdmissionDecisionsView.vue'),
+)
+const OfficerNotificationsView = defineAsyncComponent(
+  () => import('../views/OfficerNotificationsView.vue'),
+)
+const OfficerProfileView = defineAsyncComponent(() => import('../views/OfficerProfileView.vue'))
+const PersonalInformationView = defineAsyncComponent(() => import('../views/PersonalInformationView.vue'))
+const ResultsView = defineAsyncComponent(() => import('../views/ResultsView.vue'))
+const ReviewSubmitView = defineAsyncComponent(() => import('../views/ReviewSubmitView.vue'))
 
 export interface RouteRecord {
   path: string
@@ -37,6 +55,7 @@ export interface RouteRecord {
   title: string
   component: Component
   requiresAuth?: boolean
+  allowedRoles?: Array<'admin' | 'staff' | 'student'>
 }
 
 export const isStudentAuthenticated = isAuthenticated
@@ -130,8 +149,8 @@ export const routes: RouteRecord[] = [
   {
     path: '/dashboard',
     name: 'dashboard',
-    title: 'Student Dashboard — University Registration System',
-    component: StudentDashboardView,
+    title: 'Complete Your Application — University Registration System',
+    component: PersonalInformationView,
     requiresAuth: true,
   },
   {
@@ -223,12 +242,89 @@ export const routes: RouteRecord[] = [
     name: 'officer-dashboard',
     title: 'Admission Officer Dashboard — University Registration System',
     component: OfficerDashboardView,
+    allowedRoles: ['staff'],
   },
   {
     path: '/officer-applications',
     name: 'officer-applications',
     title: 'Application Management — University Registration System',
     component: OfficerApplicationManagementView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-application-detail',
+    name: 'officer-application-detail',
+    title: 'Application Review Detail — University Registration System',
+    component: OfficerApplicationDetailView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-documents',
+    name: 'officer-documents',
+    title: 'Document Verification — University Registration System',
+    component: OfficerDocumentVerificationView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-decisions',
+    name: 'officer-decisions',
+    title: 'Admission Decisions — University Registration System',
+    component: OfficerAdmissionDecisionsView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-notifications',
+    name: 'officer-notifications',
+    title: 'Staff Notifications — University Registration System',
+    component: OfficerNotificationsView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-profile',
+    name: 'officer-profile',
+    title: 'Officer Profile — University Registration System',
+    component: OfficerProfileView,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/admin/programs',
+    name: 'admin-programs',
+    title: 'Faculties & Majors Administration — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
+  },
+  {
+    path: '/admin/users',
+    name: 'admin-users',
+    title: 'Staff & Student Users — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
+  },
+  {
+    path: '/admin/reports',
+    name: 'admin-reports',
+    title: 'University Reports — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
+  },
+  {
+    path: '/admin/settings',
+    name: 'admin-settings',
+    title: 'Intake & Result Publishing — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
+  },
+  {
+    path: '/admin/audit',
+    name: 'admin-audit',
+    title: 'System Audit Logs — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
   },
   {
     path: '/results',
@@ -243,6 +339,13 @@ function resolveAuthorizedPath(rawPath: string): string {
   if (matched?.requiresAuth && !isStudentAuthenticated.value) {
     return '/login'
   }
+  if (
+    matched?.allowedRoles &&
+    isStudentAuthenticated.value &&
+    !matched.allowedRoles.includes(userRoleName.value as 'admin' | 'staff' | 'student')
+  ) {
+    return getDefaultRouteForUser(authUser.value)
+  }
   return rawPath
 }
 
@@ -255,6 +358,9 @@ if (typeof window !== 'undefined' && initialPath !== initialRawPath) {
 }
 
 const currentPath = ref<string>(initialPath)
+const currentQuery = ref<string>(
+  typeof window !== 'undefined' ? window.location.search || '' : '',
+)
 const currentHash = ref<string>(
   typeof window !== 'undefined' ? window.location.hash || '' : '',
 )
@@ -267,6 +373,7 @@ if (typeof window !== 'undefined') {
       window.history.replaceState({}, '', allowedPath)
     }
     currentPath.value = allowedPath
+    currentQuery.value = window.location.search || ''
     currentHash.value = window.location.hash || ''
   })
 }
@@ -279,6 +386,7 @@ export function navigateTo(target: string): void {
     if (currentPath.value !== '/') {
       window.history.pushState({}, '', `/${target}`)
       currentPath.value = '/'
+      currentQuery.value = ''
       currentHash.value = target
       setTimeout(() => scrollToSection(target), 60)
     } else {
@@ -289,13 +397,16 @@ export function navigateTo(target: string): void {
     return
   }
 
-  const [pathPart, hashPart] = target.split('#')
+  const [beforeHash, hashPart] = target.split('#')
+  const [pathPart, queryPart] = (beforeHash || '/').split('?')
   const requestedPath = pathPart || '/'
   const normalizedPath = resolveAuthorizedPath(requestedPath)
+  const normalizedQuery = normalizedPath === requestedPath && queryPart ? `?${queryPart}` : ''
   const normalizedHash = normalizedPath === requestedPath && hashPart ? `#${hashPart}` : ''
 
-  window.history.pushState({}, '', `${normalizedPath}${normalizedHash}`)
+  window.history.pushState({}, '', `${normalizedPath}${normalizedQuery}${normalizedHash}`)
   currentPath.value = normalizedPath
+  currentQuery.value = normalizedQuery
   currentHash.value = normalizedHash
 
   const matched = routes.find((r) => r.path === normalizedPath) ?? routes[0]
@@ -325,11 +436,20 @@ export function useRoute() {
     if (found.requiresAuth && !isStudentAuthenticated.value) {
       return routes.find((r) => r.path === '/login') ?? routes[0]!
     }
+    if (
+      found.allowedRoles &&
+      isStudentAuthenticated.value &&
+      !found.allowedRoles.includes(userRoleName.value as 'admin' | 'staff' | 'student')
+    ) {
+      const fallbackPath = getDefaultRouteForUser(authUser.value)
+      return routes.find((r) => r.path === fallbackPath) ?? routes[0]!
+    }
     return found
   })
 
   return {
     path: currentPath,
+    query: currentQuery,
     hash: currentHash,
     matchedRoute,
   }

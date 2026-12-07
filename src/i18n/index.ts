@@ -1,10 +1,5 @@
 import { computed, ref, watch } from 'vue'
 import type { LanguageCode } from '../types/admissions'
-import { khmerTranslationsPart1 } from './khmerTranslationsPart1'
-import { khmerTranslationsPart2 } from './khmerTranslationsPart2'
-import { khmerTranslationsPart3 } from './khmerTranslationsPart3'
-import { khmerTranslationsPart4 } from './khmerTranslationsPart4'
-import { khmerTranslationsPart5 } from './khmerTranslationsPart5'
 
 const LANG_STORAGE_KEY = 'urs_active_lang'
 
@@ -22,25 +17,57 @@ export const activeLang = ref<LanguageCode>(getInitialLang())
 
 export const isKhmer = computed(() => activeLang.value === 'KH')
 
-export const KHMER_DICTIONARY: Record<string, string> = {
-  ...khmerTranslationsPart1,
-  ...khmerTranslationsPart2,
-  ...khmerTranslationsPart3,
-  ...khmerTranslationsPart4,
-  ...khmerTranslationsPart5,
-}
+export const KHMER_DICTIONARY: Record<string, string> = {}
 
-// Normalized lookup map (case-insensitive & whitespace-normalized fallback)
+// Normalized lookup maps (built lazily when Khmer is first activated)
 const normalizedDictionary = new Map<string, string>()
 const reverseKhmerMap = new Map<string, string>()
-for (const [en, kh] of Object.entries(KHMER_DICTIONARY)) {
-  const norm = en.replace(/\s+/g, ' ').trim()
-  const normKh = kh.replace(/\s+/g, ' ').trim()
-  normalizedDictionary.set(norm, kh)
-  normalizedDictionary.set(norm.toLowerCase(), kh)
-  if (normKh && !reverseKhmerMap.has(normKh)) {
-    reverseKhmerMap.set(normKh, en)
-  }
+const translationCache = new Map<string, string>()
+const dictionaryVersion = ref(0)
+
+let khmerDictionaryLoaded = false
+let khmerDictionaryPromise: Promise<void> | null = null
+
+export async function ensureKhmerDictionaryLoaded(): Promise<void> {
+  if (khmerDictionaryLoaded) return
+  if (khmerDictionaryPromise) return khmerDictionaryPromise
+
+  khmerDictionaryPromise = Promise.all([
+    import('./khmerTranslationsPart1'),
+    import('./khmerTranslationsPart2'),
+    import('./khmerTranslationsPart3'),
+    import('./khmerTranslationsPart4'),
+    import('./khmerTranslationsPart5'),
+  ])
+    .then(([p1, p2, p3, p4, p5]) => {
+      const merged: Record<string, string> = {
+        ...p1.khmerTranslationsPart1,
+        ...p2.khmerTranslationsPart2,
+        ...p3.khmerTranslationsPart3,
+        ...p4.khmerTranslationsPart4,
+        ...p5.khmerTranslationsPart5,
+      }
+
+      for (const [en, kh] of Object.entries(merged)) {
+        KHMER_DICTIONARY[en] = kh
+        const norm = en.replace(/\s+/g, ' ').trim()
+        const normKh = kh.replace(/\s+/g, ' ').trim()
+        normalizedDictionary.set(norm, kh)
+        normalizedDictionary.set(norm.toLowerCase(), kh)
+        if (normKh && !reverseKhmerMap.has(normKh)) {
+          reverseKhmerMap.set(normKh, en)
+        }
+      }
+
+      translationCache.clear()
+      khmerDictionaryLoaded = true
+      dictionaryVersion.value++
+    })
+    .finally(() => {
+      khmerDictionaryPromise = null
+    })
+
+  return khmerDictionaryPromise
 }
 
 // Common phrase & token replacements for composite or dynamic text
@@ -193,9 +220,16 @@ export function translateToKhmer(input: string): string {
   const leading = leadingMatch ? leadingMatch[0] : ''
   const trailing = trailingMatch ? trailingMatch[0] : ''
 
+  // 0. Memoized result cache
+  const cached = translationCache.get(trimmed)
+  if (cached !== undefined) {
+    return `${leading}${cached}${trailing}`
+  }
+
   // 1. Exact or case-insensitive dictionary match
   const direct = KHMER_DICTIONARY[trimmed] ?? normalizedDictionary.get(trimmed) ?? normalizedDictionary.get(trimmed.toLowerCase())
   if (direct) {
+    translationCache.set(trimmed, direct)
     return `${leading}${direct}${trailing}`
   }
 
@@ -203,14 +237,17 @@ export function translateToKhmer(input: string): string {
   for (const [regex, replacer] of PATTERN_RULES) {
     const m = trimmed.match(regex)
     if (m) {
-      return `${leading}${replacer(...m)}${trailing}`
+      const translated = replacer(...m)
+      translationCache.set(trimmed, translated)
+      return `${leading}${translated}${trailing}`
     }
   }
 
-  // 3. Multi-part strings separated by " • ", " | ", " — ", or ": "
+  // 3. Multi-part strings separated by " • "
   if (trimmed.includes(' • ')) {
-    const parts = trimmed.split(' • ').map((p) => translateToKhmer(p.trim()))
-    return `${leading}${parts.join(' • ')}${trailing}`
+    const translated = trimmed.split(' • ').map((p) => translateToKhmer(p.trim())).join(' • ')
+    translationCache.set(trimmed, translated)
+    return `${leading}${translated}${trailing}`
   }
 
   // 4. Apply phrase replacements for longer prose/descriptions/composite strings
@@ -219,12 +256,18 @@ export function translateToKhmer(input: string): string {
     result = result.replace(regex, replacement)
   }
 
+  translationCache.set(trimmed, result)
   return `${leading}${result}${trailing}`
 }
 
 export function t(text: string): string {
   if (activeLang.value === 'EN') {
     return text
+  }
+  // Track dictionaryVersion so reactive templates update once lazy chunks load
+  void dictionaryVersion.value
+  if (!khmerDictionaryLoaded) {
+    void ensureKhmerDictionaryLoaded()
   }
   return translateToKhmer(text)
 }
@@ -234,6 +277,9 @@ export function setLanguage(lang: LanguageCode): void {
   if (typeof window !== 'undefined') {
     window.localStorage.setItem(LANG_STORAGE_KEY, lang)
     document.documentElement.lang = lang === 'KH' ? 'km' : 'en'
+  }
+  if (lang === 'KH' && !khmerDictionaryLoaded) {
+    void ensureKhmerDictionaryLoaded()
   }
 }
 
@@ -419,10 +465,12 @@ export function installI18nDomTranslator(): void {
     }
   })
 
-  const startObserving = () => {
+  let isObserving = false
+
+  const attachObserver = () => {
+    if (isObserving) return
     const root = document.getElementById('app') ?? document.body
     if (!root) return
-    walkAndTranslate(root, activeLang.value)
     observer.observe(root, {
       childList: true,
       subtree: true,
@@ -430,18 +478,45 @@ export function installI18nDomTranslator(): void {
       attributes: true,
       attributeFilter: [...TRANSLATABLE_ATTRS],
     })
+    isObserving = true
+  }
+
+  const detachObserver = () => {
+    if (!isObserving) return
+    observer.disconnect()
+    isObserving = false
+  }
+
+  const syncDomForLanguage = async (lang: LanguageCode) => {
+    if (lang === 'KH') {
+      await ensureKhmerDictionaryLoaded()
+      // Guard against rapid switch back to EN while chunks were loading
+      if (activeLang.value !== 'KH') return
+      applyDomTranslations()
+      attachObserver()
+    } else {
+      detachObserver()
+      applyDomTranslations()
+    }
+  }
+
+  const startInitialSync = () => {
+    // Skip initial DOM walk & observer completely when starting in English
+    if (activeLang.value === 'KH') {
+      void syncDomForLanguage('KH')
+    }
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', startObserving, { once: true })
+    document.addEventListener('DOMContentLoaded', startInitialSync, { once: true })
   } else {
-    setTimeout(startObserving, 0)
+    setTimeout(startInitialSync, 0)
   }
 
   watch(
     activeLang,
-    () => {
-      applyDomTranslations()
+    (nextLang) => {
+      void syncDomForLanguage(nextLang)
     },
     { flush: 'post' },
   )

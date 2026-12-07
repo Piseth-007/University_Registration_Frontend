@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, ref } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import ContactUniversityAndSupportForm from '../components/help-support/ContactUniversityAndSupportForm.vue'
 import HelpSearchAndFaqSection from '../components/help-support/HelpSearchAndFaqSection.vue'
 import MySupportRequestsAndDetailPanel from '../components/help-support/MySupportRequestsAndDetailPanel.vue'
@@ -12,13 +9,8 @@ import {
   createInitialSupportTickets,
   validateSupportRequestForm,
 } from '../data/helpSupportPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
+import { dashboardStudentProfile } from '../data/studentDashboardData'
 import type {
-  DashboardNavId,
   HelpFaqFilterTab,
   HelpFaqItem,
   HelpSupportInteractionState,
@@ -27,9 +19,6 @@ import type {
   SupportTicketItem,
 } from '../types/admissions'
 
-const activeSidebarId = ref<DashboardNavId>('help-support')
-const mobileSidebarOpen = ref(false)
-const topNavSearchQuery = ref('')
 
 const pageTitle = ref('Help & Support')
 const pageSubtitle = ref(
@@ -213,89 +202,11 @@ function handleRestoreSampleTickets() {
   selectedTicketId.value = tickets.value[0]?.id ?? null
 }
 
-function handleSidebarSelect(id: DashboardNavId) {
-  if (id === 'dashboard') {
-    navigateTo('/dashboard')
-    return
-  }
-  if (id === 'my-application' || id === 'review-submit') {
-    navigateTo('/my-application')
-    return
-  }
-  if (id === 'personal-info') {
-    navigateTo('/personal-information')
-    return
-  }
-  if (id === 'academic-background') {
-    navigateTo('/academic-background')
-    return
-  }
-  if (id === 'faculty-major') {
-    navigateTo('/faculty-major')
-    return
-  }
-  if (id === 'documents') {
-    navigateTo('/documents')
-    return
-  }
-  if (id === 'examination') {
-    navigateTo('/examination')
-    return
-  }
-  if (id === 'results') {
-    navigateTo('/examination-results')
-    return
-  }
-  if (id === 'notifications') {
-    navigateTo('/notifications')
-    return
-  }
-  if (id === 'my-profile' || id === 'profile-settings') {
-    navigateTo('/my-profile')
-    return
-  }
-  if (id === 'help-support') {
-    navigateTo('/help-support')
-    return
-  }
-  activeSidebarId.value = id
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 2. Left Sidebar Navigation (Help & Support highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Navigation Bar with Breadcrumb: Student Portal / Help & Support -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="3"
-        active-section-label="Help & Support"
-        page-title="Help & Support"
-        :breadcrumb-trail="[
-          { label: 'Student Portal', route: '/dashboard' },
-          { label: 'Help & Support' },
-        ]"
-        v-model:search-query="topNavSearchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 3, 4 & 5. Page Header + Search Help Center + FAQ Section -->
         <HelpSearchAndFaqSection
           v-model:page-title="pageTitle"
@@ -334,10 +245,6 @@ function handleSidebarSelect(id: DashboardNavId) {
           @send-reply="handleSendReply"
           @restore-sample-tickets="handleRestoreSampleTickets"
         />
-      </main>
-
-      <!-- Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

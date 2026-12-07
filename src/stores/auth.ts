@@ -44,6 +44,9 @@ export const userRoleName = computed<string>(() => authUser.value?.role?.name ||
 export const isStaffOrAdmin = computed<boolean>(
   () => userRoleName.value === 'admin' || userRoleName.value === 'staff',
 )
+export const assignedStaffFaculty = computed<string>(
+  () => authUser.value?.faculty?.name || 'Faculty of Science',
+)
 
 export const userInitials = computed<string>(() => {
   const name = authUser.value?.name?.trim()
@@ -55,10 +58,13 @@ export const userInitials = computed<string>(() => {
 
 export function getDefaultRouteForUser(user?: AuthUser | null): string {
   const role = user?.role?.name
-  if (role === 'admin' || role === 'staff') {
+  if (role === 'admin') {
+    return '/admin/reports'
+  }
+  if (role === 'staff') {
     return '/officer-dashboard'
   }
-  return '/dashboard'
+  return '/personal-information'
 }
 
 export function setAuthSession(user: AuthUser, token: string, rememberMe = true): void {

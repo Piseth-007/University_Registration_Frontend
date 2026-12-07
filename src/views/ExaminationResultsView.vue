@@ -1,27 +1,15 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import ExaminationScoreTableAndDecision from '../components/examination-results/ExaminationScoreTableAndDecision.vue'
 import ResultSlipPreviewCard from '../components/examination-results/ResultSlipPreviewCard.vue'
 import ResultsHeaderAndOverviewCard from '../components/examination-results/ResultsHeaderAndOverviewCard.vue'
 import { createInitialExaminationResultsPageData } from '../data/examinationResultsPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
 import type {
   AdmissionDecisionState,
-  DashboardNavId,
   ExaminationResultsPageData,
   ExaminationResultsViewMode,
 } from '../types/admissions'
 
-const activeSidebarId = ref<DashboardNavId>('results')
-const mobileSidebarOpen = ref(false)
-const searchQuery = ref('')
 
 const viewMode = ref<ExaminationResultsViewMode>('Accepted')
 const inlineEditEnabled = ref(false)
@@ -50,89 +38,11 @@ function applyDecisionStatePreset(state: AdmissionDecisionState) {
   pageData.resultSlip.publicationDate = fresh.resultSlip.publicationDate
 }
 
-function handleSidebarSelect(id: DashboardNavId) {
-  if (id === 'dashboard') {
-    navigateTo('/dashboard')
-    return
-  }
-  if (id === 'my-application' || id === 'review-submit') {
-    navigateTo('/my-application')
-    return
-  }
-  if (id === 'personal-info') {
-    navigateTo('/personal-information')
-    return
-  }
-  if (id === 'academic-background') {
-    navigateTo('/academic-background')
-    return
-  }
-  if (id === 'faculty-major') {
-    navigateTo('/faculty-major')
-    return
-  }
-  if (id === 'documents') {
-    navigateTo('/documents')
-    return
-  }
-  if (id === 'examination') {
-    navigateTo('/examination')
-    return
-  }
-  if (id === 'results') {
-    navigateTo('/examination-results')
-    return
-  }
-  if (id === 'notifications') {
-    navigateTo('/notifications')
-    return
-  }
-  if (id === 'my-profile' || id === 'profile-settings') {
-    navigateTo('/my-profile')
-    return
-  }
-  if (id === 'help-support') {
-    navigateTo('/help-support')
-    return
-  }
-  activeSidebarId.value = id
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 1. Left Sidebar Navigation (Results highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Navigation with Breadcrumbs, Notifications & Student Profile -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="2"
-        active-section-label="Results"
-        page-title="Examination Results"
-        :breadcrumb-trail="[
-          { label: 'Dashboard', route: '/dashboard' },
-          { label: 'Results' },
-        ]"
-        v-model:search-query="searchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 2, 3 & 7. Page Header + Result Overview Card + Empty State -->
         <ResultsHeaderAndOverviewCard
           :page-data="pageData"
@@ -164,10 +74,6 @@ function handleSidebarSelect(id: DashboardNavId) {
             />
           </div>
         </div>
-      </main>
-
-      <!-- Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

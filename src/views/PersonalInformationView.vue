@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, reactive, ref, watch } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import ApplicationStepBanner from '../components/personal-info/ApplicationStepBanner.vue'
 import ContactInformationCard from '../components/personal-info/ContactInformationCard.vue'
 import FamilyInformationCard from '../components/personal-info/FamilyInformationCard.vue'
@@ -12,11 +9,7 @@ import {
   createEmptyPersonalInfoPayload,
   personalInfoStepIndicator,
 } from '../data/personalInfoPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
+import { navigateTo } from '../router'
 import type {
   DashboardNavId,
   PersonalInformationFormPayload,
@@ -24,8 +17,6 @@ import type {
 import { validatePersonalInfoForm } from '../utils/helpers'
 
 const activeSidebarId = ref<DashboardNavId>('personal-info')
-const mobileSidebarOpen = ref(false)
-const searchQuery = ref('')
 
 const form = reactive<PersonalInformationFormPayload>(createEmptyPersonalInfoPayload())
 const fieldErrors = ref<Partial<Record<keyof PersonalInformationFormPayload, string>>>({})
@@ -125,39 +116,8 @@ function handleSidebarSelect(id: DashboardNavId) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 1. Persistent Left Sidebar (Personal Information highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Main Right Column -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Header with Page Title, Breadcrumb (Dashboard / My Application / Personal Information), Notification Icon & Student Profile -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="2"
-        active-section-label="Personal Information"
-        page-title="Personal Information"
-        :breadcrumb-trail="[
-          { label: 'Dashboard', route: '/dashboard' },
-          { label: 'My Application', route: '/my-application' },
-          { label: 'Personal Information' },
-        ]"
-        v-model:search-query="searchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 2. Application Progress (Step 1 of 5 — Personal Information Active) -->
         <ApplicationStepBanner
           :steps="personalInfoStepIndicator"
@@ -200,10 +160,6 @@ function handleSidebarSelect(id: DashboardNavId) {
             @continue="handleContinue"
           />
         </form>
-      </main>
-
-      <!-- 7. Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

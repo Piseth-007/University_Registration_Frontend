@@ -63,54 +63,9 @@ const emit = defineEmits<{
           </p>
         </div>
 
-        <!-- State Switcher & Global Actions -->
+        <!-- Global Actions -->
         <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
-          <div class="flex flex-wrap items-center gap-2.5">
-            <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
-              Page State Preview
-            </span>
-            <button
-              type="button"
-              class="text-[11.5px] font-semibold text-[#781D2B] underline cursor-pointer"
-              @click="emit('toggle-inline-edit')"
-            >
-              {{ inlineEditEnabled ? 'Lock Inline Editing' : 'Edit Sample Text Inline' }}
-            </button>
-          </div>
-
           <div class="flex flex-wrap items-center gap-2">
-            <!-- State Toggle: Active List vs Empty State -->
-            <div
-              class="inline-flex bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
-              role="group"
-              aria-label="Notification Page State"
-            >
-              <button
-                type="button"
-                class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
-                :class="
-                  !isEmptyDemo
-                    ? 'bg-[#781D2B] text-white shadow-2xs'
-                    : 'text-[#252525] hover:text-[#781D2B]'
-                "
-                @click="emit('toggle-empty-demo', false)"
-              >
-                1. Active Notifications
-              </button>
-              <button
-                type="button"
-                class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
-                :class="
-                  isEmptyDemo
-                    ? 'bg-[#781D2B] text-white shadow-2xs'
-                    : 'text-[#252525] hover:text-[#781D2B]'
-                "
-                @click="emit('toggle-empty-demo', true)"
-              >
-                2. Empty State
-              </button>
-            </div>
-
             <!-- Mark All as Read Button -->
             <button
               type="button"

@@ -109,7 +109,7 @@ function handleSelect(id: DashboardNavId) {
     <!-- Top Section: University Brand & 7 Main Navigation Items -->
     <div class="flex-1 flex flex-col min-h-0">
       <!-- University Logo & System Name -->
-      <div class="px-5 py-5 border-b border-[#E8EAEF] flex items-center justify-between gap-3 shrink-0">
+      <div class="px-5 h-16 border-b border-[#E2E4E9] flex items-center justify-between gap-3 shrink-0">
         <a
           href="/dashboard"
           class="flex items-center gap-3 min-w-0 group"
@@ -118,7 +118,7 @@ function handleSelect(id: DashboardNavId) {
           <img
             src="/images/rupp-logo.png"
             alt="University Logo"
-            class="w-11 h-11 object-contain shrink-0"
+            class="w-10 h-10 object-contain shrink-0"
           />
           <div class="min-w-0">
             <span class="khmer-title block text-[10.5px] text-[#781D2B] leading-tight truncate">
@@ -129,11 +129,7 @@ function handleSelect(id: DashboardNavId) {
             >
               University Registration System
             </span>
-            <span
-              class="block text-[10.5px] text-[#6B7280] font-medium uppercase tracking-[0.06em]"
-            >
-              Student Portal
-            </span>
+              
           </div>
         </a>
 

@@ -902,10 +902,14 @@ export type OfficerNavId =
   | 'applications'
   | 'document-verification'
   | 'admission-decisions'
-  | 'student-directory'
-  | 'reports'
   | 'notifications'
   | 'my-profile'
+  | 'student-directory'
+  | 'reports'
+  | 'admin-users'
+  | 'admin-programs'
+  | 'admin-settings'
+  | 'admin-audit'
 
 export type OfficerDashboardInteractionState =
   | 'default'

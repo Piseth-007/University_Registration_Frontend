@@ -59,14 +59,27 @@ export interface MajorFilterParams {
   search?: string
 }
 
-export function fetchFacultiesApi(search?: string): Promise<ApiCollectionResponse<ApiFaculty>> {
+const facultiesCache = new Map<string, ApiCollectionResponse<ApiFaculty>>()
+const majorsCache = new Map<string, ApiCollectionResponse<ApiMajor>>()
+
+export async function fetchFacultiesApi(
+  search?: string,
+  forceRefresh = false,
+): Promise<ApiCollectionResponse<ApiFaculty>> {
   const params = new URLSearchParams()
   if (search?.trim()) params.set('search', search.trim())
   const query = params.toString() ? `?${params.toString()}` : ''
-  return apiRequest<ApiCollectionResponse<ApiFaculty>>(`/faculties${query}`, {
+
+  if (!forceRefresh && facultiesCache.has(query)) {
+    return facultiesCache.get(query)!
+  }
+
+  const response = await apiRequest<ApiCollectionResponse<ApiFaculty>>(`/faculties${query}`, {
     method: 'GET',
     skipAuth: true,
   })
+  facultiesCache.set(query, response)
+  return response
 }
 
 export function fetchFacultyByIdApi(id: number | string): Promise<ApiItemResponse<ApiFaculty>> {
@@ -76,8 +89,9 @@ export function fetchFacultyByIdApi(id: number | string): Promise<ApiItemRespons
   })
 }
 
-export function fetchMajorsApi(
+export async function fetchMajorsApi(
   filters?: MajorFilterParams,
+  forceRefresh = false,
 ): Promise<ApiCollectionResponse<ApiMajor>> {
   const params = new URLSearchParams()
   if (filters?.faculty_id && filters.faculty_id !== 'ALL') {
@@ -94,10 +108,17 @@ export function fetchMajorsApi(
   }
 
   const query = params.toString() ? `?${params.toString()}` : ''
-  return apiRequest<ApiCollectionResponse<ApiMajor>>(`/majors${query}`, {
+
+  if (!forceRefresh && majorsCache.has(query)) {
+    return majorsCache.get(query)!
+  }
+
+  const response = await apiRequest<ApiCollectionResponse<ApiMajor>>(`/majors${query}`, {
     method: 'GET',
     skipAuth: true,
   })
+  majorsCache.set(query, response)
+  return response
 }
 
 export function fetchMajorByIdApi(id: number | string): Promise<ApiItemResponse<ApiMajor>> {
@@ -105,6 +126,57 @@ export function fetchMajorByIdApi(id: number | string): Promise<ApiItemResponse<
     method: 'GET',
     skipAuth: true,
   })
+}
+
+export function clearProgramCatalogCache(): void {
+  facultiesCache.clear()
+  majorsCache.clear()
+}
+
+export async function createFacultyApi(payload: {
+  name: string
+  short_name: string
+  description?: string
+  image?: string
+}): Promise<ApiItemResponse<ApiFaculty>> {
+  const res = await apiRequest<ApiItemResponse<ApiFaculty>>('/admin/faculties', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  clearProgramCatalogCache()
+  return res
+}
+
+export async function deleteFacultyApi(id: number): Promise<{ message: string }> {
+  const res = await apiRequest<{ message: string }>(`/admin/faculties/${id}`, {
+    method: 'DELETE',
+  })
+  clearProgramCatalogCache()
+  return res
+}
+
+export async function createMajorApi(payload: {
+  faculty_id: number
+  name: string
+  degree_level: string
+  study_mode: string
+  duration?: string
+  summary?: string
+}): Promise<ApiItemResponse<ApiMajor>> {
+  const res = await apiRequest<ApiItemResponse<ApiMajor>>('/admin/majors', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  clearProgramCatalogCache()
+  return res
+}
+
+export async function deleteMajorApi(id: number): Promise<{ message: string }> {
+  const res = await apiRequest<{ message: string }>(`/admin/majors/${id}`, {
+    method: 'DELETE',
+  })
+  clearProgramCatalogCache()
+  return res
 }
 
 export function mapApiFacultyToDirectoryItem(faculty: ApiFaculty): FacultyDirectoryItem {

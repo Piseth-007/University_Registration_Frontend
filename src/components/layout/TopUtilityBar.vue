@@ -1,6 +1,11 @@
 <script setup lang="ts">
 import type { LanguageCode } from '../../types/admissions'
-import { isStudentAuthenticated, navigateTo, navigateToStudentPortal } from '../../router'
+import {
+  isStudentAuthenticated,
+  logoutStudentSession,
+  navigateTo,
+  navigateToStudentPortal,
+} from '../../router'
 import { useI18n } from '../../i18n'
 import LanguageDropdown from './LanguageDropdown.vue'
 
@@ -25,17 +30,27 @@ function handleSelectLang(lang: LanguageCode) {
       <span>{{ t("Cambodia's oldest & largest university") }}</span>
       <div class="flex items-center gap-3">
         <a
-          :href="isStudentAuthenticated ? '/dashboard' : '/login'"
+          :href="isStudentAuthenticated ? '/personal-information' : '/login'"
           class="text-ink-secondary hover:text-crimson transition-colors inline-flex items-center gap-1.5"
           @click.prevent="navigateToStudentPortal()"
         >
-          <span>{{ t('Student Portal') }}</span>
+          <span>{{ isStudentAuthenticated ? t('My Application') : t('Student Login') }}</span>
           <span
             v-if="isStudentAuthenticated"
             class="w-1.5 h-1.5 rounded-full bg-[#166534]"
-            :title="t('Signed in — Click to open Dashboard')"
+            :title="t('Signed in — Click to continue your application')"
           ></span>
         </a>
+        <template v-if="isStudentAuthenticated">
+          <span class="text-[#d5cfc7]">|</span>
+          <button
+            type="button"
+            class="text-ink-secondary hover:text-crimson transition-colors cursor-pointer"
+            @click="logoutStudentSession()"
+          >
+            {{ t('Sign Out') }}
+          </button>
+        </template>
         <span class="text-[#d5cfc7]">|</span>
         <a
           href="/contact"

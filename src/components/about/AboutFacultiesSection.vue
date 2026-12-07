@@ -39,6 +39,8 @@ defineProps<{
             <img
               :src="fac.image"
               :alt="fac.title"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover block"
             />
           </div>

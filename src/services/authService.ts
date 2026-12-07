@@ -6,12 +6,21 @@ export interface AuthRole {
   description?: string | null
 }
 
+export interface AuthFacultySummary {
+  id: number
+  slug: string
+  name: string
+  short_name: string
+}
+
 export interface AuthUser {
   id: number
   name: string
   email: string
   role_id: number
+  faculty_id?: number | null
   role?: AuthRole | null
+  faculty?: AuthFacultySummary | null
   google_id?: string | null
   avatar?: string | null
   email_verified_at?: string | null

@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import PersonalAndContactSection from '../components/my-profile/PersonalAndContactSection.vue'
 import ProfileHeaderAndSummaryCard from '../components/my-profile/ProfileHeaderAndSummaryCard.vue'
 import SecurityAndPreferencesSection from '../components/my-profile/SecurityAndPreferencesSection.vue'
@@ -11,23 +8,14 @@ import {
   validateContactInfo,
   validatePasswordForm,
 } from '../data/myProfilePageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
 import { authUser, userInitials } from '../stores/auth'
 import { useI18n } from '../i18n'
 import type {
   ChangePasswordFormState,
-  DashboardNavId,
   ProfileInteractionState,
   StudentProfilePageData,
 } from '../types/admissions'
 
-const activeSidebarId = ref<DashboardNavId>('my-profile')
-const mobileSidebarOpen = ref(false)
-const searchQuery = ref('')
 
 const activeState = ref<ProfileInteractionState>('default')
 const isEditingContact = ref(false)
@@ -183,89 +171,11 @@ function handleSavePreferences() {
   savedSuccessMessage.value = `Preferences saved (${profileData.preferences.language} language & notification settings updated).`
 }
 
-function handleSidebarSelect(id: DashboardNavId) {
-  if (id === 'dashboard') {
-    navigateTo('/dashboard')
-    return
-  }
-  if (id === 'my-application' || id === 'review-submit') {
-    navigateTo('/my-application')
-    return
-  }
-  if (id === 'personal-info') {
-    navigateTo('/personal-information')
-    return
-  }
-  if (id === 'academic-background') {
-    navigateTo('/academic-background')
-    return
-  }
-  if (id === 'faculty-major') {
-    navigateTo('/faculty-major')
-    return
-  }
-  if (id === 'documents') {
-    navigateTo('/documents')
-    return
-  }
-  if (id === 'examination') {
-    navigateTo('/examination')
-    return
-  }
-  if (id === 'results') {
-    navigateTo('/examination-results')
-    return
-  }
-  if (id === 'notifications') {
-    navigateTo('/notifications')
-    return
-  }
-  if (id === 'my-profile' || id === 'profile-settings') {
-    navigateTo('/my-profile')
-    return
-  }
-  if (id === 'help-support') {
-    navigateTo('/help-support')
-    return
-  }
-  activeSidebarId.value = id
-  window.scrollTo({ top: 0, behavior: 'smooth' })
-}
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 2. Left Sidebar Navigation (My Profile highlighted as active) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Navigation Bar with Breadcrumb: Student Portal / My Profile -->
-      <DashboardTopNav
-        :student-name="authUser?.name || dashboardStudentProfile.studentName"
-        :avatar-initials="authUser ? userInitials : dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="3"
-        active-section-label="My Profile"
-        page-title="My Profile & Settings"
-        :breadcrumb-trail="[
-          { label: 'Student Portal', route: '/dashboard' },
-          { label: 'My Profile' },
-        ]"
-        v-model:search-query="searchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 3 & 4. Page Header + Profile Summary Card -->
         <ProfileHeaderAndSummaryCard
           :profile-data="profileData"
@@ -309,10 +219,6 @@ function handleSidebarSelect(id: DashboardNavId) {
             />
           </div>
         </div>
-      </main>
-
-      <!-- Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

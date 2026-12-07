@@ -11,6 +11,8 @@ import { navigateTo } from '../../router'
         <img
           src="/images/graduation.jpg"
           alt="RUPP Graduates celebrating on campus"
+          loading="lazy"
+          decoding="async"
           class="w-full h-auto block"
         />
       </div>

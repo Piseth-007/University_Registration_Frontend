@@ -4,19 +4,12 @@ import AcademicBackgroundFormActions from '../components/academic-background/Aca
 import HighSchoolExaminationCard from '../components/academic-background/HighSchoolExaminationCard.vue'
 import HighSchoolInformationCard from '../components/academic-background/HighSchoolInformationCard.vue'
 import PreviousEducationCard from '../components/academic-background/PreviousEducationCard.vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import DashboardSidebar from '../components/dashboard/DashboardSidebar.vue'
-import DashboardTopNav from '../components/dashboard/DashboardTopNav.vue'
 import ApplicationStepBanner from '../components/personal-info/ApplicationStepBanner.vue'
 import {
   academicBackgroundStepIndicator,
   createEmptyAcademicBackgroundPayload,
 } from '../data/academicBackgroundPageData'
-import {
-  dashboardSidebarItems,
-  dashboardStudentProfile,
-} from '../data/studentDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
+import { navigateTo } from '../router'
 import type {
   AcademicBackgroundFormPayload,
   DashboardNavId,
@@ -24,8 +17,6 @@ import type {
 import { validateAcademicBackgroundForm } from '../utils/helpers'
 
 const activeSidebarId = ref<DashboardNavId>('academic-background')
-const mobileSidebarOpen = ref(false)
-const searchQuery = ref('')
 
 const form = reactive<AcademicBackgroundFormPayload>(createEmptyAcademicBackgroundPayload())
 const fieldErrors = ref<Partial<Record<keyof AcademicBackgroundFormPayload, string>>>({})
@@ -135,39 +126,8 @@ function handleSidebarSelect(id: DashboardNavId) {
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <!-- 1. Left Sidebar Navigation (Academic Background highlighted) -->
-    <DashboardSidebar
-      :items="dashboardSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      @select="handleSidebarSelect"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
-
-    <!-- Main Right Content Area -->
-    <div class="flex-1 flex flex-col min-w-0">
-      <!-- Top Navigation with Breadcrumbs, Notifications & Student Profile -->
-      <DashboardTopNav
-        :student-name="dashboardStudentProfile.studentName"
-        :avatar-initials="dashboardStudentProfile.avatarInitials"
-        :applicant-id="dashboardStudentProfile.applicantId"
-        :unread-count="2"
-        active-section-label="Academic Background"
-        page-title="Academic Background"
-        :breadcrumb-trail="[
-          { label: 'Dashboard', route: '/dashboard' },
-          { label: 'My Application', route: '/my-application' },
-          { label: 'Academic Background' },
-        ]"
-        v-model:search-query="searchQuery"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @select-nav="handleSidebarSelect"
-      />
-
-      <!-- Main Workspace (Desktop 1440px Frame) -->
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+  <div class="bg-[#F5F6F8] text-[#252525] py-8">
+    <main class="container-layout space-y-6">
         <!-- 2. Application Progress (Step 2 of 5 — Academic Background Active) -->
         <ApplicationStepBanner
           :steps="academicBackgroundStepIndicator"
@@ -211,10 +171,6 @@ function handleSidebarSelect(id: DashboardNavId) {
             @continue="handleContinue"
           />
         </form>
-      </main>
-
-      <!-- 7. Portal Footer -->
-      <DashboardFooter />
-    </div>
+          </main>
   </div>
 </template>

@@ -4,7 +4,6 @@ import {
   officerDateRangeOptions,
   officerFacultyOptions,
   officerMajorOptions,
-  officerManagementStatePresets,
   officerManagementSummaryCards,
   officerStatusFilterOptions,
 } from '../../data/officerApplicationManagementData'
@@ -38,120 +37,7 @@ const emit = defineEmits<{
 
 <template>
   <div class="space-y-6">
-    <!-- 3. Page Header + Export Button + 10. Interaction States Toolbar -->
-    <section
-      aria-labelledby="application-management-heading"
-      class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
-    >
-      <div
-        class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-5 border-b border-[#EBECEF]"
-      >
-        <div>
-          <!-- Breadcrumb: Admission / Applications -->
-          <div class="flex items-center gap-2 text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280] mb-1">
-            <span>Admission</span>
-            <span>/</span>
-            <span class="text-[#781D2B]">Applications</span>
-          </div>
-
-          <h1
-            id="application-management-heading"
-            class="text-[24px] sm:text-[28px] font-bold text-[#252525] leading-tight"
-          >
-            Application Management
-          </h1>
-          <p class="text-[14px] text-[#555555] mt-1">
-            View, search, filter, and manage student admission applications.
-          </p>
-        </div>
-
-        <!-- Export Applications Button -->
-        <div class="shrink-0">
-          <button
-            type="button"
-            class="px-4 py-2.5 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
-            @click="emit('export-all')"
-          >
-            <!-- Lucide Download Icon -->
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-              <polyline points="7 10 12 15 17 10" />
-              <line x1="12" x2="12" y1="15" y2="3" />
-            </svg>
-            <span>Export Applications</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 10. Interaction States Toolbar -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
-          Interaction State Preview:
-        </span>
-        <div
-          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
-          role="group"
-          aria-label="Application Management States"
-        >
-          <button
-            v-for="preset in officerManagementStatePresets"
-            :key="preset.id"
-            type="button"
-            class="px-2.5 py-1.25 text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer"
-            :class="
-              activeState === preset.id
-                ? 'bg-[#781D2B] text-white shadow-2xs'
-                : 'text-[#252525] hover:text-[#781D2B]'
-            "
-            @click="emit('select-state', preset.id)"
-          >
-            {{ preset.label }}
-          </button>
-        </div>
-      </div>
-
-      <!-- Successful Action Notification Banner -->
-      <div
-        v-if="actionBannerMessage"
-        role="status"
-        class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 flex items-center justify-between gap-3 text-[13px] text-[#166534] font-semibold"
-      >
-        <div class="flex items-center gap-2.5">
-          <svg
-            width="17"
-            height="17"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <path d="m9 12 2 2 4-4" />
-          </svg>
-          <span>{{ actionBannerMessage }}</span>
-        </div>
-        <button
-          type="button"
-          class="text-[12px] underline cursor-pointer"
-          @click="emit('dismiss-banner')"
-        >
-          Dismiss
-        </button>
-      </div>
-    </section>
+   
 
     <!-- 4. Application Statistics (4 Compact Summary Cards) -->
     <section

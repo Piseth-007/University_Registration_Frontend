@@ -89,34 +89,6 @@ const screenTabs: Array<{ mode: AuthScreenMode; step: string; label: string }> =
             <span>{{ tab.label }}</span>
           </button>
         </div>
-
-        <button
-          type="button"
-          class="px-3 py-1.5 text-[12px] font-medium rounded-[2px] border transition-colors cursor-pointer inline-flex items-center gap-1.5"
-          :class="
-            previewValidation
-              ? 'bg-[#FDF2F4] border-[#781D2B] text-[#781D2B] font-semibold'
-              : 'bg-white border-[#D6D9E0] text-[#252525] hover:border-[#781D2B]'
-          "
-          @click="emit('toggle-validation')"
-        >
-          <!-- Lucide AlertCircle icon -->
-          <svg
-            width="14"
-            height="14"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-            stroke-linecap="round"
-            stroke-linejoin="round"
-          >
-            <circle cx="12" cy="12" r="10" />
-            <line x1="12" y1="8" x2="12" y2="12" />
-            <line x1="12" y1="16" x2="12.01" y2="16" />
-          </svg>
-          <span>{{ previewValidation ? 'Validation Preview: ON' : 'Preview Validation' }}</span>
-        </button>
       </div>
     </div>
   </div>

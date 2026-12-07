@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { navigateTo } from '../../router'
+import { computed } from 'vue'
+import { adminSidebarItems } from '../../data/officerDashboardData'
+import { navigateTo, useRoute } from '../../router'
+import { assignedStaffFaculty, userRoleName } from '../../stores/auth'
 import type { OfficerNavId, OfficerSidebarItem } from '../../types/admissions'
 
 defineProps<{
@@ -15,6 +18,12 @@ const emit = defineEmits<{
   (e: 'logout'): void
 }>()
 
+const { path } = useRoute()
+
+const isAdmin = computed(
+  () => userRoleName.value === 'admin' || path.value.startsWith('/admin'),
+)
+
 function handleSelect(id: OfficerNavId) {
   emit('select', id)
   emit('close-mobile')
@@ -23,6 +32,24 @@ function handleSelect(id: OfficerNavId) {
     navigateTo('/officer-dashboard')
   } else if (id === 'applications') {
     navigateTo('/officer-applications')
+  } else if (id === 'document-verification') {
+    navigateTo('/officer-documents')
+  } else if (id === 'admission-decisions') {
+    navigateTo('/officer-decisions')
+  } else if (id === 'notifications') {
+    navigateTo('/officer-notifications')
+  } else if (id === 'my-profile') {
+    navigateTo('/officer-profile')
+  } else if (id === 'admin-programs') {
+    navigateTo('/admin/programs')
+  } else if (id === 'admin-users' || id === 'student-directory') {
+    navigateTo('/admin/users')
+  } else if (id === 'reports') {
+    navigateTo('/admin/reports')
+  } else if (id === 'admin-settings') {
+    navigateTo('/admin/settings')
+  } else if (id === 'admin-audit') {
+    navigateTo('/admin/audit')
   }
 }
 </script>
@@ -46,17 +73,17 @@ function handleSelect(id: OfficerNavId) {
     <div class="flex-1 flex flex-col min-h-0">
       <!-- University Logo & Staff Portal Header -->
       <div
-        class="px-5 py-5 border-b border-[#E8EAEF] flex items-center justify-between gap-3 shrink-0"
+        class="px-5 h-16 border-b border-[#E2E4E9] flex items-center justify-between gap-3 shrink-0"
       >
         <a
-          href="/officer-dashboard"
+          :href="isAdmin ? '/admin/reports' : '/officer-dashboard'"
           class="flex items-center gap-3 min-w-0"
-          @click.prevent="handleSelect('dashboard')"
+          @click.prevent="handleSelect(isAdmin ? 'reports' : 'dashboard')"
         >
           <img
             src="/images/rupp-logo.png"
             alt="University Logo"
-            class="w-11 h-11 object-contain shrink-0"
+            class="w-10 h-10 object-contain shrink-0"
           />
           <div class="min-w-0">
             <span class="khmer-title block text-[10.5px] text-[#781D2B] leading-tight truncate">
@@ -67,11 +94,7 @@ function handleSelect(id: OfficerNavId) {
             >
               University Registration System
             </span>
-            <span
-              class="inline-block mt-0.5 px-1.5 py-0.25 rounded-[2px] bg-[#FDF2F4] border border-[#F2D0D6] text-[9.5px] text-[#781D2B] font-bold uppercase tracking-[0.08em]"
-            >
-              Admission Officer Portal
-            </span>
+            
           </div>
         </a>
 
@@ -101,28 +124,29 @@ function handleSelect(id: OfficerNavId) {
       <!-- Navigation Section Label -->
       <div class="px-5 pt-4 pb-2 shrink-0">
         <span class="text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#6B7280]">
-          Staff Administration Menu
+          {{ isAdmin ? 'System Administration' : 'Staff Operations Menu' }}
         </span>
       </div>
 
-      <!-- Sidebar Links (1–8) -->
+      <!-- Sidebar Links: Admin sees ONLY Admin items; Staff sees ONLY Staff items -->
       <nav
-        aria-label="Admission Officer Navigation"
+        :aria-label="isAdmin ? 'System Admin Navigation' : 'Admission Officer Navigation'"
         class="px-3 pb-4 space-y-1 flex-1 overflow-y-auto"
       >
-        <button
-          v-for="item in items"
-          :key="item.id"
-          type="button"
-          class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
-          :class="
-            activeId === item.id
-              ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
-              : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
-          "
-          :aria-current="activeId === item.id ? 'page' : undefined"
-          @click="handleSelect(item.id)"
-        >
+        <template v-if="!isAdmin">
+          <button
+            v-for="item in items"
+            :key="item.id"
+            type="button"
+            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
+            :class="
+              activeId === item.id
+                ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
+                : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
+            "
+            :aria-current="activeId === item.id ? 'page' : undefined"
+            @click="handleSelect(item.id)"
+          >
           <span class="flex items-center gap-3 min-w-0">
             <!-- 1. Dashboard -->
             <svg
@@ -285,6 +309,118 @@ function handleSelect(id: OfficerNavId) {
             {{ item.badge }}
           </span>
         </button>
+        </template>
+
+        <!-- Admin-Only Menu (No Staff Duplication) -->
+        <template v-else>
+          <div class="space-y-1">
+            <button
+              v-for="adminItem in adminSidebarItems"
+              :key="adminItem.id"
+              type="button"
+              class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
+              :class="
+                activeId === adminItem.id
+                  ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
+                  : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
+              "
+              :aria-current="activeId === adminItem.id ? 'page' : undefined"
+              @click="handleSelect(adminItem.id)"
+            >
+              <span class="flex items-center gap-3 min-w-0">
+                <!-- Faculties & Majors -->
+                <svg
+                  v-if="adminItem.id === 'admin-programs'"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0"
+                >
+                  <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+                  <path d="M6 12v5c3 3 9 3 12 0v-5" />
+                </svg>
+
+                <!-- Staff & Student Users -->
+                <svg
+                  v-else-if="adminItem.id === 'admin-users'"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0"
+                >
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+
+                <!-- University Reports -->
+                <svg
+                  v-else-if="adminItem.id === 'reports'"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0"
+                >
+                  <line x1="18" x2="18" y1="20" y2="10" />
+                  <line x1="12" x2="12" y1="20" y2="4" />
+                  <line x1="6" x2="6" y1="20" y2="14" />
+                </svg>
+
+                <!-- Intake & Publishing -->
+                <svg
+                  v-else-if="adminItem.id === 'admin-settings'"
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0"
+                >
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                </svg>
+
+                <!-- Audit Logs -->
+                <svg
+                  v-else
+                  width="17"
+                  height="17"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="1.9"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  class="shrink-0"
+                >
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+
+                <span class="truncate">{{ adminItem.label }}</span>
+              </span>
+            </button>
+          </div>
+        </template>
       </nav>
     </div>
 
@@ -293,25 +429,25 @@ function handleSelect(id: OfficerNavId) {
       <div class="px-3 py-2.5 rounded-[4px] bg-white border border-[#E5E7EB]">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#781D2B]">
-            Authorized Officer ID
+            {{ isAdmin ? 'System Administrator' : 'Authorized Officer ID' }}
           </span>
-          <span class="text-[10px] font-semibold text-[#166534]">Verified Staff</span>
+          <span class="text-[10px] font-semibold text-[#166534]">
+            {{ isAdmin ? 'Admin' : 'Verified Staff' }}
+          </span>
         </div>
         <span class="block text-[12.5px] font-bold text-[#252525] mt-0.5">
           {{ officerId }}
         </span>
+        <span
+          v-if="!isAdmin"
+          class="block text-[11px] font-medium text-[#781D2B] mt-1 pt-1 border-t border-[#F0F1F4] truncate"
+          :title="assignedStaffFaculty"
+        >
+          {{ assignedStaffFaculty }}
+        </span>
       </div>
 
-      <button
-        type="button"
-        class="w-full px-3 py-1.75 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer text-left flex items-center justify-between"
-        @click="navigateTo('/dashboard')"
-      >
-        <span>Switch to Student Portal</span>
-        <span>→</span>
-      </button>
-
-      <!-- 9. Logout -->
+      <!-- Logout -->
       <button
         type="button"
         class="w-full flex items-center gap-3 px-3.5 py-2.25 rounded-[4px] text-[13.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] transition-colors cursor-pointer"
@@ -332,7 +468,7 @@ function handleSelect(id: OfficerNavId) {
           <polyline points="16 17 21 12 16 7" />
           <line x1="21" x2="9" y1="12" y2="12" />
         </svg>
-        <span>9. Logout</span>
+        <span>Logout</span>
       </button>
     </div>
   </aside>

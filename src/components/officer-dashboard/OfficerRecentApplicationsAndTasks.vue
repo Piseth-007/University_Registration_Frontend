@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
+import { navigateTo } from '../../router'
+import { userRoleName } from '../../stores/auth'
 import {
   officerFacultyFilterOptions,
   officerPendingTasks,
@@ -37,6 +39,7 @@ const emit = defineEmits<{
   (e: 'update-record-status', recordId: string, newStatus: OfficerApplicationStatus): void
 }>()
 
+const isAdmin = computed(() => userRoleName.value === 'admin')
 const inspectedApplication = ref<OfficerApplicationRecord | null>(null)
 const pendingStatusUpdate = ref<OfficerApplicationStatus | null>(null)
 
@@ -231,9 +234,9 @@ function confirmStatusAction() {
                   <button
                     type="button"
                     class="px-3 py-1.5 rounded-[3px] text-[12px] font-semibold border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white transition-colors cursor-pointer"
-                    @click="inspectedApplication = app"
+                    @click="navigateTo(`/officer-application-detail?id=${encodeURIComponent(app.applicationId)}`)"
                   >
-                    View Details
+                    Review Details
                   </button>
                 </td>
               </tr>
@@ -458,11 +461,12 @@ function confirmStatusAction() {
           </button>
 
           <button
+            v-if="isAdmin"
             type="button"
             class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-module', 'reports')"
           >
-            <span>Generate Report</span>
+            <span>Generate Report (Admin)</span>
             <span>→</span>
           </button>
         </div>

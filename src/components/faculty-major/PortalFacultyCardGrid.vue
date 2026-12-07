@@ -57,6 +57,8 @@ const emit = defineEmits<{
             <img
               :src="faculty.image"
               :alt="faculty.name"
+              loading="lazy"
+              decoding="async"
               class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300"
             />
             <div class="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent"></div>

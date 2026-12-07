@@ -1,0 +1,412 @@
+<script setup lang="ts">
+import { computed, ref, watch } from 'vue'
+import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
+import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
+import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
+import { createInitialManagedApplications } from '../data/officerApplicationManagementData'
+import {
+  officerDropdownNotifications,
+  officerProfileSummary,
+  officerSidebarItems,
+} from '../data/officerDashboardData'
+import { logoutStudentSession, navigateTo, useRoute } from '../router'
+import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
+import type {
+  OfficerManagedApplicationRecord,
+  OfficerManagedAppStatus,
+  OfficerNavId,
+  OfficerNotificationDropdownItem,
+} from '../types/admissions'
+
+const { query } = useRoute()
+
+const activeSidebarId = ref<OfficerNavId>('applications')
+const mobileSidebarOpen = ref(false)
+const globalSearchQuery = ref('')
+const notificationDropdownOpen = ref(false)
+const profileDropdownOpen = ref(false)
+const notifications = ref<OfficerNotificationDropdownItem[]>(
+  officerDropdownNotifications.map((n) => ({ ...n })),
+)
+
+const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
+
+const requestedAppId = computed(() => {
+  const params = new URLSearchParams(query.value)
+  return params.get('id') || ''
+})
+
+const application = computed<OfficerManagedApplicationRecord | null>(() => {
+  if (requestedAppId.value) {
+    const exact = records.value.find(
+      (r) => r.applicationId === requestedAppId.value || r.id === requestedAppId.value,
+    )
+    if (exact) return exact
+  }
+  const facultyMatch = records.value.find(
+    (r) => r.faculty.toLowerCase() === assignedStaffFaculty.value.toLowerCase(),
+  )
+  return facultyMatch ?? records.value[0] ?? null
+})
+
+const reviewRemark = ref('')
+const actionToast = ref('')
+
+watch(requestedAppId, () => {
+  reviewRemark.value = ''
+  actionToast.value = ''
+})
+
+function updateStatus(nextStatus: OfficerManagedAppStatus) {
+  if (!application.value) return
+  application.value.status = nextStatus
+  const note = reviewRemark.value.trim()
+  application.value.applicationHistory.unshift({
+    dateTime: new Date().toLocaleString(),
+    activity: note
+      ? `Status updated to ${nextStatus} — ${note}`
+      : `Status updated to ${nextStatus}`,
+    actor: authUser.value?.name || officerProfileSummary.officerName,
+  })
+  actionToast.value = `Application ${application.value.applicationId} updated to "${nextStatus}".`
+  reviewRemark.value = ''
+  setTimeout(() => {
+    actionToast.value = ''
+  }, 3500)
+}
+
+function toggleDocVerification(
+  docIdx: number,
+  status: 'Verified' | 'Pending Review' | 'Correction Needed',
+) {
+  if (!application.value) return
+  const doc = application.value.submittedDocuments[docIdx]
+  if (!doc) return
+  doc.verificationStatus = status
+  application.value.applicationHistory.unshift({
+    dateTime: new Date().toLocaleString(),
+    activity: `Document "${doc.documentName}" marked as ${status}`,
+    actor: authUser.value?.name || officerProfileSummary.officerName,
+  })
+  actionToast.value = `Document "${doc.documentName}" marked as ${status}.`
+  setTimeout(() => {
+    actionToast.value = ''
+  }, 3000)
+}
+
+function handleSelectNav(id: OfficerNavId) {
+  if (id === 'dashboard') navigateTo('/officer-dashboard')
+  else if (id === 'applications') navigateTo('/officer-applications')
+  else if (id === 'document-verification') navigateTo('/officer-documents')
+  else if (id === 'admission-decisions') navigateTo('/officer-decisions')
+  else if (id === 'notifications') navigateTo('/officer-notifications')
+  else if (id === 'my-profile') navigateTo('/officer-profile')
+}
+</script>
+
+<template>
+  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
+    <OfficerSidebar
+      :items="officerSidebarItems"
+      :active-id="activeSidebarId"
+      :mobile-open="mobileSidebarOpen"
+      :officer-id="officerProfileSummary.officerId"
+      @select="handleSelectNav"
+      @close-mobile="mobileSidebarOpen = false"
+      @logout="logoutStudentSession()"
+    />
+
+    <div class="flex-1 flex flex-col min-w-0">
+      <OfficerTopNav
+        :officer-name="authUser?.name || officerProfileSummary.officerName"
+        :role-title="authUser?.role?.description || officerProfileSummary.roleTitle"
+        :officer-id="officerProfileSummary.officerId"
+        :avatar-initials="authUser ? userInitials : officerProfileSummary.avatarInitials"
+        active-section-label="Application Review"
+        v-model:global-search-query="globalSearchQuery"
+        :notifications="notifications"
+        :notification-dropdown-open="notificationDropdownOpen"
+        :profile-dropdown-open="profileDropdownOpen"
+        @open-mobile-sidebar="mobileSidebarOpen = true"
+        @toggle-notification-dropdown="
+          notificationDropdownOpen = !notificationDropdownOpen;
+          profileDropdownOpen = false
+        "
+        @toggle-profile-dropdown="
+          profileDropdownOpen = !profileDropdownOpen;
+          notificationDropdownOpen = false
+        "
+        @close-dropdowns="
+          notificationDropdownOpen = false;
+          profileDropdownOpen = false
+        "
+        @mark-all-notifications-read="notifications.forEach((n) => (n.unread = false))"
+        @select-nav="handleSelectNav"
+        @logout="logoutStudentSession()"
+      />
+
+      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
+        <!-- Back Navigation + Application Header -->
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <button
+            type="button"
+            class="inline-flex items-center gap-2 text-[13px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
+            @click="navigateTo('/officer-applications')"
+          >
+            <span>← Back to Applications</span>
+          </button>
+          <span class="text-[12px] text-[#6B7280]">
+            Assigned Faculty: <strong class="text-[#252525]">{{ assignedStaffFaculty }}</strong>
+          </span>
+        </div>
+
+        <div
+          v-if="actionToast"
+          role="status"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 text-[13px] text-[#166534] font-semibold"
+        >
+          {{ actionToast }}
+        </div>
+
+        <template v-if="application">
+          <!-- Applicant Summary Header Card -->
+          <section class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-mono text-[12.5px] font-bold text-[#781D2B]">
+                  {{ application.applicationId }}
+                </span>
+                <span
+                  class="px-2.5 py-0.5 rounded-[3px] text-[11.5px] font-semibold"
+                  :class="
+                    application.status === 'Approved'
+                      ? 'bg-[#F0FDF4] text-[#166534]'
+                      : application.status === 'Rejected'
+                        ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                        : application.status === 'Need Correction'
+                          ? 'bg-[#FFFBEB] text-[#B45309]'
+                          : 'bg-[#FDF2F4] text-[#781D2B]'
+                  "
+                >
+                  {{ application.status }}
+                </span>
+                <span class="text-[12px] text-[#6B7280]">
+                  Submitted {{ application.submissionDate }} • Academic Year {{ application.academicYear }}
+                </span>
+              </div>
+              <h1 class="text-[24px] font-bold text-[#252525]">
+                {{ application.studentName }}
+                <span class="text-[16px] font-normal text-[#6B7280] ml-2">
+                  ({{ application.studentNameKhmer }})
+                </span>
+              </h1>
+              <p class="text-[13.5px] text-[#555555]">
+                <strong>{{ application.major }}</strong> — {{ application.faculty }}
+              </p>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <button
+                type="button"
+                class="px-4 py-2 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                @click="updateStatus('Under Review')"
+              >
+                Mark Under Review
+              </button>
+              <button
+                type="button"
+                class="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                @click="updateStatus('Approved')"
+              >
+                Approve Application
+              </button>
+            </div>
+          </section>
+
+          <!-- Main 2-Column Detail Layout -->
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+            <!-- Left 8 Cols: Personal Info + Academic Background + Documents -->
+            <div class="xl:col-span-8 space-y-6">
+              <!-- Personal Information -->
+              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
+                  1. Personal Information
+                </h2>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Full Name (English)</dt>
+                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.studentName }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Full Name (Khmer)</dt>
+                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.studentNameKhmer }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Gender &amp; Date of Birth</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.gender }} • {{ application.dateOfBirth }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Email Address</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.email }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Phone Number</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.phoneNumber }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Residential Address</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.address }}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- Academic Background & Program Selection -->
+              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
+                  2. Academic Background &amp; Program Selection
+                </h2>
+                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Previous High School</dt>
+                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.previousSchool }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Graduation Year</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.graduationYear }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Qualification</dt>
+                    <dd class="text-[#252525] mt-0.5">{{ application.previousQualification }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">GPA / BacII Grade</dt>
+                    <dd class="font-bold text-[#781D2B] mt-0.5">{{ application.gpaOrGrade }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Selected Faculty</dt>
+                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.faculty }}</dd>
+                  </div>
+                  <div>
+                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Selected Major</dt>
+                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.major }}</dd>
+                  </div>
+                </dl>
+              </section>
+
+              <!-- Submitted Documents Verification -->
+              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
+                  3. Submitted Documents ({{ application.submittedDocuments.length }})
+                </h2>
+                <ul class="divide-y divide-[#EBECEF]">
+                  <li
+                    v-for="(doc, idx) in application.submittedDocuments"
+                    :key="doc.id"
+                    class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                  >
+                    <div>
+                      <p class="text-[13.5px] font-semibold text-[#252525]">{{ doc.documentName }}</p>
+                      <p class="text-[12px] text-[#6B7280]">{{ doc.fileType }} • Uploaded {{ doc.uploadDate }}</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span
+                        class="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold"
+                        :class="
+                          doc.verificationStatus === 'Verified'
+                            ? 'bg-[#F0FDF4] text-[#166534]'
+                            : doc.verificationStatus === 'Correction Needed'
+                              ? 'bg-[#FEF2F2] text-[#B91C1C]'
+                              : 'bg-[#FFFBEB] text-[#B45309]'
+                        "
+                      >
+                        {{ doc.verificationStatus }}
+                      </span>
+                      <button
+                        type="button"
+                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-[3px] border border-[#166534] text-[#166534] hover:bg-[#F0FDF4] cursor-pointer"
+                        @click="toggleDocVerification(idx, 'Verified')"
+                      >
+                        Verify
+                      </button>
+                      <button
+                        type="button"
+                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-[3px] border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                        @click="toggleDocVerification(idx, 'Correction Needed')"
+                      >
+                        Flag
+                      </button>
+                    </div>
+                  </li>
+                </ul>
+              </section>
+            </div>
+
+            <!-- Right 4 Cols: Officer Decision Panel + History -->
+            <div class="xl:col-span-4 space-y-6">
+              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 space-y-4">
+                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
+                  Officer Review Decision
+                </h2>
+                <div>
+                  <label class="block text-[12.5px] font-semibold mb-1.5">
+                    Review Remarks / Student Feedback
+                  </label>
+                  <textarea
+                    v-model="reviewRemark"
+                    rows="4"
+                    placeholder="Add officer notes or correction instructions for the student..."
+                    class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px] focus:outline-none focus:border-[#781D2B]"
+                  ></textarea>
+                </div>
+
+                <div class="space-y-2">
+                  <button
+                    type="button"
+                    class="w-full py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    @click="updateStatus('Approved')"
+                  >
+                    Approve Application
+                  </button>
+                  <button
+                    type="button"
+                    class="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    @click="updateStatus('Need Correction')"
+                  >
+                    Request Correction
+                  </button>
+                  <button
+                    type="button"
+                    class="w-full py-2.5 px-4 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    @click="updateStatus('Rejected')"
+                  >
+                    Reject Application
+                  </button>
+                </div>
+              </section>
+
+              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 space-y-3">
+                <h2 class="text-[15px] font-bold pb-2 border-b border-[#EBECEF]">
+                  Application Activity Trail
+                </h2>
+                <ul class="space-y-2.5 text-[12.5px]">
+                  <li
+                    v-for="(item, idx) in application.applicationHistory"
+                    :key="idx"
+                    class="p-3 bg-[#FAFAFB] border border-[#EBECEF] rounded-[3px]"
+                  >
+                    <p class="font-semibold text-[#252525]">{{ item.activity }}</p>
+                    <p class="text-[11.5px] text-[#6B7280] mt-0.5">
+                      {{ item.actor }} • {{ item.dateTime }}
+                    </p>
+                  </li>
+                </ul>
+              </section>
+            </div>
+          </div>
+        </template>
+      </main>
+
+      <DashboardFooter />
+    </div>
+  </div>
+</template>

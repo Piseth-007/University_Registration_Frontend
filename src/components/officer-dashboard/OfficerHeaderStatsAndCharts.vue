@@ -1,17 +1,26 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import {
   officerFacultyApplicants,
-  officerInteractionStatePresets,
   officerMonthlySubmissions,
   officerStatCards,
   officerStatusDistribution,
 } from '../../data/officerDashboardData'
-import type { OfficerDashboardInteractionState } from '../../types/admissions'
+import type {
+  OfficerDashboardInteractionState,
+  OfficerStatCardItem,
+  OfficerStatusDistributionItem,
+} from '../../types/admissions'
 
-defineProps<{
+const props = defineProps<{
   academicYear: string
   dateFilter: string
   activeState: OfficerDashboardInteractionState
+  assignedFaculty?: string
+  statCards?: OfficerStatCardItem[]
+  statusDistribution?: OfficerStatusDistributionItem[]
+  totalCount?: number
+  majorBreakdown?: Array<{ majorName: string; count: number; maxScale: number }>
 }>()
 
 const emit = defineEmits<{
@@ -19,131 +28,25 @@ const emit = defineEmits<{
   (e: 'update:dateFilter', value: string): void
   (e: 'select-state', state: OfficerDashboardInteractionState): void
 }>()
+
+const displayStatCards = computed(() => props.statCards ?? officerStatCards)
+const displayStatusDistribution = computed(
+  () => props.statusDistribution ?? officerStatusDistribution,
+)
+const displayTotal = computed(() =>
+  props.totalCount !== undefined ? String(props.totalCount) : '1,250',
+)
+const scopedFacultyBars = computed(() => {
+  if (!props.assignedFaculty) return officerFacultyApplicants
+  const matched = officerFacultyApplicants.filter(
+    (f) => f.facultyName.toLowerCase() === props.assignedFaculty!.toLowerCase(),
+  )
+  return matched.length > 0 ? matched : officerFacultyApplicants
+})
 </script>
 
 <template>
   <div class="space-y-6">
-    <!-- 3. Dashboard Header + 10. UI State Switcher -->
-    <section
-      aria-labelledby="officer-dashboard-heading"
-      class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
-    >
-      <div
-        class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-5 border-b border-[#EBECEF]"
-      >
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-1.5">
-            <span
-              class="inline-flex items-center gap-1.5 text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#781D2B]"
-            >
-              <svg
-                width="13"
-                height="13"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10" />
-              </svg>
-              <span>STAFF ADMINISTRATION • ADMISSIONS COMMAND CENTER</span>
-            </span>
-            <span
-              class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]"
-            >
-              Welcome back, Admission Officer.
-            </span>
-          </div>
-
-          <h1
-            id="officer-dashboard-heading"
-            class="text-[24px] sm:text-[28px] font-bold text-[#252525] leading-tight"
-          >
-            Admission Dashboard
-          </h1>
-          <p class="text-[14px] text-[#555555] mt-1">
-            Monitor applications and manage the university admission process.
-          </p>
-        </div>
-
-        <!-- Academic Year Selector & Date Filter -->
-        <div class="flex flex-wrap items-center gap-3 shrink-0">
-          <div>
-            <label
-              for="officer-academic-year"
-              class="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B7280] mb-1"
-            >
-              Academic Year
-            </label>
-            <select
-              id="officer-academic-year"
-              :value="academicYear"
-              class="h-9 px-3 rounded-[4px] text-[12.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#D1D5DB] focus:border-[#781D2B] focus:outline-none"
-              @change="
-                emit('update:academicYear', ($event.target as HTMLSelectElement).value)
-              "
-            >
-              <option value="2026–2027">2026–2027</option>
-              <option value="2027–2028">2027–2028</option>
-              <option value="2025–2026">2025–2026</option>
-            </select>
-          </div>
-
-          <div>
-            <label
-              for="officer-date-filter"
-              class="block text-[10px] font-bold uppercase tracking-[0.08em] text-[#6B7280] mb-1"
-            >
-              Date Filter
-            </label>
-            <select
-              id="officer-date-filter"
-              :value="dateFilter"
-              class="h-9 px-3 rounded-[4px] text-[12.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#D1D5DB] focus:border-[#781D2B] focus:outline-none"
-              @change="
-                emit('update:dateFilter', ($event.target as HTMLSelectElement).value)
-              "
-            >
-              <option value="All Intake Dates">All Intake Dates</option>
-              <option value="November 2026">November 2026</option>
-              <option value="Last 30 Days">Last 30 Days</option>
-              <option value="Last 7 Days">Last 7 Days</option>
-            </select>
-          </div>
-        </div>
-      </div>
-
-      <!-- 10. Interaction & UI States Switcher -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-        <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
-          UI &amp; Interaction State Preview:
-        </span>
-        <div
-          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
-          role="group"
-          aria-label="Officer Dashboard UI States"
-        >
-          <button
-            v-for="preset in officerInteractionStatePresets"
-            :key="preset.id"
-            type="button"
-            class="px-2.5 py-1.25 text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer"
-            :class="
-              activeState === preset.id
-                ? 'bg-[#781D2B] text-white shadow-2xs'
-                : 'text-[#252525] hover:text-[#781D2B]'
-            "
-            @click="emit('select-state', preset.id)"
-          >
-            {{ preset.label }}
-          </button>
-        </div>
-      </div>
-    </section>
-
     <!-- 4. Application Statistics (4 Summary Cards — Read-Only from System Records) -->
     <section aria-label="Application Statistics Summary Cards">
       <!-- Loading Statistics Skeleton State -->
@@ -165,7 +68,7 @@ const emit = defineEmits<{
 
       <div v-else class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <article
-          v-for="card in officerStatCards"
+          v-for="card in displayStatCards"
           :key="card.id"
           class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
         >
@@ -350,7 +253,7 @@ const emit = defineEmits<{
               />
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
-              <span class="text-[19px] font-bold text-[#252525] leading-none">1,250</span>
+              <span class="text-[19px] font-bold text-[#252525] leading-none">{{ displayTotal }}</span>
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mt-1">
                 Total
               </span>
@@ -360,7 +263,7 @@ const emit = defineEmits<{
           <!-- Legend Breakdown -->
           <ul class="w-full space-y-2 text-[12px]">
             <li
-              v-for="item in officerStatusDistribution"
+              v-for="item in displayStatusDistribution"
               :key="item.status"
               class="flex items-center justify-between gap-2"
             >
@@ -450,16 +353,39 @@ const emit = defineEmits<{
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
-            PROGRAM DEMAND COMPARISON
+            {{ majorBreakdown && majorBreakdown.length > 0 ? 'ASSIGNED FACULTY BREAKDOWN' : 'PROGRAM DEMAND COMPARISON' }}
           </span>
           <h2 class="text-[16.5px] font-bold text-[#252525] mt-0.5">
-            Applications by Faculty
+            {{ majorBreakdown && majorBreakdown.length > 0 ? `${assignedFaculty} — By Major` : 'Applications by Faculty' }}
           </h2>
         </div>
 
-        <ul class="pt-4 space-y-3">
+        <ul v-if="majorBreakdown && majorBreakdown.length > 0" class="pt-4 space-y-3">
           <li
-            v-for="fac in officerFacultyApplicants"
+            v-for="maj in majorBreakdown"
+            :key="maj.majorName"
+            class="space-y-1"
+          >
+            <div class="flex items-center justify-between text-[12px]">
+              <span class="font-semibold text-[#252525] truncate pr-2">
+                {{ maj.majorName }}
+              </span>
+              <span class="font-bold text-[#781D2B] shrink-0">
+                {{ maj.count }} {{ maj.count === 1 ? 'applicant' : 'applicants' }}
+              </span>
+            </div>
+            <div class="w-full h-2.5 bg-[#F0F1F5] rounded-full overflow-hidden">
+              <div
+                class="h-full bg-[#781D2B] rounded-full transition-all duration-300"
+                :style="{ width: `${Math.max(12, Math.round((maj.count / maj.maxScale) * 100))}%` }"
+              ></div>
+            </div>
+          </li>
+        </ul>
+
+        <ul v-else class="pt-4 space-y-3">
+          <li
+            v-for="fac in scopedFacultyBars"
             :key="fac.facultyName"
             class="space-y-1"
           >
