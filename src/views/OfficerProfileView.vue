@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -9,6 +9,11 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import {
+  changePasswordApi,
+  fetchProfileApi,
+  updateProfileApi,
+} from '../services/profileService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerNavId,
@@ -42,14 +47,45 @@ const passwordForm = reactive({
 const saveToast = ref('')
 const passwordError = ref('')
 
-function handleSaveProfile() {
-  saveToast.value = 'Officer profile & notification preferences saved.'
+onMounted(async () => {
+  try {
+    const res = await fetchProfileApi()
+    profileForm.name = res.data.name
+    profileForm.email = res.data.email
+    if (res.data.contact_info.phone) {
+      profileForm.phoneExtension = res.data.contact_info.phone
+    }
+    if (res.data.contact_info.current_address) {
+      profileForm.officeLocation = res.data.contact_info.current_address
+    }
+    profileForm.emailAlerts = res.data.preferences.email_notifications
+    profileForm.resubmissionAlerts = res.data.preferences.in_app_notifications
+  } catch {
+    // Keep fallback profile values if offline
+  }
+})
+
+async function handleSaveProfile() {
+  try {
+    await updateProfileApi({
+      name: profileForm.name,
+      email: profileForm.email,
+      phone: profileForm.phoneExtension,
+      current_address: profileForm.officeLocation,
+      email_notifications: profileForm.emailAlerts,
+      in_app_notifications: profileForm.resubmissionAlerts,
+    })
+    saveToast.value = 'Officer profile & notification preferences saved.'
+  } catch (error) {
+    saveToast.value =
+      error instanceof Error ? error.message : 'Unable to save officer profile.'
+  }
   setTimeout(() => {
     saveToast.value = ''
   }, 3000)
 }
 
-function handleChangePassword() {
+async function handleChangePassword() {
   passwordError.value = ''
   if (!passwordForm.currentPassword || passwordForm.newPassword.length < 8) {
     passwordError.value = 'Enter your current password and a new password of at least 8 characters.'
@@ -59,13 +95,23 @@ function handleChangePassword() {
     passwordError.value = 'New password and confirmation do not match.'
     return
   }
-  passwordForm.currentPassword = ''
-  passwordForm.newPassword = ''
-  passwordForm.confirmPassword = ''
-  saveToast.value = 'Password updated successfully.'
-  setTimeout(() => {
-    saveToast.value = ''
-  }, 3000)
+  try {
+    await changePasswordApi({
+      current_password: passwordForm.currentPassword,
+      password: passwordForm.newPassword,
+      password_confirmation: passwordForm.confirmPassword,
+    })
+    passwordForm.currentPassword = ''
+    passwordForm.newPassword = ''
+    passwordForm.confirmPassword = ''
+    saveToast.value = 'Password updated successfully.'
+    setTimeout(() => {
+      saveToast.value = ''
+    }, 3000)
+  } catch (error) {
+    passwordError.value =
+      error instanceof Error ? error.message : 'Unable to update password.'
+  }
 }
 
 function handleSelectNav(id: OfficerNavId) {

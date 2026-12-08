@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import DocumentPreviewModal from '../components/document-upload/DocumentPreviewModal.vue'
 import DocumentUploadFormActions from '../components/document-upload/DocumentUploadFormActions.vue'
 import DocumentUploadSlotCard from '../components/document-upload/DocumentUploadSlotCard.vue'
@@ -10,6 +10,12 @@ import {
   documentUploadStepIndicator,
 } from '../data/documentUploadPageData'
 import { navigateTo } from '../router'
+import {
+  deleteApplicationDocumentApi,
+  fetchApplicationDocumentsApi,
+  getOrCreateCurrentApplicationApi,
+  uploadApplicationDocumentApi,
+} from '../services/applicationService'
 import type {
   DashboardNavId,
   DocumentUploadStatus,
@@ -24,6 +30,55 @@ const previewValidation = ref(false)
 const draftSavedAt = ref<string | null>(null)
 const stepCompleted = ref(false)
 const previewModalItem = ref<PortalDocumentSlotItem | null>(null)
+const currentApplicationId = ref<number | null>(null)
+const uploadedDocumentIdBySlot = ref<Record<string, number>>({})
+
+const slotIdToDocumentType: Record<string, string> = {
+  'doc-portrait-photo': 'portrait_photo',
+  'doc-national-id': 'national_id',
+  'doc-hs-certificate': 'high_school_certificate',
+  'doc-hs-exam-result': 'high_school_exam_result',
+  'doc-birth-certificate': 'birth_certificate',
+}
+
+const documentTypeToSlotId: Record<string, string> = {
+  portrait_photo: 'doc-portrait-photo',
+  national_id: 'doc-national-id',
+  high_school_certificate: 'doc-hs-certificate',
+  high_school_exam_result: 'doc-hs-exam-result',
+  birth_certificate: 'doc-birth-certificate',
+}
+
+onMounted(async () => {
+  try {
+    const app = await getOrCreateCurrentApplicationApi()
+    currentApplicationId.value = app.id
+    const docsRes = await fetchApplicationDocumentsApi(app.id)
+
+    for (const slot of docsRes.data.slots) {
+      const slotId = documentTypeToSlotId[slot.document_type]
+      const target = documentSlots.value.find((item) => item.id === slotId)
+      if (!target || !slot.document) continue
+
+      uploadedDocumentIdBySlot.value[target.id] = slot.document.id
+      target.uploadedFileName = slot.document.original_name
+      target.uploadedFileSize = slot.document.formatted_file_size
+      target.uploadProgress = 100
+      target.status =
+        slot.document.status === 'rejected' || slot.document.status === 'needs_replacement'
+          ? 'Rejected'
+          : 'Uploaded'
+      if (slot.document.review_note) {
+        target.reviewNote = slot.document.review_note
+      }
+      if (slot.document.rejection_reason) {
+        target.rejectionReason = slot.document.rejection_reason
+      }
+    }
+  } catch {
+    // Keep default slots if offline
+  }
+})
 
 // Required documents summary calculations
 const requiredSlots = computed(() =>
@@ -68,17 +123,37 @@ function formatFileSize(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
 }
 
-function handleUploadFile(slotId: string, file?: File) {
+async function handleUploadFile(slotId: string, file?: File) {
   const target = documentSlots.value.find((item) => item.id === slotId)
   if (!target) return
 
   stepCompleted.value = false
 
-  // Simulate progressive upload state -> Uploaded
   target.status = 'Uploading'
   target.uploadProgress = 65
   target.uploadedFileName = file ? file.name : target.sampleFileName
   target.uploadedFileSize = file ? formatFileSize(file.size) : target.sampleFileSize
+
+  const documentType = slotIdToDocumentType[slotId]
+  if (file && documentType) {
+    try {
+      const appId = currentApplicationId.value ?? (await getOrCreateCurrentApplicationApi()).id
+      currentApplicationId.value = appId
+      const res = await uploadApplicationDocumentApi(appId, documentType, file)
+      uploadedDocumentIdBySlot.value[slotId] = res.data.id
+      target.uploadedFileName = res.data.original_name
+      target.uploadedFileSize = res.data.formatted_file_size
+      target.status = 'Uploaded'
+      target.uploadProgress = 100
+      return
+    } catch (error) {
+      target.status = 'Rejected'
+      target.uploadProgress = 0
+      target.rejectionReason =
+        error instanceof Error ? error.message : 'Failed to upload document.'
+      return
+    }
+  }
 
   setTimeout(() => {
     target.status = 'Uploaded'
@@ -86,9 +161,19 @@ function handleUploadFile(slotId: string, file?: File) {
   }, 350)
 }
 
-function handleRemoveFile(slotId: string) {
+async function handleRemoveFile(slotId: string) {
   const target = documentSlots.value.find((item) => item.id === slotId)
   if (!target) return
+
+  const docId = uploadedDocumentIdBySlot.value[slotId]
+  if (docId && currentApplicationId.value) {
+    try {
+      await deleteApplicationDocumentApi(currentApplicationId.value, docId)
+      delete uploadedDocumentIdBySlot.value[slotId]
+    } catch {
+      // Fallback gracefully
+    }
+  }
 
   stepCompleted.value = false
   target.status = 'Missing'

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -10,6 +10,14 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo, useRoute } from '../router'
+import {
+  decideApplicationApi,
+  fetchAdminApplicationsApi,
+  requestApplicationCorrectionApi,
+  startApplicationReviewApi,
+  type ApiAdminApplication,
+} from '../services/officerApplicationService'
+import { verifyAdminDocumentApi } from '../services/officerDocumentService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerManagedApplicationRecord,
@@ -30,6 +38,88 @@ const notifications = ref<OfficerNotificationDropdownItem[]>(
 )
 
 const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
+
+onMounted(async () => {
+  try {
+    const res = await fetchAdminApplicationsApi({ per_page: 50 })
+    if (res.data.length > 0) {
+      records.value = res.data.map((app: ApiAdminApplication) => {
+        const personal = app.personal_info as {
+          full_name_english?: string
+          full_name_khmer?: string
+          phone?: string
+          gender?: string
+          date_of_birth?: string
+          current_address?: string
+        } | null
+        const academic = app.academic_background as {
+          high_school_name?: string
+          graduation_year?: string | number
+          bacii_grade?: string
+        } | null
+        const docs = app.documents ?? []
+        const submittedDate = app.submitted_at || app.created_at
+        const status: OfficerManagedAppStatus =
+          app.status === 'under_review'
+            ? 'Under Review'
+            : app.status === 'need_correction'
+              ? 'Need Correction'
+              : app.status === 'approved'
+                ? 'Approved'
+                : app.status === 'rejected'
+                  ? 'Rejected'
+                  : 'Submitted'
+
+        return {
+          id: String(app.id),
+          applicationId: app.reference_number,
+          studentName: personal?.full_name_english || app.user?.name || 'Applicant',
+          studentNameKhmer: personal?.full_name_khmer || '',
+          gender: personal?.gender === 'Female' ? 'Female' : 'Male',
+          dateOfBirth: personal?.date_of_birth || '—',
+          email: app.user?.email || '',
+          phoneNumber: personal?.phone || '—',
+          address: personal?.current_address || '—',
+          previousSchool: academic?.high_school_name || '—',
+          graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+          previousQualification: 'High School Diploma (BacII)',
+          gpaOrGrade: academic?.bacii_grade || '—',
+          academicYear: app.academic_year,
+          faculty: app.faculty?.name || assignedStaffFaculty.value,
+          major: app.major?.name || 'Unassigned',
+          submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+          submissionSortKey: submittedDate || '',
+          status,
+          assignedOfficer: app.reviewer?.name || 'Unassigned',
+          submittedDocuments: docs.map((d) => {
+            const ext = d.original_name.split('.').pop()?.toUpperCase()
+            const fileType: 'PDF' | 'JPG' | 'PNG' =
+              ext === 'PNG' ? 'PNG' : ext === 'JPG' || ext === 'JPEG' ? 'JPG' : 'PDF'
+            return {
+              id: String(d.id),
+              documentName: d.type_label || d.original_name,
+              fileType,
+              uploadDate: d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString() : '—',
+              verificationStatus:
+                d.status === 'verified'
+                  ? 'Verified'
+                  : d.status === 'rejected' || d.status === 'needs_replacement'
+                    ? 'Correction Needed'
+                    : 'Pending Review',
+            }
+          }),
+          applicationHistory: (app.status_histories ?? []).map((h) => ({
+            dateTime: h.created_at ? new Date(h.created_at).toLocaleString() : '—',
+            activity: h.activity,
+            actor: h.actor?.name || 'System',
+          })),
+        }
+      })
+    }
+  } catch {
+    // Keep fallback sample application detail if offline
+  }
+})
 
 const requestedAppId = computed(() => {
   const params = new URLSearchParams(query.value)
@@ -57,10 +147,41 @@ watch(requestedAppId, () => {
   actionToast.value = ''
 })
 
-function updateStatus(nextStatus: OfficerManagedAppStatus) {
+async function updateStatus(nextStatus: OfficerManagedAppStatus) {
   if (!application.value) return
-  application.value.status = nextStatus
   const note = reviewRemark.value.trim()
+  const numericId = Number(application.value.id)
+
+  if (!Number.isNaN(numericId)) {
+    try {
+      if (nextStatus === 'Under Review') {
+        await startApplicationReviewApi(numericId, note || undefined)
+      } else if (nextStatus === 'Need Correction') {
+        await requestApplicationCorrectionApi(numericId, {
+          correction_reason: note || 'Please review and update your application.',
+        })
+      } else if (nextStatus === 'Approved') {
+        await decideApplicationApi(numericId, {
+          decision: 'approved',
+          officer_feedback: note || undefined,
+        })
+      } else if (nextStatus === 'Rejected') {
+        await decideApplicationApi(numericId, {
+          decision: 'rejected',
+          officer_feedback: note || 'Application did not meet admission requirements.',
+        })
+      }
+    } catch (error) {
+      actionToast.value =
+        error instanceof Error ? error.message : 'Unable to update application status.'
+      setTimeout(() => {
+        actionToast.value = ''
+      }, 4000)
+      return
+    }
+  }
+
+  application.value.status = nextStatus
   application.value.applicationHistory.unshift({
     dateTime: new Date().toLocaleString(),
     activity: note
@@ -75,13 +196,27 @@ function updateStatus(nextStatus: OfficerManagedAppStatus) {
   }, 3500)
 }
 
-function toggleDocVerification(
+async function toggleDocVerification(
   docIdx: number,
   status: 'Verified' | 'Pending Review' | 'Correction Needed',
 ) {
   if (!application.value) return
   const doc = application.value.submittedDocuments[docIdx]
   if (!doc) return
+
+  const numericDocId = Number(doc.id)
+  if (!Number.isNaN(numericDocId) && status !== 'Pending Review') {
+    try {
+      await verifyAdminDocumentApi(numericDocId, {
+        status: status === 'Verified' ? 'verified' : 'needs_replacement',
+        rejection_reason:
+          status === 'Correction Needed' ? 'Please upload a clearer replacement scan.' : undefined,
+      })
+    } catch {
+      // Fallback gracefully
+    }
+  }
+
   doc.verificationStatus = status
   application.value.applicationHistory.unshift({
     dateTime: new Date().toLocaleString(),

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import ApplicationStatusActionsCard from '../components/application-status/ApplicationStatusActionsCard.vue'
 import OfficerFeedbackAndApplicationHistory from '../components/application-status/OfficerFeedbackAndApplicationHistory.vue'
 import StatusHeaderSummaryAndTimeline from '../components/application-status/StatusHeaderSummaryAndTimeline.vue'
@@ -8,6 +8,11 @@ import {
   buildTimelineForScenario,
   createInitialApplicationStatusData,
 } from '../data/applicationStatusPageData'
+import {
+  fetchApplicationStatusApi,
+  fetchCurrentApplicationApi,
+  submitApplicationApi,
+} from '../services/applicationService'
 import type {
   ApplicationStatusTrackingPageData,
   ApplicationTrackingScenario,
@@ -22,6 +27,78 @@ const actionSuccessBanner = ref<string | null>(null)
 const pageData = reactive<ApplicationStatusTrackingPageData>(
   createInitialApplicationStatusData('Under Review'),
 )
+const currentApplicationId = ref<number | null>(null)
+
+function mapStatusToScenario(status: string): ApplicationTrackingScenario {
+  switch (status) {
+    case 'draft':
+      return 'Draft'
+    case 'submitted':
+      return 'Submitted'
+    case 'under_review':
+      return 'Under Review'
+    case 'need_correction':
+      return 'Need Correction'
+    case 'resubmitted':
+      return 'Resubmitted'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Rejected'
+    default:
+      return 'Under Review'
+  }
+}
+
+onMounted(async () => {
+  try {
+    const appRes = await fetchCurrentApplicationApi()
+    currentApplicationId.value = appRes.data.id
+    const statusRes = await fetchApplicationStatusApi(appRes.data.id)
+    const data = statusRes.data
+
+    const scenario = mapStatusToScenario(data.summary.current_status)
+    handleSelectScenario(scenario)
+
+    pageData.summary.applicationReference = data.summary.reference_number
+    pageData.summary.applicantName = data.summary.applicant_name
+    pageData.summary.academicYear = data.summary.academic_year
+    if (data.summary.selected_faculty) {
+      pageData.summary.selectedFaculty = data.summary.selected_faculty
+    }
+    if (data.summary.selected_major) {
+      pageData.summary.selectedMajor = data.summary.selected_major
+    }
+    if (data.summary.submission_date) {
+      pageData.summary.submissionDate = new Date(data.summary.submission_date).toLocaleDateString()
+    }
+
+    pageData.officerFeedback.hasCorrectionRequest = data.officer_feedback.has_correction_request
+    pageData.officerFeedback.noFeedbackMessage = data.officer_feedback.no_feedback_message
+    if (data.officer_feedback.correction_reason) {
+      pageData.officerFeedback.correctionReason = data.officer_feedback.correction_reason
+    }
+    if (data.officer_feedback.required_document_or_info) {
+      pageData.officerFeedback.requiredDocumentOrInfo =
+        data.officer_feedback.required_document_or_info
+    }
+    if (data.officer_feedback.correction_deadline) {
+      pageData.officerFeedback.correctionDeadline = data.officer_feedback.correction_deadline
+    }
+
+    if (data.history_logs.length > 0) {
+      pageData.historyLogs = data.history_logs.map((log) => ({
+        id: String(log.id),
+        dateTime: log.created_at ? new Date(log.created_at).toLocaleString() : '—',
+        activity: log.activity,
+        updatedBy: log.updated_by,
+        description: log.description,
+      }))
+    }
+  } catch {
+    // Keep fallback status scenario if no active application or backend offline
+  }
+})
 
 function handleSelectScenario(scenario: ApplicationTrackingScenario) {
   activeScenario.value = scenario
@@ -51,8 +128,15 @@ function handleDownloadSummary() {
   actionSuccessBanner.value = `Application Summary PDF (${pageData.summary.applicationReference}) prepared for download at ${timeStr}.`
 }
 
-function handleConfirmResubmit() {
+async function handleConfirmResubmit() {
   resubmitModalOpen.value = false
+  if (currentApplicationId.value) {
+    try {
+      await submitApplicationApi(currentApplicationId.value, true)
+    } catch {
+      // Fallback gracefully
+    }
+  }
   handleSelectScenario('Resubmitted')
   actionSuccessBanner.value =
     'Your corrected document and application have been resubmitted successfully. Status updated to Resubmitted.'

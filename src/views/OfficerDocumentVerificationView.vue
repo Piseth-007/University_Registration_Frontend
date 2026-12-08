@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -14,10 +14,17 @@ import {
   docTypeFilterOptions,
 } from '../data/officerDocumentVerificationData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { fetchNotificationsApi } from '../services/notificationService'
+import {
+  fetchAdminDocumentsApi,
+  verifyAdminDocumentApi,
+  type ApiAdminDocument,
+} from '../services/officerDocumentService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   DocVerificationRecord,
   DocVerificationStatus,
+  DocVerificationType,
   OfficerNavId,
   OfficerNotificationDropdownItem,
 } from '../types/admissions'
@@ -73,6 +80,86 @@ const selectedDoc = ref<DocVerificationRecord | null>(facultyDocs.value[0] ?? nu
 const reviewNote = ref('')
 const actionToast = ref('')
 
+function mapDocStatus(status: string): DocVerificationStatus {
+  switch (status) {
+    case 'verified':
+      return 'Verified'
+    case 'rejected':
+      return 'Rejected'
+    case 'needs_replacement':
+      return 'Needs Replacement'
+    default:
+      return 'Pending'
+  }
+}
+
+function mapDocType(type: string): DocVerificationType {
+  switch (type) {
+    case 'portrait_photo':
+      return 'Student Photograph'
+    case 'national_id':
+      return 'National ID / Passport'
+    case 'high_school_certificate':
+      return 'High School Certificate'
+    case 'birth_certificate':
+      return 'Birth Certificate'
+    default:
+      return 'Other Supporting Documents'
+  }
+}
+
+function mapApiDocRecord(doc: ApiAdminDocument): DocVerificationRecord {
+  const ext = doc.original_name.split('.').pop()?.toUpperCase()
+  const fileType: 'PDF' | 'JPG' | 'PNG' | 'DOCX' =
+    ext === 'PNG' ? 'PNG' : ext === 'JPG' || ext === 'JPEG' ? 'JPG' : ext === 'DOCX' ? 'DOCX' : 'PDF'
+
+  return {
+    id: String(doc.id),
+    applicationId: doc.application?.reference_number || `APP-${doc.application_id}`,
+    studentName:
+      doc.application?.personal_info?.full_name_english ||
+      doc.application?.user?.name ||
+      'Applicant',
+    faculty: doc.application?.faculty?.name || assignedStaffFaculty.value,
+    documentType: mapDocType(doc.document_type),
+    documentName: doc.type_label || doc.original_name,
+    fileName: doc.original_name,
+    fileType,
+    fileSize: doc.formatted_file_size || '—',
+    pageCount: 1,
+    uploadDate: doc.uploaded_at ? new Date(doc.uploaded_at).toLocaleDateString() : '—',
+    uploadSortKey: doc.uploaded_at || '',
+    status: mapDocStatus(doc.status),
+    assignedOfficer: doc.verifier?.name || 'Unassigned',
+    markedReviewed: doc.status !== 'pending',
+    studentVisibleFeedback: doc.rejection_reason || doc.review_note || '',
+    history: [],
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [docsRes, notifRes] = await Promise.all([
+      fetchAdminDocumentsApi({ per_page: 50 }),
+      fetchNotificationsApi({ per_page: 10 }),
+    ])
+    if (docsRes.data.length > 0) {
+      allDocs.value = docsRes.data.map(mapApiDocRecord)
+      selectedDoc.value = facultyDocs.value[0] ?? allDocs.value[0] ?? null
+    }
+    notifications.value = notifRes.data.map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      timestamp: n.created_at
+        ? new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+        : 'Recently',
+      unread: n.unread,
+    }))
+  } catch {
+    // Keep fallback sample documents if offline
+  }
+})
+
 const quickRemarks = [
   'Document is clear, authentic, and verified.',
   'Blurry or cropped scan — please re-upload a clear copy.',
@@ -84,12 +171,42 @@ function selectDoc(doc: DocVerificationRecord) {
   reviewNote.value = doc.studentVisibleFeedback || ''
 }
 
-function applyDocDecision(status: DocVerificationStatus) {
+async function applyDocDecision(status: DocVerificationStatus) {
   if (!selectedDoc.value) return
+  const note = reviewNote.value.trim()
+  const numericId = Number(selectedDoc.value.id)
+
+  if (!Number.isNaN(numericId) && status !== 'Pending') {
+    const apiStatus =
+      status === 'Verified'
+        ? 'verified'
+        : status === 'Rejected'
+          ? 'rejected'
+          : 'needs_replacement'
+
+    try {
+      await verifyAdminDocumentApi(numericId, {
+        status: apiStatus,
+        review_note: note || undefined,
+        rejection_reason:
+          apiStatus === 'verified'
+            ? undefined
+            : note || 'Please upload a clearer or valid document.',
+      })
+    } catch (error) {
+      actionToast.value =
+        error instanceof Error ? error.message : 'Unable to save document verification.'
+      setTimeout(() => {
+        actionToast.value = ''
+      }, 4000)
+      return
+    }
+  }
+
   const previousStatus = selectedDoc.value.status
   selectedDoc.value.status = status
   selectedDoc.value.markedReviewed = true
-  selectedDoc.value.studentVisibleFeedback = reviewNote.value.trim()
+  selectedDoc.value.studentVisibleFeedback = note
   selectedDoc.value.history.unshift({
     id: `h-${Date.now()}`,
     action: `Marked as ${status}`,
@@ -97,7 +214,7 @@ function applyDocDecision(status: DocVerificationStatus) {
     newStatus: status,
     officerName: authUser.value?.name || officerProfileSummary.officerName,
     dateTime: new Date().toLocaleString(),
-    comment: reviewNote.value.trim(),
+    comment: note,
   })
   actionToast.value = `${selectedDoc.value.documentName} (${selectedDoc.value.applicationId}) marked as ${status}.`
   setTimeout(() => {

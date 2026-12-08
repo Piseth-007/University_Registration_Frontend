@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import FacultyMajorFormActions from '../components/faculty-major/FacultyMajorFormActions.vue'
 import PortalFacultyCardGrid from '../components/faculty-major/PortalFacultyCardGrid.vue'
 import PortalProgramSelectionList from '../components/faculty-major/PortalProgramSelectionList.vue'
@@ -12,6 +12,16 @@ import {
   portalMajorPrograms,
 } from '../data/facultyMajorPageData'
 import { navigateTo } from '../router'
+import {
+  getOrCreateCurrentApplicationApi,
+  updateProgramSelectionApi,
+} from '../services/applicationService'
+import {
+  fetchFacultiesApi,
+  fetchMajorsApi,
+  type ApiFaculty,
+  type ApiMajor,
+} from '../services/programService'
 import type {
   DashboardNavId,
   PortalDegreeLevel,
@@ -34,6 +44,62 @@ const validationError = ref('')
 const previewValidation = ref(false)
 const draftSavedAt = ref<string | null>(null)
 const stepCompleted = ref(false)
+const currentApplicationId = ref<number | null>(null)
+const apiFaculties = ref<ApiFaculty[]>([])
+const apiMajors = ref<ApiMajor[]>([])
+
+onMounted(async () => {
+  try {
+    const [app, facRes, majRes] = await Promise.all([
+      getOrCreateCurrentApplicationApi(),
+      fetchFacultiesApi(),
+      fetchMajorsApi(),
+    ])
+    currentApplicationId.value = app.id
+    apiFaculties.value = facRes.data
+    apiMajors.value = majRes.data
+
+    if (app.major?.slug || app.major?.name) {
+      const matched = portalMajorPrograms.find(
+        (p) =>
+          p.id === app.major?.slug ||
+          p.name.toLowerCase() === (app.major?.name || '').toLowerCase(),
+      )
+      if (matched) {
+        selectedProgram.value = matched
+      }
+    }
+  } catch {
+    // Keep default catalog when offline
+  }
+})
+
+async function persistProgramSelection() {
+  if (!selectedProgram.value) return
+  const matchedMajor = apiMajors.value.find(
+    (m) =>
+      m.slug === selectedProgram.value?.id ||
+      m.name.toLowerCase() === selectedProgram.value?.name.toLowerCase(),
+  )
+  const matchedFaculty = matchedMajor
+    ? apiFaculties.value.find((f) => f.id === matchedMajor.faculty_id)
+    : apiFaculties.value.find(
+        (f) =>
+          f.slug === selectedProgram.value?.facultyId ||
+          f.name.toLowerCase() === selectedProgram.value?.facultyName.toLowerCase(),
+      )
+
+  if (!matchedFaculty || !matchedMajor) return
+
+  const appId = currentApplicationId.value ?? (await getOrCreateCurrentApplicationApi()).id
+  currentApplicationId.value = appId
+  await updateProgramSelectionApi(appId, {
+    faculty_id: matchedFaculty.id,
+    major_id: matchedMajor.id,
+    degree_level: selectedProgram.value.degreeLevel,
+    study_mode: selectedProgram.value.studyMode,
+  })
+}
 
 watch(previewValidation, (enabled) => {
   if (enabled && !selectedProgram.value) {
@@ -83,7 +149,12 @@ function handleResetFilters() {
   selectedStudyMode.value = ''
 }
 
-function handleSaveDraft() {
+async function handleSaveDraft() {
+  try {
+    await persistProgramSelection()
+  } catch {
+    // Fallback gracefully
+  }
   const now = new Date()
   draftSavedAt.value = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
   stepCompleted.value = false
@@ -93,12 +164,18 @@ function handlePrevious() {
   navigateTo('/academic-background')
 }
 
-function handleContinue() {
+async function handleContinue() {
   if (!selectedProgram.value) {
     validationError.value =
       'Please select an academic faculty and major program before continuing to Step 4 (Document Upload).'
     stepCompleted.value = false
     return
+  }
+
+  try {
+    await persistProgramSelection()
+  } catch {
+    // Proceed gracefully if offline
   }
 
   validationError.value = ''

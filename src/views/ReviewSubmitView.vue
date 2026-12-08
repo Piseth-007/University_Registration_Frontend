@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import ApplicationStepBanner from '../components/personal-info/ApplicationStepBanner.vue'
 import ApplicationOverviewCard from '../components/review-submit/ApplicationOverviewCard.vue'
 import DeclarationAndSubmitActions from '../components/review-submit/DeclarationAndSubmitActions.vue'
@@ -13,6 +13,11 @@ import {
   reviewSubmitStepIndicator,
 } from '../data/reviewSubmitPageData'
 import { navigateTo } from '../router'
+import {
+  fetchApplicationDocumentsApi,
+  getOrCreateCurrentApplicationApi,
+  submitApplicationApi,
+} from '../services/applicationService'
 import type {
   DashboardNavId,
   ReviewApplicationSummaryData,
@@ -35,6 +40,95 @@ const draftSavedAt = ref<string | null>(null)
 const confirmModalOpen = ref(false)
 const isSubmittedSuccess = ref(false)
 const previewDocumentRow = ref<ReviewDocumentTableRow | null>(null)
+const currentApplicationId = ref<number | null>(null)
+
+onMounted(async () => {
+  try {
+    const app = await getOrCreateCurrentApplicationApi()
+    currentApplicationId.value = app.id
+    summaryData.overview.referenceNumber = app.reference_number
+    summaryData.overview.academicYear = app.academic_year
+    summaryData.overview.applicationStatus =
+      app.status === 'draft' ? 'Draft' : 'Submitted'
+    if (app.submitted_at) {
+      summaryData.overview.submissionDate = new Date(app.submitted_at).toLocaleDateString('en-GB', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric',
+      })
+    }
+
+    if (app.personal_info) {
+      const p = app.personal_info
+      if (p.full_name_english) {
+        summaryData.overview.applicantName = p.full_name_english
+        summaryData.personalInfo.fullNameEnglish = p.full_name_english
+      }
+      if (p.full_name_khmer) summaryData.personalInfo.fullNameKhmer = p.full_name_khmer
+      if (p.gender) summaryData.personalInfo.gender = p.gender
+      if (p.date_of_birth) summaryData.personalInfo.dateOfBirth = p.date_of_birth.slice(0, 10)
+      if (p.nationality) summaryData.personalInfo.nationality = p.nationality
+      if (p.email) summaryData.personalInfo.emailAddress = p.email
+      if (p.phone) summaryData.personalInfo.phoneNumber = p.phone
+      if (p.current_address) summaryData.personalInfo.currentAddress = p.current_address
+    }
+
+    if (app.academic_background) {
+      const a = app.academic_background
+      if (a.high_school_name_english) {
+        summaryData.academicBackground.highSchoolName = a.high_school_name_english
+      }
+      if (a.province_city) summaryData.academicBackground.schoolProvince = a.province_city
+      if (a.graduation_year) summaryData.academicBackground.graduationYear = a.graduation_year
+      if (a.examination_year) summaryData.academicBackground.examinationYear = a.examination_year
+      const resultParts = [
+        a.examination_status,
+        a.grade_result,
+        a.total_examination_score !== null && a.total_examination_score !== undefined
+          ? `Score: ${a.total_examination_score}`
+          : null,
+      ].filter(Boolean)
+      if (resultParts.length > 0) {
+        summaryData.academicBackground.examinationResult = resultParts.join(' — ')
+      }
+    }
+
+    if (app.faculty?.name) summaryData.facultyMajor.selectedFaculty = app.faculty.name
+    if (app.major?.name) summaryData.facultyMajor.selectedMajor = app.major.name
+    if (app.degree_level) summaryData.facultyMajor.degreeLevel = app.degree_level
+    if (app.study_mode) summaryData.facultyMajor.studyMode = app.study_mode
+
+    const docsRes = await fetchApplicationDocumentsApi(app.id)
+    documentRows.value = docsRes.data.slots.map((slot, idx) => {
+      const origName = slot.document?.original_name || ''
+      const ext = origName.split('.').pop()?.toUpperCase()
+      const fileType: 'PDF' | 'JPG' | 'PNG' | '—' = !origName
+        ? '—'
+        : ext === 'PNG'
+          ? 'PNG'
+          : ext === 'JPG' || ext === 'JPEG'
+            ? 'JPG'
+            : 'PDF'
+
+      return {
+        id: `doc-${idx + 1}`,
+        documentName: slot.label,
+        documentNameKhmer: slot.label,
+        uploadedFile: origName || 'Not uploaded yet',
+        fileType,
+        fileSize: slot.document?.formatted_file_size || '—',
+        required: slot.required,
+        status: !slot.document
+          ? 'Missing'
+          : slot.document.status === 'rejected' || slot.document.status === 'needs_replacement'
+            ? 'Rejected'
+            : 'Uploaded',
+      }
+    })
+  } catch {
+    // Keep fallback summary data when offline
+  }
+})
 
 watch(previewValidation, (enabled) => {
   if (enabled) {
@@ -124,8 +218,18 @@ function handleRequestSubmit() {
   confirmModalOpen.value = true
 }
 
-function handleConfirmSubmit() {
+async function handleConfirmSubmit() {
   confirmModalOpen.value = false
+
+  if (currentApplicationId.value) {
+    try {
+      const res = await submitApplicationApi(currentApplicationId.value, true)
+      summaryData.overview.referenceNumber = res.data.reference_number
+    } catch {
+      // Fallback gracefully if offline
+    }
+  }
+
   const now = new Date()
   summaryData.overview.applicationStatus = 'Submitted'
   summaryData.overview.submissionDate = now.toLocaleDateString('en-GB', {

@@ -1,0 +1,300 @@
+import { API_BASE_URL, ApiError, apiRequest } from './api'
+
+export interface ApiPersonalInfo {
+  full_name_khmer: string | null
+  full_name_english: string | null
+  gender: string | null
+  date_of_birth: string | null
+  nationality: string | null
+  place_of_birth: string | null
+  national_id_or_passport: string | null
+  email: string | null
+  phone: string | null
+  current_address: string | null
+  province_city: string | null
+  district_khan: string | null
+  commune_sangkat: string | null
+  village: string | null
+  father_full_name: string | null
+  father_occupation: string | null
+  mother_full_name: string | null
+  mother_occupation: string | null
+  emergency_contact_name: string | null
+  emergency_contact_phone: string | null
+}
+
+export interface ApiAcademicBackground {
+  high_school_name_khmer: string | null
+  high_school_name_english: string | null
+  province_city: string | null
+  district_khan: string | null
+  school_type: string | null
+  graduation_year: string | null
+  examination_status: string | null
+  examination_year: string | null
+  examination_center: string | null
+  candidate_number: string | null
+  total_examination_score: number | string | null
+  grade_result: string | null
+  highest_education_level: string | null
+  previous_institution: string | null
+  additional_qualifications: string | null
+}
+
+export interface ApiApplicationProgress {
+  personal_info_completed: boolean
+  academic_background_completed: boolean
+  program_selection_completed: boolean
+  documents_completed: boolean
+  uploaded_required_documents_count: number
+  required_documents_count: number
+  submitted: boolean
+  ready_to_submit: boolean
+  completed_steps: number
+  total_steps: number
+  completion_percentage: number
+}
+
+export interface ApiStudentApplication {
+  id: number
+  user_id: number
+  reference_number: string
+  academic_year: string
+  status: string
+  status_label: string
+  faculty_id: number | null
+  major_id: number | null
+  degree_level: string | null
+  study_mode: string | null
+  declaration_accepted: boolean
+  submitted_at: string | null
+  officer_feedback: string | null
+  correction_reason: string | null
+  required_document_or_info: string | null
+  correction_deadline: string | null
+  faculty?: { id: number; name: string; slug: string; short_name?: string } | null
+  major?: { id: number; name: string; slug: string; degree_level?: string; study_mode?: string } | null
+  personal_info?: ApiPersonalInfo | null
+  academic_background?: ApiAcademicBackground | null
+  progress?: ApiApplicationProgress
+  timeline?: Array<{
+    step_number: number
+    key: string
+    title: string
+    description: string
+    state: string
+    date: string | null
+  }>
+}
+
+export interface ApiApplicationDocumentSlot {
+  document_type: string
+  label: string
+  required: boolean
+  accepted_formats: string[]
+  max_size_mb: number
+  uploaded: boolean
+  document: {
+    id: number
+    document_type: string
+    original_name: string
+    status: string
+    status_label: string
+    formatted_file_size: string
+    review_note: string | null
+    rejection_reason: string | null
+    uploaded_at: string | null
+  } | null
+}
+
+export interface ApiApplicationStatusData {
+  summary: {
+    application_id: number
+    reference_number: string
+    applicant_name: string
+    academic_year: string
+    selected_faculty: string | null
+    selected_major: string | null
+    submission_date: string | null
+    current_status: string
+    status_label: string
+  }
+  progress: ApiApplicationProgress
+  timeline: Array<{
+    step_number: number
+    key: string
+    title: string
+    description: string
+    state: string
+    date: string | null
+  }>
+  officer_feedback: {
+    has_correction_request: boolean
+    feedback_message: string | null
+    correction_reason: string | null
+    required_document_or_info: string | null
+    correction_deadline: string | null
+    no_feedback_message: string
+  }
+  history_logs: Array<{
+    id: number
+    from_status: string | null
+    to_status: string
+    activity: string
+    description: string
+    updated_by: string
+    created_at: string | null
+  }>
+}
+
+export function fetchCurrentApplicationApi(): Promise<{
+  message: string
+  data: ApiStudentApplication
+}> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>('/applications/current', {
+    method: 'GET',
+  })
+}
+
+export function createApplicationDraftApi(
+  academicYear?: string,
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>('/applications', {
+    method: 'POST',
+    body: JSON.stringify(academicYear ? { academic_year: academicYear } : {}),
+  })
+}
+
+export async function getOrCreateCurrentApplicationApi(): Promise<ApiStudentApplication> {
+  try {
+    const res = await fetchCurrentApplicationApi()
+    return res.data
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 404) {
+      const created = await createApplicationDraftApi()
+      return created.data
+    }
+    throw error
+  }
+}
+
+export function updatePersonalInfoApi(
+  applicationId: number,
+  payload: Partial<ApiPersonalInfo> & { save_as_draft?: boolean },
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}/personal-info`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function updateAcademicBackgroundApi(
+  applicationId: number,
+  payload: Partial<ApiAcademicBackground> & { save_as_draft?: boolean },
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}/academic-background`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function updateProgramSelectionApi(
+  applicationId: number,
+  payload: {
+    faculty_id: number
+    major_id: number
+    degree_level?: string | null
+    study_mode?: string | null
+  },
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}/program`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
+export function submitApplicationApi(
+  applicationId: number,
+  declarationAccepted = true,
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}/submit`,
+    {
+      method: 'POST',
+      body: JSON.stringify({ declaration_accepted: declarationAccepted }),
+    },
+  )
+}
+
+export function fetchApplicationStatusApi(
+  applicationId: number,
+): Promise<{ message: string; data: ApiApplicationStatusData }> {
+  return apiRequest<{ message: string; data: ApiApplicationStatusData }>(
+    `/applications/${applicationId}/status`,
+    {
+      method: 'GET',
+    },
+  )
+}
+
+export function fetchApplicationDocumentsApi(applicationId: number): Promise<{
+  message: string
+  data: {
+    application_id: number
+    reference_number: string
+    slots: ApiApplicationDocumentSlot[]
+    progress: ApiApplicationProgress
+  }
+}> {
+  return apiRequest(`/applications/${applicationId}/documents`, {
+    method: 'GET',
+  })
+}
+
+export function uploadApplicationDocumentApi(
+  applicationId: number,
+  documentType: string,
+  file: File,
+): Promise<{
+  message: string
+  data: {
+    id: number
+    document_type: string
+    original_name: string
+    status: string
+    status_label: string
+    formatted_file_size: string
+  }
+  progress: ApiApplicationProgress
+}> {
+  const formData = new FormData()
+  formData.append('document_type', documentType)
+  formData.append('file', file)
+
+  return apiRequest(`/applications/${applicationId}/documents`, {
+    method: 'POST',
+    body: formData,
+  })
+}
+
+export function deleteApplicationDocumentApi(
+  applicationId: number,
+  documentId: number,
+): Promise<{ message: string; progress: ApiApplicationProgress }> {
+  return apiRequest(`/applications/${applicationId}/documents/${documentId}`, {
+    method: 'DELETE',
+  })
+}
+
+export function getStudentDocumentDownloadUrl(applicationId: number, documentId: number): string {
+  return `${API_BASE_URL}/applications/${applicationId}/documents/${documentId}/download`
+}
