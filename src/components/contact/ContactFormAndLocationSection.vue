@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from 'vue'
+import { submitContactInquiryApi } from '../../services/publicContentService'
 import type { ContactFormPayload } from '../../types/admissions'
 import { validateContactForm } from '../../utils/helpers'
 
@@ -36,7 +37,7 @@ function validateField(field: keyof ContactFormPayload) {
   }
 }
 
-function handleSubmit() {
+async function handleSubmit() {
   touched.fullName = true
   touched.email = true
   touched.phone = true
@@ -47,7 +48,22 @@ function handleSubmit() {
   errors.value = validationResult
 
   if (Object.keys(validationResult).length === 0) {
-    isSubmittedSuccess.value = true
+    try {
+      await submitContactInquiryApi({
+        full_name: form.fullName.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim() || null,
+        subject: form.subject.trim(),
+        message: form.message.trim(),
+      })
+      isSubmittedSuccess.value = true
+    } catch (error) {
+      errors.value = {
+        message:
+          error instanceof Error ? error.message : 'Unable to submit inquiry. Please try again.',
+      }
+      isSubmittedSuccess.value = false
+    }
   } else {
     isSubmittedSuccess.value = false
   }

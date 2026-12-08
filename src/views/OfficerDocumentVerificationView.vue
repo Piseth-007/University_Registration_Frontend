@@ -4,12 +4,10 @@ import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
 import {
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import {
-  createInitialDocVerificationRecords,
   docStatusFilterOptions,
   docTypeFilterOptions,
 } from '../data/officerDocumentVerificationData'
@@ -34,11 +32,9 @@ const mobileSidebarOpen = ref(false)
 const globalSearchQuery = ref('')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
-const allDocs = ref<DocVerificationRecord[]>(createInitialDocVerificationRecords())
+const allDocs = ref<DocVerificationRecord[]>([])
 const searchQuery = ref('')
 const statusFilter = ref<'All Statuses' | DocVerificationStatus>('All Statuses')
 const typeFilter = ref<string>('All Document Types')
@@ -143,10 +139,8 @@ onMounted(async () => {
       fetchAdminDocumentsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    if (docsRes.data.length > 0) {
-      allDocs.value = docsRes.data.map(mapApiDocRecord)
-      selectedDoc.value = facultyDocs.value[0] ?? allDocs.value[0] ?? null
-    }
+    allDocs.value = docsRes.data.map(mapApiDocRecord)
+    selectedDoc.value = facultyDocs.value[0] ?? allDocs.value[0] ?? null
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

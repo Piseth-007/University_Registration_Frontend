@@ -4,11 +4,9 @@ import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
 import {
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
-import { createInitialManagedApplications } from '../data/officerApplicationManagementData'
 import { logoutStudentSession, navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -34,6 +32,7 @@ import {
 } from '../services/programService'
 import { authUser, userInitials } from '../stores/auth'
 import type {
+  OfficerManagedApplicationRecord,
   OfficerNavId,
   OfficerNotificationDropdownItem,
 } from '../types/admissions'
@@ -53,9 +52,7 @@ const mobileSidebarOpen = ref(false)
 const globalSearchQuery = ref('')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
 watch(path, (nextPath) => {
   activeSidebarId.value = getSectionFromPath(nextPath)
@@ -79,7 +76,7 @@ const activeSectionLabel = computed(() => {
 })
 
 // --- 0. Whole-University Applications Data (All Faculties for Admin) ---
-const allApplications = ref(createInitialManagedApplications())
+const allApplications = ref<OfficerManagedApplicationRecord[]>([])
 const adminAppFacultyFilter = ref('All Faculties')
 const adminAppStatusFilter = ref('All Statuses')
 const adminAppSearch = ref('')
@@ -327,36 +324,18 @@ async function handleDeleteMajor(id: number) {
   }
 }
 
-// --- 2. Staff & Student Directory (Moved from Staff Portal) ---
-const staffOfficers = ref([
-  {
-    id: 'OFF-2026-018',
-    name: 'Sokha Meas',
-    email: 'sokha.meas@rupp.edu.kh',
-    assignedFaculty: 'Faculty of Engineering',
-    pendingQueue: 42,
-    reviewedThisWeek: 68,
-    active: true,
-  },
-  {
-    id: 'OFF-2026-021',
-    name: 'Dara Pich',
-    email: 'dara.pich@rupp.edu.kh',
-    assignedFaculty: 'Faculty of Information Technology',
-    pendingQueue: 35,
-    reviewedThisWeek: 74,
-    active: true,
-  },
-  {
-    id: 'OFF-2026-024',
-    name: 'Sreypov Keo',
-    email: 'sreypov.keo@rupp.edu.kh',
-    assignedFaculty: 'Faculty of Science',
-    pendingQueue: 19,
-    reviewedThisWeek: 51,
-    active: true,
-  },
-])
+// --- 2. Staff & Student Directory ---
+const staffOfficers = ref<
+  Array<{
+    id: string
+    name: string
+    email: string
+    assignedFaculty: string
+    pendingQueue: number
+    reviewedThisWeek: number
+    active: boolean
+  }>
+>([])
 
 const newStaff = reactive({
   name: '',
@@ -430,36 +409,15 @@ async function saveIntakeSettings() {
 }
 
 // --- 4. Audit Logs ---
-const auditLogs = ref([
-  {
-    time: '2026-12-07 14:22',
-    actor: 'Sokha Meas (staff)',
-    action: 'Approved Application',
-    target: 'APP-2026-0142',
-    note: 'All BacII & National ID documents verified.',
-  },
-  {
-    time: '2026-12-07 13:50',
-    actor: 'System Admin (admin)',
-    action: 'Reassigned Queue',
-    target: '12 Engineering Applications',
-    note: 'Rebalanced workload to Officer OFF-2026-018.',
-  },
-  {
-    time: '2026-12-07 11:15',
-    actor: 'Dara Pich (staff)',
-    action: 'Requested Correction',
-    target: 'APP-2026-0198',
-    note: 'Blurry National ID image — re-upload requested.',
-  },
-  {
-    time: '2026-12-06 16:40',
-    actor: 'System Admin (admin)',
-    action: 'Updated Catalog',
-    target: 'Faculty of Information Technology',
-    note: 'Activated Bachelor of IT in Software Development.',
-  },
-])
+const auditLogs = ref<
+  Array<{
+    time: string
+    actor: string
+    action: string
+    target: string
+    note: string
+  }>
+>([])
 
 function handleSelectModule(id: OfficerNavId) {
   if (id === 'dashboard') {
@@ -476,22 +434,20 @@ function handleSelectModule(id: OfficerNavId) {
 async function loadAuditLogs() {
   try {
     const res = await fetchAdminAuditLogsApi({ per_page: 50 })
-    if (res.data.length > 0) {
-      auditLogs.value = res.data.map((log) => ({
-        time: log.created_at
-          ? new Date(log.created_at).toLocaleString(undefined, {
-              dateStyle: 'short',
-              timeStyle: 'short',
-            })
-          : '—',
-        actor: log.actor ? `${log.actor.name} (${log.actor.email})` : 'System',
-        action: log.action,
-        target: log.target_type
-          ? `${log.target_type}${log.target_id ? ` #${log.target_id}` : ''}`
-          : 'System',
-        note: log.description,
-      }))
-    }
+    auditLogs.value = res.data.map((log) => ({
+      time: log.created_at
+        ? new Date(log.created_at).toLocaleString(undefined, {
+            dateStyle: 'short',
+            timeStyle: 'short',
+          })
+        : '—',
+      actor: log.actor ? `${log.actor.name} (${log.actor.email})` : 'System',
+      action: log.action,
+      target: log.target_type
+        ? `${log.target_type}${log.target_id ? ` #${log.target_id}` : ''}`
+        : 'System',
+      note: log.description,
+    }))
   } catch {
     // Keep fallback sample logs if backend is unreachable
   }
@@ -505,17 +461,15 @@ async function loadAdminData() {
       fetchAdminApplicationsApi({ per_page: 100 }),
     ])
 
-    if (usersRes.data.length > 0) {
-      staffOfficers.value = usersRes.data.map((u) => ({
-        id: `OFF-${u.id}`,
-        name: u.name,
-        email: u.email,
-        assignedFaculty: u.faculty?.name || 'All Faculties',
-        pendingQueue: 0,
-        reviewedThisWeek: 0,
-        active: true,
-      }))
-    }
+    staffOfficers.value = usersRes.data.map((u) => ({
+      id: `OFF-${u.id}`,
+      name: u.name,
+      email: u.email,
+      assignedFaculty: u.faculty?.name || 'All Faculties',
+      pendingQueue: 0,
+      reviewedThisWeek: 0,
+      active: true,
+    }))
 
     intakeSettings.academicYear = settingsRes.data.active_academic_year
     intakeSettings.intakeName = settingsRes.data.intake_name
@@ -523,8 +477,7 @@ async function loadAdminData() {
     intakeSettings.applicationDeadline = settingsRes.data.application_deadline || ''
     intakeSettings.resultsPublished = settingsRes.data.results_publicly_visible
 
-    if (appsRes.data.length > 0) {
-      allApplications.value = appsRes.data.map((app: ApiAdminApplication) => {
+    allApplications.value = appsRes.data.map((app: ApiAdminApplication) => {
         const personal = app.personal_info as {
           full_name_english?: string
           full_name_khmer?: string
@@ -575,7 +528,6 @@ async function loadAdminData() {
           applicationHistory: [],
         }
       })
-    }
   } catch {
     // Keep fallback sample admin panel data when backend is unreachable
   }

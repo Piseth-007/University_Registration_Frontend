@@ -6,9 +6,7 @@ import ApplicationManagementHeaderAndFilters from '../components/officer-applica
 import ApplicationsTableAndBulkToolbar from '../components/officer-applications/ApplicationsTableAndBulkToolbar.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
-import { createInitialManagedApplications } from '../data/officerApplicationManagementData'
 import {
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
@@ -35,14 +33,12 @@ const globalSearchQuery = ref('')
 
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
 const activeState = ref<OfficerManagementInteractionState>('default')
 const actionBannerMessage = ref<string | null>(null)
 
-const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
+const records = ref<OfficerManagedApplicationRecord[]>([])
 const selectedIds = ref<string[]>([])
 const drawerRecord = ref<OfficerManagedApplicationRecord | null>(null)
 
@@ -131,9 +127,7 @@ onMounted(async () => {
       fetchAdminApplicationsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    if (appsRes.data.length > 0) {
-      records.value = appsRes.data.map(mapApiToManagedRecord)
-    }
+    records.value = appsRes.data.map(mapApiToManagedRecord)
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

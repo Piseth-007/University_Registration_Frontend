@@ -6,8 +6,6 @@ import OfficerRecentApplicationsAndTasks from '../components/officer-dashboard/O
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
 import {
-  createInitialOfficerApplications,
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
@@ -39,10 +37,8 @@ const activeState = ref<OfficerDashboardInteractionState>('default')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
 
-const applications = ref<OfficerApplicationRecord[]>(createInitialOfficerApplications())
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const applications = ref<OfficerApplicationRecord[]>([])
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
 function mapStatusToOfficerStatus(status: string): OfficerApplicationStatus {
   switch (status) {
@@ -90,9 +86,7 @@ onMounted(async () => {
       fetchAdminApplicationsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    if (appsRes.data.length > 0) {
-      applications.value = appsRes.data.map(mapApiToOfficerApp)
-    }
+    applications.value = appsRes.data.map(mapApiToOfficerApp)
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

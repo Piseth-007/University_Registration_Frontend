@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import type { NewsCategory, NewsDetailArticle } from '../types/admissions'
 import {
   allNewsArticles,
@@ -7,6 +7,7 @@ import {
   officialAnnouncements,
   scholarshipOpportunities,
 } from '../data/newsPageData'
+import { fetchNewsArticlesApi } from '../services/publicContentService'
 import { filterNewsArticles, paginateItems } from '../utils/helpers'
 
 import NewsHeroBanner from '../components/news/NewsHeroBanner.vue'
@@ -21,15 +22,40 @@ const searchQuery = ref('')
 const currentPage = ref(1)
 const pageSize = 6
 
+const liveArticles = ref<NewsDetailArticle[]>([...allNewsArticles])
+
+onMounted(async () => {
+  try {
+    const res = await fetchNewsArticlesApi({ per_page: 50 })
+    if (res.data.length > 0) {
+      liveArticles.value = res.data.map((a) => ({
+        id: a.slug,
+        title: a.title,
+        category: (a.category || 'Admissions') as Exclude<NewsCategory, 'All News'>,
+        datePlaceholder: a.published_at ? new Date(a.published_at).toLocaleDateString() : 'Recent',
+        readTimePlaceholder: '3 min read',
+        authorPlaceholder: a.author_office,
+        image: a.image_url || '/images/news/news-admissions.png',
+        imageCaption: a.title,
+        excerpt: a.summary,
+        isFeatured: a.is_featured,
+        contentParagraphs: a.content.split(/\n+/).filter(Boolean),
+      }))
+    }
+  } catch {
+    // Keep fallback static news articles if CMS has no published entries yet
+  }
+})
+
 // Active article for the separate News Article Details view (null = show main News & Announcements page)
 const activeDetailArticle = ref<NewsDetailArticle | null>(null)
 
 const featuredArticle = computed<NewsDetailArticle>(
-  () => allNewsArticles.find((a) => a.isFeatured) ?? allNewsArticles[0]!,
+  () => liveArticles.value.find((a) => a.isFeatured) ?? liveArticles.value[0]!,
 )
 
 const filteredArticles = computed(() =>
-  filterNewsArticles(allNewsArticles, selectedCategory.value, searchQuery.value),
+  filterNewsArticles(liveArticles.value, selectedCategory.value, searchQuery.value),
 )
 
 const totalPages = computed(() =>
@@ -42,7 +68,7 @@ const paginatedArticles = computed(() =>
 
 const relatedArticles = computed(() => {
   if (!activeDetailArticle.value) return []
-  return allNewsArticles
+  return liveArticles.value
     .filter((a) => a.id !== activeDetailArticle.value?.id)
     .slice(0, 3)
 })

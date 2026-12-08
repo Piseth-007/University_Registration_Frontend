@@ -15,11 +15,11 @@ import type {
 } from '../types/admissions'
 
 
-const viewMode = ref<ExaminationResultsViewMode>('Accepted')
+const viewMode = ref<ExaminationResultsViewMode>('Empty')
 const inlineEditEnabled = ref(false)
 
 const pageData = reactive<ExaminationResultsPageData>(
-  createInitialExaminationResultsPageData('Accepted'),
+  createInitialExaminationResultsPageData('Pending'),
 )
 
 function handleSelectMode(mode: ExaminationResultsViewMode) {

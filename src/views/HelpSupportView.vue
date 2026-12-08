@@ -1,15 +1,20 @@
 <script setup lang="ts">
-import { computed, reactive, ref } from 'vue'
+import { computed, onMounted, reactive, ref } from 'vue'
 import ContactUniversityAndSupportForm from '../components/help-support/ContactUniversityAndSupportForm.vue'
 import HelpSearchAndFaqSection from '../components/help-support/HelpSearchAndFaqSection.vue'
 import MySupportRequestsAndDetailPanel from '../components/help-support/MySupportRequestsAndDetailPanel.vue'
 import {
   createInitialFaqItems,
   createInitialSupportRequestForm,
-  createInitialSupportTickets,
   validateSupportRequestForm,
 } from '../data/helpSupportPageData'
 import { dashboardStudentProfile } from '../data/studentDashboardData'
+import {
+  createSupportTicketApi,
+  fetchSupportTicketsApi,
+  type ApiSupportTicket,
+} from '../services/publicContentService'
+import { authUser } from '../stores/auth'
 import type {
   HelpFaqFilterTab,
   HelpFaqItem,
@@ -37,9 +42,64 @@ const supportForm = reactive<SupportRequestFormState>(createInitialSupportReques
 const formErrors = ref<Record<string, string>>({})
 const submittedTicketId = ref<string | null>(null)
 
-const tickets = ref<SupportTicketItem[]>(createInitialSupportTickets())
-const selectedTicketId = ref<string | null>('tkt-1')
+const tickets = ref<SupportTicketItem[]>([])
+const selectedTicketId = ref<string | null>(null)
 const isEmptyTicketsDemo = ref(false)
+
+function mapApiTicket(t: ApiSupportTicket): SupportTicketItem {
+  const statusMap: Record<string, SupportTicketItem['status']> = {
+    open: 'Open',
+    in_progress: 'In Progress',
+    resolved: 'Resolved',
+    closed: 'Resolved',
+  }
+  const history: SupportTicketItem['conversationHistory'] = [
+    {
+      id: `msg-${t.id}-1`,
+      senderRole: 'Student',
+      senderName: authUser.value?.name || supportForm.fullName,
+      timestamp: t.created_at ? new Date(t.created_at).toLocaleString() : 'Recently',
+      message: t.message,
+    },
+  ]
+  if (t.staff_reply) {
+    history.push({
+      id: `msg-${t.id}-2`,
+      senderRole: 'Support Team',
+      senderName: t.responder?.name || 'Student Support Desk',
+      timestamp: t.replied_at ? new Date(t.replied_at).toLocaleString() : 'Recently',
+      message: t.staff_reply,
+    })
+  }
+  return {
+    id: String(t.id),
+    ticketId: t.ticket_number,
+    subject: t.subject,
+    category: (t.category || 'Application') as SupportTicketCategory,
+    submittedDate: t.created_at ? new Date(t.created_at).toLocaleDateString() : 'Recently',
+    status: statusMap[t.status] ?? 'Open',
+    studentReference: supportForm.studentIdOrReference,
+    originalMessage: t.message,
+    supportResponse:
+      t.staff_reply ||
+      'Thank you for contacting the University Support Desk. Your request has been queued and an officer will reply shortly.',
+    conversationHistory: history,
+  }
+}
+
+onMounted(async () => {
+  if (authUser.value) {
+    supportForm.fullName = authUser.value.name
+    supportForm.emailAddress = authUser.value.email
+  }
+  try {
+    const res = await fetchSupportTicketsApi()
+    tickets.value = res.data.map(mapApiTicket)
+    selectedTicketId.value = tickets.value[0]?.id ?? null
+  } catch {
+    // Keep empty tickets list if offline
+  }
+})
 
 const filteredFaqs = computed(() => {
   const q = faqSearchQuery.value.trim().toLowerCase()
@@ -136,7 +196,7 @@ function handleAttachSampleFile() {
   supportForm.attachmentFileName = 'Sample_Portal_Screenshot_APP-2027-0001.png (412 KB)'
 }
 
-function handleSubmitSupportRequest() {
+async function handleSubmitSupportRequest() {
   const errors = validateSupportRequestForm(supportForm)
   formErrors.value = errors
 
@@ -145,39 +205,29 @@ function handleSubmitSupportRequest() {
     return
   }
 
-  const nextNum = 105 + tickets.value.length
-  const newTicketCode = `TKT-2027-0${nextNum}`
-  const newTicket: SupportTicketItem = {
-    id: `tkt-${Date.now()}`,
-    ticketId: newTicketCode,
-    subject: supportForm.subject.trim(),
-    category: (supportForm.category || 'Application') as SupportTicketCategory,
-    submittedDate: 'Just now [Sample]',
-    status: 'Open',
-    studentReference: supportForm.studentIdOrReference,
-    originalMessage: supportForm.description.trim(),
-    supportResponse:
-      'Thank you for contacting the University Support Desk. Your request has been queued and an officer will reply shortly.',
-    conversationHistory: [
-      {
-        id: `msg-${Date.now()}`,
-        senderRole: 'Student',
-        senderName: supportForm.fullName,
-        timestamp: 'Just now',
-        message: supportForm.description.trim(),
-      },
-    ],
+  try {
+    const res = await createSupportTicketApi({
+      category: supportForm.category || 'Application',
+      subject: supportForm.subject.trim(),
+      message: supportForm.description.trim(),
+    })
+    const created = mapApiTicket(res.data)
+    tickets.value.unshift(created)
+    selectedTicketId.value = created.id
+    isEmptyTicketsDemo.value = false
+    submittedTicketId.value = created.ticketId
+    activeState.value = 'request-submitted'
+
+    supportForm.subject = ''
+    supportForm.description = ''
+    supportForm.attachmentFileName = ''
+  } catch (error) {
+    formErrors.value = {
+      description:
+        error instanceof Error ? error.message : 'Unable to submit support request.',
+    }
+    activeState.value = 'form-errors'
   }
-
-  tickets.value.unshift(newTicket)
-  selectedTicketId.value = newTicket.id
-  isEmptyTicketsDemo.value = false
-  submittedTicketId.value = newTicketCode
-  activeState.value = 'request-submitted'
-
-  supportForm.subject = ''
-  supportForm.description = ''
-  supportForm.attachmentFileName = ''
 }
 
 function handleSendReply(ticketId: string, replyMessage: string) {
@@ -195,11 +245,17 @@ function handleSendReply(ticketId: string, replyMessage: string) {
   })
 }
 
-function handleRestoreSampleTickets() {
+async function handleRestoreSampleTickets() {
   isEmptyTicketsDemo.value = false
   activeState.value = 'default'
-  tickets.value = createInitialSupportTickets()
-  selectedTicketId.value = tickets.value[0]?.id ?? null
+  try {
+    const res = await fetchSupportTicketsApi()
+    tickets.value = res.data.map(mapApiTicket)
+    selectedTicketId.value = tickets.value[0]?.id ?? null
+  } catch {
+    tickets.value = []
+    selectedTicketId.value = null
+  }
 }
 
 </script>

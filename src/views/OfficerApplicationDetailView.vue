@@ -3,9 +3,7 @@ import { computed, onMounted, ref, watch } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
-import { createInitialManagedApplications } from '../data/officerApplicationManagementData'
 import {
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
@@ -33,17 +31,14 @@ const mobileSidebarOpen = ref(false)
 const globalSearchQuery = ref('')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
-const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
+const records = ref<OfficerManagedApplicationRecord[]>([])
 
 onMounted(async () => {
   try {
     const res = await fetchAdminApplicationsApi({ per_page: 50 })
-    if (res.data.length > 0) {
-      records.value = res.data.map((app: ApiAdminApplication) => {
+    records.value = res.data.map((app: ApiAdminApplication) => {
         const personal = app.personal_info as {
           full_name_english?: string
           full_name_khmer?: string
@@ -115,7 +110,6 @@ onMounted(async () => {
           })),
         }
       })
-    }
   } catch {
     // Keep fallback sample application detail if offline
   }

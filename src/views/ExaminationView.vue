@@ -14,10 +14,12 @@ import type {
 } from '../types/admissions'
 
 
-const activeState = ref<ExaminationPageState>('Scheduled')
+const activeState = ref<ExaminationPageState>('Not Yet Scheduled')
 const inlineEditEnabled = ref(false)
 
-const pageData = reactive<ExaminationPageData>(createInitialExaminationPageData('Scheduled'))
+const pageData = reactive<ExaminationPageData>(
+  createInitialExaminationPageData('Not Yet Scheduled'),
+)
 
 function handleSelectState(state: ExaminationPageState) {
   activeState.value = state

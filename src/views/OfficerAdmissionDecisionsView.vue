@@ -3,9 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
-import { createInitialManagedApplications } from '../data/officerApplicationManagementData'
 import {
-  officerDropdownNotifications,
   officerProfileSummary,
   officerSidebarItems,
 } from '../data/officerDashboardData'
@@ -31,11 +29,9 @@ const mobileSidebarOpen = ref(false)
 const globalSearchQuery = ref('')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>(
-  officerDropdownNotifications.map((n) => ({ ...n })),
-)
+const notifications = ref<OfficerNotificationDropdownItem[]>([])
 
-const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
+const records = ref<OfficerManagedApplicationRecord[]>([])
 const statusFilter = ref<'All' | OfficerApplicationStatus>('All')
 const decisionNotes = ref<Record<string, string>>({})
 const decisionToast = ref('')
@@ -125,9 +121,7 @@ onMounted(async () => {
       fetchAdminApplicationsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    if (appsRes.data.length > 0) {
-      records.value = appsRes.data.map(mapApiDecisionRecord)
-    }
+    records.value = appsRes.data.map(mapApiDecisionRecord)
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

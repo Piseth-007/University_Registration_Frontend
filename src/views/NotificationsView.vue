@@ -3,7 +3,6 @@ import { computed, onMounted, ref } from 'vue'
 import NotificationDetailPanelAndDeleteModal from '../components/notifications/NotificationDetailPanelAndDeleteModal.vue'
 import NotificationFiltersAndList from '../components/notifications/NotificationFiltersAndList.vue'
 import NotificationHeaderAndSummaryCards from '../components/notifications/NotificationHeaderAndSummaryCards.vue'
-import { createInitialPortalNotifications } from '../data/notificationsPageData'
 import {
   deleteNotificationApi,
   fetchNotificationsApi,
@@ -26,9 +25,9 @@ const pageSubtitle = ref(
 const emptyHeading = ref('No Notifications Yet')
 const emptyMessage = ref('University updates will appear here.')
 
-const notifications = ref<PortalNotificationItem[]>(createInitialPortalNotifications())
+const notifications = ref<PortalNotificationItem[]>([])
 const activeCategory = ref<PortalNotificationFilterTab>('All')
-const selectedNotificationId = ref<string | null>('notif-01')
+const selectedNotificationId = ref<string | null>(null)
 const pendingDeleteItem = ref<PortalNotificationItem | null>(null)
 const isEmptyDemo = ref(false)
 const inlineEditEnabled = ref(false)
@@ -163,8 +162,7 @@ function handleRestoreSamples() {
   isEmptyDemo.value = false
   activeCategory.value = 'All'
   searchQuery.value = ''
-  notifications.value = createInitialPortalNotifications()
-  selectedNotificationId.value = 'notif-01'
+  void loadNotifications()
 }
 
 </script>
