@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import ApplicationDetailDrawerAndModals from '../components/officer-applications/ApplicationDetailDrawerAndModals.vue'
 import ApplicationManagementHeaderAndFilters from '../components/officer-applications/ApplicationManagementHeaderAndFilters.vue'
@@ -13,8 +13,16 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { fetchNotificationsApi } from '../services/notificationService'
+import {
+  fetchAdminApplicationsApi,
+  requestApplicationCorrectionApi,
+  startApplicationReviewApi,
+  type ApiAdminApplication,
+} from '../services/officerApplicationService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
+  OfficerApplicationStatus,
   OfficerManagedApplicationRecord,
   OfficerManagementInteractionState,
   OfficerNavId,
@@ -37,6 +45,107 @@ const actionBannerMessage = ref<string | null>(null)
 const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedApplications())
 const selectedIds = ref<string[]>([])
 const drawerRecord = ref<OfficerManagedApplicationRecord | null>(null)
+
+function mapApiStatus(status: string): OfficerApplicationStatus {
+  switch (status) {
+    case 'under_review':
+      return 'Under Review'
+    case 'need_correction':
+      return 'Need Correction'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Rejected'
+    default:
+      return 'Submitted'
+  }
+}
+
+function mapApiToManagedRecord(app: ApiAdminApplication): OfficerManagedApplicationRecord {
+  const personal = app.personal_info as {
+    full_name_english?: string
+    full_name_khmer?: string
+    phone?: string
+    gender?: string
+    date_of_birth?: string
+    current_address?: string
+  } | null
+  const academic = app.academic_background as {
+    high_school_name?: string
+    graduation_year?: string | number
+    bacii_grade?: string
+    gpa_or_score?: string | number
+  } | null
+  const docs = app.documents ?? []
+  const submittedDate = app.submitted_at || app.created_at
+
+  return {
+    id: String(app.id),
+    applicationId: app.reference_number,
+    studentName: personal?.full_name_english || app.user?.name || 'Applicant',
+    studentNameKhmer: personal?.full_name_khmer || '',
+    gender: personal?.gender === 'Female' ? 'Female' : 'Male',
+    dateOfBirth: personal?.date_of_birth || '—',
+    email: app.user?.email || '',
+    phoneNumber: personal?.phone || '—',
+    address: personal?.current_address || '—',
+    previousSchool: academic?.high_school_name || '—',
+    graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+    previousQualification: 'High School Diploma (BacII)',
+    gpaOrGrade: academic?.bacii_grade || (academic?.gpa_or_score ? String(academic.gpa_or_score) : '—'),
+    academicYear: app.academic_year,
+    faculty: app.faculty?.name || assignedStaffFaculty.value,
+    major: app.major?.name || 'Unassigned',
+    submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+    submissionSortKey: submittedDate || '',
+    status: mapApiStatus(app.status),
+    assignedOfficer: app.reviewer?.name || 'Unassigned',
+    submittedDocuments: docs.map((d) => {
+      const ext = d.original_name.split('.').pop()?.toUpperCase()
+      const fileType: 'PDF' | 'JPG' | 'PNG' =
+        ext === 'PNG' ? 'PNG' : ext === 'JPG' || ext === 'JPEG' ? 'JPG' : 'PDF'
+      return {
+        id: String(d.id),
+        documentName: d.type_label || d.original_name,
+        fileType,
+        uploadDate: d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString() : '—',
+        verificationStatus:
+          d.status === 'verified'
+            ? 'Verified'
+            : d.status === 'rejected' || d.status === 'needs_replacement'
+              ? 'Correction Needed'
+              : 'Pending Review',
+      }
+    }),
+    applicationHistory: (app.status_histories ?? []).map((h) => ({
+      dateTime: h.created_at ? new Date(h.created_at).toLocaleString() : '—',
+      activity: h.activity,
+      actor: h.actor?.name || 'System',
+    })),
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [appsRes, notifRes] = await Promise.all([
+      fetchAdminApplicationsApi({ per_page: 50 }),
+      fetchNotificationsApi({ per_page: 10 }),
+    ])
+    if (appsRes.data.length > 0) {
+      records.value = appsRes.data.map(mapApiToManagedRecord)
+    }
+    notifications.value = notifRes.data.map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      timestamp: n.created_at
+        ? new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+        : 'Recently',
+      unread: n.unread,
+    }))
+  } catch {
+    // Keep fallback sample applications when backend is unreachable
+  }
+})
 
 const searchQuery = ref('')
 const statusFilter = ref('All Statuses')
@@ -212,15 +321,25 @@ function handleSortBy(col: 'applicationId' | 'studentName' | 'submissionDate') {
   }
 }
 
-function handleStartReview(record: OfficerManagedApplicationRecord) {
+async function handleStartReview(record: OfficerManagedApplicationRecord) {
+  const numericId = Number(record.id)
+  if (!Number.isNaN(numericId)) {
+    try {
+      await startApplicationReviewApi(numericId)
+    } catch (error) {
+      actionBannerMessage.value =
+        error instanceof Error ? error.message : 'Unable to start review.'
+      return
+    }
+  }
   record.status = 'Under Review'
   if (record.assignedOfficer === 'Unassigned') {
-    record.assignedOfficer = 'Sokha Meas (Senior Officer)'
+    record.assignedOfficer = authUser.value?.name || officerProfileSummary.officerName
   }
   record.applicationHistory.unshift({
-    dateTime: 'Just now [Sample]',
+    dateTime: new Date().toLocaleString(),
     activity: 'Officer started application review',
-    actor: officerProfileSummary.officerName,
+    actor: authUser.value?.name || officerProfileSummary.officerName,
   })
   actionBannerMessage.value = `Started review for ${record.applicationId} (${record.studentName}).`
 }
@@ -238,16 +357,29 @@ function handleAssignOfficer(
   actionBannerMessage.value = `${record.applicationId} assigned to ${officerName}.`
 }
 
-function handleSubmitCorrectionRequest(
+async function handleSubmitCorrectionRequest(
   record: OfficerManagedApplicationRecord,
   reason: string,
   requiredUpdate: string,
 ) {
+  const numericId = Number(record.id)
+  if (!Number.isNaN(numericId)) {
+    try {
+      await requestApplicationCorrectionApi(numericId, {
+        correction_reason: reason,
+        required_document_or_info: requiredUpdate || undefined,
+      })
+    } catch (error) {
+      actionBannerMessage.value =
+        error instanceof Error ? error.message : 'Unable to send correction request.'
+      return
+    }
+  }
   record.status = 'Need Correction'
   record.applicationHistory.unshift({
-    dateTime: 'Just now [Sample]',
+    dateTime: new Date().toLocaleString(),
     activity: `Correction requested: ${reason} (${requiredUpdate})`,
-    actor: officerProfileSummary.officerName,
+    actor: authUser.value?.name || officerProfileSummary.officerName,
   })
   actionBannerMessage.value = `Correction request sent to ${record.studentName} (${record.applicationId}).`
 }

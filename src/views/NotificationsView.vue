@@ -1,10 +1,18 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import NotificationDetailPanelAndDeleteModal from '../components/notifications/NotificationDetailPanelAndDeleteModal.vue'
 import NotificationFiltersAndList from '../components/notifications/NotificationFiltersAndList.vue'
 import NotificationHeaderAndSummaryCards from '../components/notifications/NotificationHeaderAndSummaryCards.vue'
 import { createInitialPortalNotifications } from '../data/notificationsPageData'
+import {
+  deleteNotificationApi,
+  fetchNotificationsApi,
+  markAllNotificationsReadApi,
+  markNotificationReadApi,
+  type ApiPortalNotification,
+} from '../services/notificationService'
 import type {
+  PortalNotificationCategory,
   PortalNotificationFilterTab,
   PortalNotificationItem,
 } from '../types/admissions'
@@ -24,6 +32,52 @@ const selectedNotificationId = ref<string | null>('notif-01')
 const pendingDeleteItem = ref<PortalNotificationItem | null>(null)
 const isEmptyDemo = ref(false)
 const inlineEditEnabled = ref(false)
+
+function mapApiNotification(item: ApiPortalNotification): PortalNotificationItem {
+  const categoryMap: Record<string, PortalNotificationCategory> = {
+    admission: 'Admission',
+    documents: 'Documents',
+    examination: 'Examination',
+    results: 'Results',
+    announcement: 'University Announcements',
+  }
+  const createdDate = item.created_at ? new Date(item.created_at) : null
+  const formattedDate = createdDate
+    ? createdDate.toLocaleString(undefined, {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      })
+    : 'Recently'
+
+  return {
+    id: String(item.id),
+    category: categoryMap[item.category] ?? 'Admission',
+    title: item.title,
+    shortDescription: item.short_description,
+    fullMessage: item.full_message,
+    dateTime: formattedDate,
+    publicationDate: createdDate ? createdDate.toLocaleDateString() : formattedDate,
+    unread: item.unread,
+    relatedApplicationReference: item.related_application_reference ?? undefined,
+    senderOffice: item.sender_office,
+    actionLabel: item.action_label ?? 'View Application',
+    actionRoute: item.action_route ?? '/application-status',
+  }
+}
+
+async function loadNotifications() {
+  try {
+    const res = await fetchNotificationsApi({ per_page: 50 })
+    notifications.value = res.data.map(mapApiNotification)
+    selectedNotificationId.value = notifications.value[0]?.id ?? null
+  } catch {
+    // Keep fallback sample notifications when backend is unreachable
+  }
+}
+
+onMounted(() => {
+  void loadNotifications()
+})
 
 const totalCount = computed(() => notifications.value.length)
 const unreadCount = computed(() => notifications.value.filter((n) => n.unread).length)
@@ -57,19 +111,32 @@ const selectedItem = computed<PortalNotificationItem | null>(() => {
 
 function handleViewDetails(item: PortalNotificationItem) {
   selectedNotificationId.value = item.id
-  item.unread = false
+  if (item.unread) {
+    item.unread = false
+    const numericId = Number(item.id)
+    if (!Number.isNaN(numericId)) {
+      void markNotificationReadApi(numericId).catch(() => {})
+    }
+  }
 }
 
 function handleToggleRead(id: string) {
   const target = notifications.value.find((n) => n.id === id)
   if (!target) return
   target.unread = !target.unread
+  if (!target.unread) {
+    const numericId = Number(id)
+    if (!Number.isNaN(numericId)) {
+      void markNotificationReadApi(numericId).catch(() => {})
+    }
+  }
 }
 
 function handleMarkAllRead() {
   notifications.value.forEach((n) => {
     n.unread = false
   })
+  void markAllNotificationsReadApi().catch(() => {})
 }
 
 function handleRequestDelete(item: PortalNotificationItem) {
@@ -81,6 +148,11 @@ function handleConfirmDelete() {
   const deletedId = pendingDeleteItem.value.id
   notifications.value = notifications.value.filter((n) => n.id !== deletedId)
   pendingDeleteItem.value = null
+
+  const numericId = Number(deletedId)
+  if (!Number.isNaN(numericId)) {
+    void deleteNotificationApi(numericId).catch(() => {})
+  }
 
   if (selectedNotificationId.value === deletedId) {
     selectedNotificationId.value = notifications.value[0]?.id ?? null

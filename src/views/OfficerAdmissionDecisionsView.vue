@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -10,6 +10,14 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { fetchNotificationsApi } from '../services/notificationService'
+import {
+  decideApplicationApi,
+  fetchAdminApplicationsApi,
+  requestApplicationCorrectionApi,
+  startApplicationReviewApi,
+  type ApiAdminApplication,
+} from '../services/officerApplicationService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerApplicationStatus,
@@ -31,6 +39,107 @@ const records = ref<OfficerManagedApplicationRecord[]>(createInitialManagedAppli
 const statusFilter = ref<'All' | OfficerApplicationStatus>('All')
 const decisionNotes = ref<Record<string, string>>({})
 const decisionToast = ref('')
+
+function mapApiDecisionStatus(status: string): OfficerApplicationStatus {
+  switch (status) {
+    case 'under_review':
+      return 'Under Review'
+    case 'need_correction':
+      return 'Need Correction'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Rejected'
+    default:
+      return 'Submitted'
+  }
+}
+
+function mapApiDecisionRecord(app: ApiAdminApplication): OfficerManagedApplicationRecord {
+  const personal = app.personal_info as {
+    full_name_english?: string
+    full_name_khmer?: string
+    phone?: string
+    gender?: string
+    date_of_birth?: string
+    current_address?: string
+  } | null
+  const academic = app.academic_background as {
+    high_school_name?: string
+    graduation_year?: string | number
+    bacii_grade?: string
+    gpa_or_score?: string | number
+  } | null
+  const docs = app.documents ?? []
+  const submittedDate = app.submitted_at || app.created_at
+
+  return {
+    id: String(app.id),
+    applicationId: app.reference_number,
+    studentName: personal?.full_name_english || app.user?.name || 'Applicant',
+    studentNameKhmer: personal?.full_name_khmer || '',
+    gender: personal?.gender === 'Female' ? 'Female' : 'Male',
+    dateOfBirth: personal?.date_of_birth || '—',
+    email: app.user?.email || '',
+    phoneNumber: personal?.phone || '—',
+    address: personal?.current_address || '—',
+    previousSchool: academic?.high_school_name || '—',
+    graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+    previousQualification: 'High School Diploma (BacII)',
+    gpaOrGrade: academic?.bacii_grade || (academic?.gpa_or_score ? String(academic.gpa_or_score) : '—'),
+    academicYear: app.academic_year,
+    faculty: app.faculty?.name || assignedStaffFaculty.value,
+    major: app.major?.name || 'Unassigned',
+    submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+    submissionSortKey: submittedDate || '',
+    status: mapApiDecisionStatus(app.status),
+    assignedOfficer: app.reviewer?.name || 'Unassigned',
+    submittedDocuments: docs.map((d) => {
+      const ext = d.original_name.split('.').pop()?.toUpperCase()
+      const fileType: 'PDF' | 'JPG' | 'PNG' =
+        ext === 'PNG' ? 'PNG' : ext === 'JPG' || ext === 'JPEG' ? 'JPG' : 'PDF'
+      return {
+        id: String(d.id),
+        documentName: d.type_label || d.original_name,
+        fileType,
+        uploadDate: d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString() : '—',
+        verificationStatus:
+          d.status === 'verified'
+            ? 'Verified'
+            : d.status === 'rejected' || d.status === 'needs_replacement'
+              ? 'Correction Needed'
+              : 'Pending Review',
+      }
+    }),
+    applicationHistory: (app.status_histories ?? []).map((h) => ({
+      dateTime: h.created_at ? new Date(h.created_at).toLocaleString() : '—',
+      activity: h.activity,
+      actor: h.actor?.name || 'System',
+    })),
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [appsRes, notifRes] = await Promise.all([
+      fetchAdminApplicationsApi({ per_page: 50 }),
+      fetchNotificationsApi({ per_page: 10 }),
+    ])
+    if (appsRes.data.length > 0) {
+      records.value = appsRes.data.map(mapApiDecisionRecord)
+    }
+    notifications.value = notifRes.data.map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      timestamp: n.created_at
+        ? new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+        : 'Recently',
+      unread: n.unread,
+    }))
+  } catch {
+    // Keep fallback sample applications when backend is unreachable
+  }
+})
 
 const facultyRecords = computed(() =>
   records.value.filter(
@@ -61,9 +170,40 @@ const decisionStats = computed(() => {
   }
 })
 
-function setDecision(record: OfficerManagedApplicationRecord, status: OfficerApplicationStatus) {
-  record.status = status
+async function setDecision(record: OfficerManagedApplicationRecord, status: OfficerApplicationStatus) {
   const note = decisionNotes.value[record.applicationId]?.trim()
+  const numericId = Number(record.id)
+
+  if (!Number.isNaN(numericId)) {
+    try {
+      if (status === 'Approved') {
+        await decideApplicationApi(numericId, {
+          decision: 'approved',
+          officer_feedback: note || undefined,
+        })
+      } else if (status === 'Rejected') {
+        await decideApplicationApi(numericId, {
+          decision: 'rejected',
+          officer_feedback: note || 'Application did not meet admission requirements.',
+        })
+      } else if (status === 'Need Correction') {
+        await requestApplicationCorrectionApi(numericId, {
+          correction_reason: note || 'Please review and update your application.',
+        })
+      } else if (status === 'Under Review') {
+        await startApplicationReviewApi(numericId, note || undefined)
+      }
+    } catch (error) {
+      decisionToast.value =
+        error instanceof Error ? error.message : 'Unable to save decision to server.'
+      setTimeout(() => {
+        decisionToast.value = ''
+      }, 4000)
+      return
+    }
+  }
+
+  record.status = status
   record.applicationHistory.unshift({
     dateTime: new Date().toLocaleString(),
     activity: note ? `Status set to ${status} — ${note}` : `Status set to ${status}`,

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerHeaderStatsAndCharts from '../components/officer-dashboard/OfficerHeaderStatsAndCharts.vue'
 import OfficerRecentApplicationsAndTasks from '../components/officer-dashboard/OfficerRecentApplicationsAndTasks.vue'
@@ -12,6 +12,11 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import { fetchNotificationsApi } from '../services/notificationService'
+import {
+  fetchAdminApplicationsApi,
+  type ApiAdminApplication,
+} from '../services/officerApplicationService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerApplicationRecord,
@@ -38,6 +43,68 @@ const applications = ref<OfficerApplicationRecord[]>(createInitialOfficerApplica
 const notifications = ref<OfficerNotificationDropdownItem[]>(
   officerDropdownNotifications.map((n) => ({ ...n })),
 )
+
+function mapStatusToOfficerStatus(status: string): OfficerApplicationStatus {
+  switch (status) {
+    case 'under_review':
+      return 'Under Review'
+    case 'need_correction':
+      return 'Need Correction'
+    case 'approved':
+      return 'Approved'
+    case 'rejected':
+      return 'Rejected'
+    default:
+      return 'Submitted'
+  }
+}
+
+function mapApiToOfficerApp(app: ApiAdminApplication): OfficerApplicationRecord {
+  const personal = app.personal_info as {
+    full_name_english?: string
+    full_name_khmer?: string
+    national_id_or_passport?: string
+  } | null
+  const academic = app.academic_background as { bacii_grade?: string } | null
+  const submittedDate = app.submitted_at || app.created_at
+
+  return {
+    id: String(app.id),
+    applicationId: app.reference_number,
+    studentName: personal?.full_name_english || app.user?.name || 'Applicant',
+    studentNameKhmer: personal?.full_name_khmer || '',
+    faculty: app.faculty?.name || assignedStaffFaculty.value,
+    major: app.major?.name || 'Unassigned',
+    submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+    submissionSortKey: submittedDate || '',
+    status: mapStatusToOfficerStatus(app.status),
+    maskedNationalId: personal?.national_id_or_passport || '—',
+    bacIIGrade: academic?.bacii_grade || '—',
+    assignedReviewer: app.reviewer?.name || 'Unassigned',
+  }
+}
+
+onMounted(async () => {
+  try {
+    const [appsRes, notifRes] = await Promise.all([
+      fetchAdminApplicationsApi({ per_page: 50 }),
+      fetchNotificationsApi({ per_page: 10 }),
+    ])
+    if (appsRes.data.length > 0) {
+      applications.value = appsRes.data.map(mapApiToOfficerApp)
+    }
+    notifications.value = notifRes.data.map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      timestamp: n.created_at
+        ? new Date(n.created_at).toLocaleString(undefined, { dateStyle: 'short', timeStyle: 'short' })
+        : 'Recently',
+      unread: n.unread,
+    }))
+  } catch {
+    // Keep fallback sample dashboard data if backend is offline
+  }
+})
 
 const tableSearchQuery = ref('')
 const statusFilter = ref('All')

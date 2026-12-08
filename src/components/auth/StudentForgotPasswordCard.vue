@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue'
+import { forgotPasswordApi } from '../../services/authService'
 import type { AuthScreenMode, StudentForgotPasswordPayload } from '../../types/admissions'
 import { validateForgotPasswordForm } from '../../utils/helpers'
 import AuthFooterLinks from './AuthFooterLinks.vue'
@@ -33,14 +34,20 @@ watch(
   { immediate: true },
 )
 
-function handleSubmit() {
+async function handleSubmit() {
   submitted.value = true
   resetLinkSent.value = false
   const errors = validateForgotPasswordForm(form)
   emailError.value = errors.email || ''
 
   if (!emailError.value) {
-    resetLinkSent.value = true
+    try {
+      await forgotPasswordApi({ email: form.email.trim() })
+      resetLinkSent.value = true
+    } catch (error) {
+      emailError.value =
+        error instanceof Error ? error.message : 'Unable to send reset instructions.'
+    }
   }
 }
 </script>

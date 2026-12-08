@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -9,6 +9,10 @@ import {
   officerSidebarItems,
 } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo } from '../router'
+import {
+  fetchNotificationsApi,
+  markAllNotificationsReadApi,
+} from '../services/notificationService'
 import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
 import type {
   OfficerNavId,
@@ -39,10 +43,30 @@ const filteredNotifications = computed(() => {
   })
 })
 
+onMounted(async () => {
+  try {
+    const res = await fetchNotificationsApi({ per_page: 50 })
+    notifications.value = res.data.map((n) => ({
+      id: String(n.id),
+      title: n.title,
+      timestamp: n.created_at
+        ? new Date(n.created_at).toLocaleString(undefined, {
+            dateStyle: 'medium',
+            timeStyle: 'short',
+          })
+        : 'Recently',
+      unread: n.unread,
+    }))
+  } catch {
+    // Keep fallback sample notifications when backend is unreachable
+  }
+})
+
 function markAllRead() {
   notifications.value.forEach((n) => {
     n.unread = false
   })
+  void markAllNotificationsReadApi().catch(() => {})
 }
 
 function handleSelectNav(id: OfficerNavId) {

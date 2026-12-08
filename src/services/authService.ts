@@ -105,3 +105,34 @@ export function handleGoogleCallbackApi(queryString: string): Promise<AuthRespon
     skipAuth: true,
   })
 }
+
+export interface ForgotPasswordApiPayload {
+  email: string
+}
+
+export interface ResetPasswordApiPayload {
+  token: string
+  email: string
+  password: string
+  password_confirmation: string
+}
+
+export function forgotPasswordApi(
+  payload: ForgotPasswordApiPayload,
+): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  })
+}
+
+export function resetPasswordApi(
+  payload: ResetPasswordApiPayload,
+): Promise<{ message: string }> {
+  return apiRequest<{ message: string }>('/auth/reset-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  })
+}
