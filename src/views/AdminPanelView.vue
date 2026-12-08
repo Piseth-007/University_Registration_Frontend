@@ -12,6 +12,17 @@ import { createInitialManagedApplications } from '../data/officerApplicationMana
 import { logoutStudentSession, navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
+  createAdminUserApi,
+  fetchAdminAuditLogsApi,
+  fetchAdminSettingsApi,
+  fetchAdminUsersApi,
+  updateAdminSettingsApi,
+} from '../services/adminPanelService'
+import {
+  fetchAdminApplicationsApi,
+  type ApiAdminApplication,
+} from '../services/officerApplicationService'
+import {
   createFacultyApi,
   createMajorApi,
   deleteFacultyApi,
@@ -353,24 +364,42 @@ const newStaff = reactive({
   assignedFaculty: 'Faculty of Engineering',
 })
 
-function handleAddStaff() {
+async function handleAddStaff() {
   if (!newStaff.name.trim() || !newStaff.email.trim()) return
-  staffOfficers.value.unshift({
-    id: `OFF-2026-0${staffOfficers.value.length + 25}`,
-    name: newStaff.name.trim(),
-    email: newStaff.email.trim(),
-    assignedFaculty: newStaff.assignedFaculty,
-    pendingQueue: 0,
-    reviewedThisWeek: 0,
-    active: true,
-  })
-  newStaff.name = ''
-  newStaff.email = ''
+
+  const matchedFaculty = faculties.value.find(
+    (f) => f.name.toLowerCase() === newStaff.assignedFaculty.toLowerCase(),
+  )
+
+  try {
+    const res = await createAdminUserApi({
+      name: newStaff.name.trim(),
+      email: newStaff.email.trim(),
+      password: 'StaffPassword123!',
+      role: 'staff',
+      faculty_id: matchedFaculty?.id ?? null,
+    })
+    staffOfficers.value.unshift({
+      id: `OFF-${res.data.id}`,
+      name: res.data.name,
+      email: res.data.email,
+      assignedFaculty: res.data.faculty?.name || newStaff.assignedFaculty,
+      pendingQueue: 0,
+      reviewedThisWeek: 0,
+      active: true,
+    })
+    newStaff.name = ''
+    newStaff.email = ''
+    void loadAuditLogs()
+  } catch (error) {
+    catalogError.value =
+      error instanceof ApiError ? error.message : 'Failed to create staff account.'
+  }
 }
 
 // --- 3. Intake & Result Publishing Settings ---
 const intakeSettings = reactive({
-  academicYear: '2026–2027',
+  academicYear: '2026-2027',
   intakeName: 'First Intake',
   registrationOpen: true,
   applicationDeadline: '2026-09-15',
@@ -380,8 +409,21 @@ const intakeSettings = reactive({
 
 const settingsSavedToast = ref('')
 
-function saveIntakeSettings() {
-  settingsSavedToast.value = 'Intake & publishing settings saved.'
+async function saveIntakeSettings() {
+  try {
+    await updateAdminSettingsApi({
+      active_academic_year: intakeSettings.academicYear,
+      intake_name: intakeSettings.intakeName,
+      applications_open: intakeSettings.registrationOpen,
+      application_deadline: intakeSettings.applicationDeadline || null,
+      results_publicly_visible: intakeSettings.resultsPublished,
+    })
+    settingsSavedToast.value = 'Intake & publishing settings saved.'
+    void loadAuditLogs()
+  } catch (error) {
+    settingsSavedToast.value =
+      error instanceof ApiError ? error.message : 'Unable to save settings.'
+  }
   setTimeout(() => {
     settingsSavedToast.value = ''
   }, 3000)
@@ -431,8 +473,118 @@ function handleSelectModule(id: OfficerNavId) {
   activeSidebarId.value = id
 }
 
+async function loadAuditLogs() {
+  try {
+    const res = await fetchAdminAuditLogsApi({ per_page: 50 })
+    if (res.data.length > 0) {
+      auditLogs.value = res.data.map((log) => ({
+        time: log.created_at
+          ? new Date(log.created_at).toLocaleString(undefined, {
+              dateStyle: 'short',
+              timeStyle: 'short',
+            })
+          : '—',
+        actor: log.actor ? `${log.actor.name} (${log.actor.email})` : 'System',
+        action: log.action,
+        target: log.target_type
+          ? `${log.target_type}${log.target_id ? ` #${log.target_id}` : ''}`
+          : 'System',
+        note: log.description,
+      }))
+    }
+  } catch {
+    // Keep fallback sample logs if backend is unreachable
+  }
+}
+
+async function loadAdminData() {
+  try {
+    const [usersRes, settingsRes, appsRes] = await Promise.all([
+      fetchAdminUsersApi({ role: 'staff', per_page: 50 }),
+      fetchAdminSettingsApi(),
+      fetchAdminApplicationsApi({ per_page: 100 }),
+    ])
+
+    if (usersRes.data.length > 0) {
+      staffOfficers.value = usersRes.data.map((u) => ({
+        id: `OFF-${u.id}`,
+        name: u.name,
+        email: u.email,
+        assignedFaculty: u.faculty?.name || 'All Faculties',
+        pendingQueue: 0,
+        reviewedThisWeek: 0,
+        active: true,
+      }))
+    }
+
+    intakeSettings.academicYear = settingsRes.data.active_academic_year
+    intakeSettings.intakeName = settingsRes.data.intake_name
+    intakeSettings.registrationOpen = settingsRes.data.applications_open
+    intakeSettings.applicationDeadline = settingsRes.data.application_deadline || ''
+    intakeSettings.resultsPublished = settingsRes.data.results_publicly_visible
+
+    if (appsRes.data.length > 0) {
+      allApplications.value = appsRes.data.map((app: ApiAdminApplication) => {
+        const personal = app.personal_info as {
+          full_name_english?: string
+          full_name_khmer?: string
+          phone?: string
+          gender?: string
+          date_of_birth?: string
+          current_address?: string
+        } | null
+        const academic = app.academic_background as {
+          high_school_name?: string
+          graduation_year?: string | number
+          bacii_grade?: string
+        } | null
+        const submittedDate = app.submitted_at || app.created_at
+        const mappedStatus =
+          app.status === 'under_review'
+            ? 'Under Review'
+            : app.status === 'need_correction'
+              ? 'Need Correction'
+              : app.status === 'approved'
+                ? 'Approved'
+                : app.status === 'rejected'
+                  ? 'Rejected'
+                  : 'Submitted'
+
+        return {
+          id: String(app.id),
+          applicationId: app.reference_number,
+          studentName: personal?.full_name_english || app.user?.name || 'Applicant',
+          studentNameKhmer: personal?.full_name_khmer || '',
+          gender: personal?.gender === 'Female' ? 'Female' : 'Male',
+          dateOfBirth: personal?.date_of_birth || '—',
+          email: app.user?.email || '',
+          phoneNumber: personal?.phone || '—',
+          address: personal?.current_address || '—',
+          previousSchool: academic?.high_school_name || '—',
+          graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+          previousQualification: 'High School Diploma (BacII)',
+          gpaOrGrade: academic?.bacii_grade || '—',
+          academicYear: app.academic_year,
+          faculty: app.faculty?.name || 'Unassigned',
+          major: app.major?.name || 'Unassigned',
+          submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+          submissionSortKey: submittedDate || '',
+          status: mappedStatus,
+          assignedOfficer: app.reviewer?.name || 'Unassigned',
+          submittedDocuments: [],
+          applicationHistory: [],
+        }
+      })
+    }
+  } catch {
+    // Keep fallback sample admin panel data when backend is unreachable
+  }
+}
+
 onMounted(() => {
   void loadCatalog()
+  void loadAdminData()
+  void loadAuditLogs()
 })
 </script>
 
