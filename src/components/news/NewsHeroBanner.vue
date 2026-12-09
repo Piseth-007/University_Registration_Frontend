@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { navigateTo } from '../../router'
+import HeroBackgroundSlideshow from '../layout/HeroBackgroundSlideshow.vue'
 
 defineProps<{
   activeArticleTitle?: string | null
@@ -45,18 +46,12 @@ const emit = defineEmits<{
   <section
     class="relative min-h-[280px] lg:min-h-[330px] flex items-center text-white overflow-hidden bg-[#252525]"
   >
-    <div class="absolute inset-0 z-1">
-      <img
-        src="/images/about/overview-walkway.jpg"
-        alt="University campus event"
-        class="w-full h-full object-cover object-[center_40%] block"
-      />
-      <div
-        class="absolute inset-0 bg-[linear-gradient(90deg,rgba(32,14,18,0.88)_0%,rgba(120,29,43,0.68)_48%,rgba(37,37,37,0.24)_100%)]"
-      ></div>
-    </div>
+    <HeroBackgroundSlideshow
+      start-with="walkway"
+      overlay-class="bg-[linear-gradient(90deg,rgba(32,14,18,0.88)_0%,rgba(120,29,43,0.68)_48%,rgba(37,37,37,0.24)_100%)]"
+    />
 
-    <div class="container-layout relative z-2 py-14">
+    <div class="container-layout relative z-2 py-14 hero-content-enter">
       <span
         class="inline-block bg-white/15 border border-white/25 text-white text-[10px] font-bold tracking-[0.14em] px-2.5 py-1 rounded-[2px] uppercase mb-3"
       >

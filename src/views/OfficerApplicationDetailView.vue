@@ -86,6 +86,10 @@ onMounted(async () => {
           submissionSortKey: submittedDate || '',
           status,
           assignedOfficer: app.reviewer?.name || 'Unassigned',
+          examCode: app.exam_code || undefined,
+          paymentMethod: app.payment_method || undefined,
+          paymentReference: app.payment_reference || undefined,
+          paymentStatus: app.payment_status || undefined,
           submittedDocuments: docs.map((d) => {
             const ext = d.original_name.split('.').pop()?.toUpperCase()
             const fileType: 'PDF' | 'JPG' | 'PNG' =
@@ -155,10 +159,16 @@ async function updateStatus(nextStatus: OfficerManagedAppStatus) {
           correction_reason: note || 'Please review and update your application.',
         })
       } else if (nextStatus === 'Approved') {
-        await decideApplicationApi(numericId, {
+        const decideRes = await decideApplicationApi(numericId, {
           decision: 'approved',
           officer_feedback: note || undefined,
         })
+        if (decideRes.data.exam_code) {
+          application.value.examCode = decideRes.data.exam_code
+        }
+        if (decideRes.data.payment_status) {
+          application.value.paymentStatus = decideRes.data.payment_status
+        }
       } else if (nextStatus === 'Rejected') {
         await decideApplicationApi(numericId, {
           decision: 'rejected',
@@ -183,7 +193,10 @@ async function updateStatus(nextStatus: OfficerManagedAppStatus) {
       : `Status updated to ${nextStatus}`,
     actor: authUser.value?.name || officerProfileSummary.officerName,
   })
-  actionToast.value = `Application ${application.value.applicationId} updated to "${nextStatus}".`
+  actionToast.value =
+    nextStatus === 'Approved' && application.value.examCode
+      ? `Application ${application.value.applicationId} approved — Exam Code issued: ${application.value.examCode}`
+      : `Application ${application.value.applicationId} updated to "${nextStatus}".`
   reviewRemark.value = ''
   setTimeout(() => {
     actionToast.value = ''
@@ -332,6 +345,33 @@ function handleSelectNav(id: OfficerNavId) {
               <p class="text-[13.5px] text-[#555555]">
                 <strong>{{ application.major }}</strong> — {{ application.faculty }}
               </p>
+              <div class="flex flex-wrap items-center gap-2 pt-1 text-[12px]">
+                <span
+                  class="px-2.5 py-0.5 rounded-[3px] font-semibold border"
+                  :class="
+                    application.paymentStatus === 'verified'
+                      ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
+                      : application.paymentReference
+                        ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                        : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280]'
+                  "
+                >
+                  Fee Payment:
+                  {{
+                    application.paymentStatus === 'verified'
+                      ? 'Verified ($15)'
+                      : application.paymentReference
+                        ? `Submitted (Ref: ${application.paymentReference})`
+                        : 'Unpaid'
+                  }}
+                </span>
+                <span
+                  v-if="application.examCode"
+                  class="px-2.5 py-0.5 rounded-[3px] font-mono font-bold bg-[#ECFDF5] border border-[#86EFAC] text-[#15803D]"
+                >
+                  Exam Code: {{ application.examCode }}
+                </span>
+              </div>
             </div>
 
             <div class="flex flex-wrap gap-2">

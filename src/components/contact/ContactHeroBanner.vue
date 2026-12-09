@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { navigateTo } from '../../router'
+import HeroBackgroundSlideshow from '../layout/HeroBackgroundSlideshow.vue'
 </script>
 
 <template>
@@ -22,18 +23,12 @@ import { navigateTo } from '../../router'
   <section
     class="relative min-h-[280px] lg:min-h-[330px] flex items-center text-white overflow-hidden bg-[linear-gradient(180deg,#4d5b50_0%,#667366_46%,#2d1b1e_100%)]"
   >
-    <div class="absolute inset-0 z-1">
-      <img
-        src="/images/hero-campus.webp"
-        alt="University campus building"
-        class="w-full h-full object-cover object-[center_85%] block select-none"
-      />
-      <div
-        class="absolute inset-0 bg-[linear-gradient(90deg,rgba(32,14,18,0.88)_0%,rgba(120,29,43,0.68)_45%,rgba(37,37,37,0.20)_100%)]"
-      ></div>
-    </div>
+    <HeroBackgroundSlideshow
+      start-with="campus"
+      overlay-class="bg-[linear-gradient(90deg,rgba(32,14,18,0.88)_0%,rgba(120,29,43,0.68)_45%,rgba(37,37,37,0.20)_100%)]"
+    />
 
-    <div class="container-layout relative z-2 py-14">
+    <div class="container-layout relative z-2 py-14 hero-content-enter">
       <span
         class="inline-block bg-white/15 border border-white/25 text-white text-[10px] font-bold tracking-[0.14em] px-2.5 py-1 rounded-[2px] uppercase mb-3"
       >

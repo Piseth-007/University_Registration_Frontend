@@ -19,6 +19,7 @@ export interface ApiAdminApplication {
   id: number
   user_id: number
   reference_number: string
+  exam_code?: string | null
   academic_year: string
   status:
     | 'draft'
@@ -34,6 +35,11 @@ export interface ApiAdminApplication {
   major_id: number | null
   degree_level: string | null
   study_mode: string | null
+  payment_method?: string | null
+  payment_reference?: string | null
+  payment_amount?: number | null
+  payment_status?: string | null
+  payment_submitted_at?: string | null
   submitted_at: string | null
   reviewed_by: number | null
   reviewed_at: string | null

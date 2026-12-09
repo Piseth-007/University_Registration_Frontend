@@ -1054,6 +1054,10 @@ export interface OfficerManagedApplicationRecord {
   submissionSortKey: string
   status: OfficerManagedAppStatus
   assignedOfficer: string
+  examCode?: string
+  paymentMethod?: string
+  paymentReference?: string
+  paymentStatus?: string
   submittedDocuments: OfficerSubmittedDocItem[]
   applicationHistory: Array<{
     dateTime: string
@@ -1193,6 +1197,7 @@ export type DocVerificationType =
   | 'National ID / Passport'
   | 'Student Photograph'
   | 'Birth Certificate'
+  | 'Application Fee Payment Slip'
   | 'Other Supporting Documents'
 
 export type DocVerificationInteractionState =

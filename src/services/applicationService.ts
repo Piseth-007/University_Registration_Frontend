@@ -46,6 +46,8 @@ export interface ApiApplicationProgress {
   academic_background_completed: boolean
   program_selection_completed: boolean
   documents_completed: boolean
+  payment_completed?: boolean
+  payment_receipt_uploaded?: boolean
   uploaded_required_documents_count: number
   required_documents_count: number
   submitted: boolean
@@ -55,10 +57,21 @@ export interface ApiApplicationProgress {
   completion_percentage: number
 }
 
+export interface ApiPaymentReceiptSummary {
+  id: number
+  original_name: string
+  status: string
+  status_label: string
+  formatted_file_size: string
+  rejection_reason: string | null
+  uploaded_at: string | null
+}
+
 export interface ApiStudentApplication {
   id: number
   user_id: number
   reference_number: string
+  exam_code?: string | null
   academic_year: string
   status: string
   status_label: string
@@ -66,6 +79,12 @@ export interface ApiStudentApplication {
   major_id: number | null
   degree_level: string | null
   study_mode: string | null
+  payment_method?: string | null
+  payment_reference?: string | null
+  payment_amount?: number | null
+  payment_status?: 'unpaid' | 'submitted' | 'verified' | 'rejected' | string
+  payment_submitted_at?: string | null
+  payment_receipt?: ApiPaymentReceiptSummary | null
   declaration_accepted: boolean
   submitted_at: string | null
   officer_feedback: string | null
@@ -89,11 +108,16 @@ export interface ApiStudentApplication {
 
 export interface ApiApplicationDocumentSlot {
   document_type: string
+  title?: string
   label: string
   required: boolean
+  accepted_mimes?: string[]
   accepted_formats: string[]
+  max_size_kb?: number
   max_size_mb: number
   uploaded: boolean
+  status?: string
+  status_label?: string
   document: {
     id: number
     document_type: string
@@ -222,15 +246,36 @@ export function updateProgramSelectionApi(
   )
 }
 
+export function updateApplicationPaymentApi(
+  applicationId: number,
+  payload: {
+    payment_method: 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
+    payment_reference: string
+    payment_amount?: number
+  },
+): Promise<{ message: string; data: ApiStudentApplication }> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}/payment`,
+    {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    },
+  )
+}
+
 export function submitApplicationApi(
   applicationId: number,
   declarationAccepted = true,
+  requirePayment = false,
 ): Promise<{ message: string; data: ApiStudentApplication }> {
   return apiRequest<{ message: string; data: ApiStudentApplication }>(
     `/applications/${applicationId}/submit`,
     {
       method: 'POST',
-      body: JSON.stringify({ declaration_accepted: declarationAccepted }),
+      body: JSON.stringify({
+        declaration_accepted: declarationAccepted,
+        ...(requirePayment ? { require_payment: true } : {}),
+      }),
     },
   )
 }

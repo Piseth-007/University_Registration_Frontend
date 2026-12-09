@@ -99,6 +99,8 @@ function mapDocType(type: string): DocVerificationType {
       return 'High School Certificate'
     case 'birth_certificate':
       return 'Birth Certificate'
+    case 'payment_receipt':
+      return 'Application Fee Payment Slip'
     default:
       return 'Other Supporting Documents'
   }

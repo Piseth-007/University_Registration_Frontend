@@ -1,74 +1,35 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
-import type { NavItem } from './types/admissions'
-import { navItems } from './data/admissionsData'
+import { computed } from 'vue'
+import StudentMobileHeader from './components/layout/StudentMobileHeader.vue'
 import { useRoute } from './router'
-import { useI18n } from './i18n'
+import { isAuthenticated, isStaffOrAdmin } from './stores/auth'
 
-import TopUtilityBar from './components/layout/TopUtilityBar.vue'
-import BrandHeader from './components/layout/BrandHeader.vue'
-import MainNavbar from './components/layout/MainNavbar.vue'
-import StudentActivityNav from './components/layout/StudentActivityNav.vue'
-import SiteFooter from './components/layout/SiteFooter.vue'
+const { matchedRoute } = useRoute()
 
-const { activeLang, setLanguage } = useI18n()
-const selectedSectionId = ref<string>('home')
-
-const { path, matchedRoute } = useRoute()
-
-const currentNavId = computed(() => {
-  if (path.value === '/about') return 'about'
-  if (path.value === '/programs') return 'programs'
-  if (path.value === '/news') return 'news'
-  if (path.value === '/contact') return 'contact'
-  if (path.value === '/results') return 'results'
-  return selectedSectionId.value
-})
-
-const isPortalLayout = computed(
+const isStaffOrAdminLayout = computed(
   () =>
     matchedRoute.value.path.startsWith('/officer-') ||
     matchedRoute.value.path.startsWith('/admin/'),
 )
 
-const isStudentActivityRoute = computed(() =>
-  [
-    '/dashboard',
-    '/my-application',
-    '/application-status',
-    '/personal-information',
-    '/academic-background',
-    '/faculty-major',
-    '/documents',
-    '/review-submit',
-    '/examination',
-    '/examination-results',
-    '/notifications',
-    '/my-profile',
-    '/help-support',
-  ].includes(matchedRoute.value.path),
+const isAuthScreen = computed(() =>
+  ['/login', '/register', '/forgot-password', '/auth/google/callback'].includes(
+    matchedRoute.value.path,
+  ),
 )
 
-function handleNavSelect(item: NavItem) {
-  selectedSectionId.value = item.id
-}
+const showStudentHeader = computed(
+  () =>
+    isAuthenticated.value &&
+    !isStaffOrAdmin.value &&
+    !isStaffOrAdminLayout.value &&
+    !isAuthScreen.value,
+)
 </script>
 
 <template>
-  <div id="top" class="page-wrapper">
-    <template v-if="!isPortalLayout">
-      <TopUtilityBar :active-lang="activeLang" @update:active-lang="setLanguage" />
-      <BrandHeader />
-      <MainNavbar
-        :items="navItems"
-        :active-id="currentNavId"
-        @select="handleNavSelect"
-      />
-      <StudentActivityNav v-if="isStudentActivityRoute" />
-    </template>
-
+  <div id="top" class="min-h-screen bg-[#F5F6FA] text-[#111827]">
+    <StudentMobileHeader v-if="showStudentHeader" />
     <component :is="matchedRoute.component" />
-
-    <SiteFooter v-if="!isPortalLayout" />
   </div>
 </template>

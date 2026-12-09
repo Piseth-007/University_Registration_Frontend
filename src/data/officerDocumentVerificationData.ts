@@ -31,6 +31,7 @@ export const docStatusFilterOptions: Array<'All Statuses' | DocVerificationStatu
 
 export const docTypeFilterOptions: Array<'All Document Types' | DocVerificationType> = [
   'All Document Types',
+  'Application Fee Payment Slip',
   'High School Certificate',
   'National ID / Passport',
   'Student Photograph',

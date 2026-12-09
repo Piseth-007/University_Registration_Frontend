@@ -24,6 +24,7 @@ export interface ApiStudentExaminationData {
   status: string
   status_label: string
   attendance_status?: string
+  exam_code?: string | null
   application_reference_number: string
   schedule: {
     examination_id: number
@@ -42,6 +43,7 @@ export interface ApiStudentExaminationData {
   admission_card: {
     student_name: string | null
     student_name_khmer: string | null
+    exam_code?: string | null
     application_reference_number: string
     examination_center: string
     exam_date: string | null

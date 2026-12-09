@@ -64,7 +64,7 @@ export function getDefaultRouteForUser(user?: AuthUser | null): string {
   if (role === 'staff') {
     return '/officer-dashboard'
   }
-  return '/personal-information'
+  return '/apply'
 }
 
 export function setAuthSession(user: AuthUser, token: string, rememberMe = true): void {

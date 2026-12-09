@@ -90,6 +90,10 @@ function mapApiDecisionRecord(app: ApiAdminApplication): OfficerManagedApplicati
     submissionSortKey: submittedDate || '',
     status: mapApiDecisionStatus(app.status),
     assignedOfficer: app.reviewer?.name || 'Unassigned',
+    examCode: app.exam_code || undefined,
+    paymentMethod: app.payment_method || undefined,
+    paymentReference: app.payment_reference || undefined,
+    paymentStatus: app.payment_status || undefined,
     submittedDocuments: docs.map((d) => {
       const ext = d.original_name.split('.').pop()?.toUpperCase()
       const fileType: 'PDF' | 'JPG' | 'PNG' =
@@ -171,10 +175,16 @@ async function setDecision(record: OfficerManagedApplicationRecord, status: Offi
   if (!Number.isNaN(numericId)) {
     try {
       if (status === 'Approved') {
-        await decideApplicationApi(numericId, {
+        const decideRes = await decideApplicationApi(numericId, {
           decision: 'approved',
           officer_feedback: note || undefined,
         })
+        if (decideRes.data.exam_code) {
+          record.examCode = decideRes.data.exam_code
+        }
+        if (decideRes.data.payment_status) {
+          record.paymentStatus = decideRes.data.payment_status
+        }
       } else if (status === 'Rejected') {
         await decideApplicationApi(numericId, {
           decision: 'rejected',
@@ -203,7 +213,10 @@ async function setDecision(record: OfficerManagedApplicationRecord, status: Offi
     activity: note ? `Status set to ${status} — ${note}` : `Status set to ${status}`,
     actor: authUser.value?.name || officerProfileSummary.officerName,
   })
-  decisionToast.value = `Decision recorded: ${record.studentName} (${record.applicationId}) → ${status}.`
+  decisionToast.value =
+    status === 'Approved' && record.examCode
+      ? `Approved ${record.studentName} (${record.applicationId}) → Exam Code issued: ${record.examCode}`
+      : `Decision recorded: ${record.studentName} (${record.applicationId}) → ${status}.`
   setTimeout(() => {
     decisionToast.value = ''
   }, 3500)
@@ -324,6 +337,33 @@ function handleSelectNav(id: OfficerNavId) {
               <p class="text-[13px] text-[#555555]">
                 <strong>{{ record.major }}</strong> • {{ record.faculty }} • Grade: {{ record.gpaOrGrade }}
               </p>
+              <div class="flex flex-wrap items-center gap-2 text-[11.5px]">
+                <span
+                  class="px-2 py-0.5 rounded-[3px] font-semibold"
+                  :class="
+                    record.paymentStatus === 'verified'
+                      ? 'bg-[#F0FDF4] text-[#166534]'
+                      : record.paymentReference
+                        ? 'bg-[#FFFBEB] text-[#B45309]'
+                        : 'bg-[#F3F4F6] text-[#6B7280]'
+                  "
+                >
+                  Payment:
+                  {{
+                    record.paymentStatus === 'verified'
+                      ? 'Verified ($15)'
+                      : record.paymentReference
+                        ? `Ref ${record.paymentReference}`
+                        : 'Unpaid'
+                  }}
+                </span>
+                <span
+                  v-if="record.examCode"
+                  class="px-2 py-0.5 rounded-[3px] font-mono font-bold bg-[#ECFDF5] text-[#15803D]"
+                >
+                  Exam Code: {{ record.examCode }}
+                </span>
+              </div>
               <p v-if="record.applicationHistory[0]" class="text-[12px] text-[#6B7280]">
                 Latest: {{ record.applicationHistory[0].activity }} ({{ record.applicationHistory[0].actor }})
               </p>

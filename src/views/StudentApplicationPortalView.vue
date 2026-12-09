@@ -1,0 +1,2016 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import { ApiError } from '../services/api'
+import {
+  fetchApplicationDocumentsApi,
+  getOrCreateCurrentApplicationApi,
+  submitApplicationApi,
+  updateAcademicBackgroundApi,
+  updateApplicationPaymentApi,
+  updatePersonalInfoApi,
+  updateProgramSelectionApi,
+  uploadApplicationDocumentApi,
+  type ApiApplicationDocumentSlot,
+  type ApiPaymentReceiptSummary,
+  type ApiStudentApplication,
+} from '../services/applicationService'
+import {
+  fetchStudentExaminationApi,
+  fetchStudentExaminationResultApi,
+  type ApiStudentExaminationData,
+  type ApiStudentExaminationResultData,
+} from '../services/examinationService'
+import {
+  fetchFacultiesApi,
+  fetchMajorsApi,
+  type ApiFaculty,
+  type ApiMajor,
+} from '../services/programService'
+import { authUser } from '../stores/auth'
+
+type WizardStep = 1 | 2 | 3 | 4 | 5
+type PaymentMethodCode = 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
+
+const CAMBODIA_PROVINCES = [
+  'Phnom Penh Capital',
+  'Banteay Meanchey',
+  'Battambang',
+  'Kampong Cham',
+  'Kampong Chhnang',
+  'Kampong Speu',
+  'Kampong Thom',
+  'Kampot',
+  'Kandal',
+  'Kep',
+  'Koh Kong',
+  'Kratie',
+  'Mondulkiri',
+  'Oddar Meanchey',
+  'Pailin',
+  'Preah Sihanouk',
+  'Preah Vihear',
+  'Prey Veng',
+  'Pursat',
+  'Ratanakiri',
+  'Siem Reap',
+  'Stung Treng',
+  'Svay Rieng',
+  'Takeo',
+  'Tboung Khmum',
+]
+
+const GRADUATION_YEARS = ['2026', '2025', '2024', '2023', '2022', '2021', '2020']
+const BACII_GRADES = ['Grade A', 'Grade B', 'Grade C', 'Grade D', 'Grade E']
+
+const PAYMENT_METHODS: Array<{
+  code: PaymentMethodCode
+  label: string
+  accountTitle: string
+  accountNumber: string
+  bankHint: string
+}> = [
+  {
+    code: 'aba_khqr',
+    label: 'ABA KHQR',
+    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
+    accountNumber: '001 288 999',
+    bankHint: 'Scan KHQR or transfer via ABA Mobile ($15.00 USD)',
+  },
+  {
+    code: 'acleda_khqr',
+    label: 'ACLEDA KHQR',
+    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
+    accountNumber: '0001-20-889911-12',
+    bankHint: 'Scan KHQR or transfer via ACLEDA Mobile ($15.00 USD / 60,000 KHR)',
+  },
+  {
+    code: 'wing',
+    label: 'Wing Bank',
+    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
+    accountNumber: '099 288 999',
+    bankHint: 'Transfer via Wing Bank App ($15.00 USD / 60,000 KHR)',
+  },
+  {
+    code: 'bank_transfer',
+    label: 'Other Bank',
+    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
+    accountNumber: '001 288 999 (ABA Bakong KHQR)',
+    bankHint: 'Any Bakong member bank via KHQR ($15.00 USD / 60,000 KHR)',
+  },
+]
+
+const isLoading = ref(true)
+const loadError = ref('')
+const isSaving = ref(false)
+const saveBanner = ref('')
+const errorBanner = ref('')
+const copiedKey = ref('')
+const showSubmittedDetails = ref(false)
+
+const application = ref<ApiStudentApplication | null>(null)
+const faculties = ref<ApiFaculty[]>([])
+const majors = ref<ApiMajor[]>([])
+const docSlots = ref<ApiApplicationDocumentSlot[]>([])
+const paymentReceipt = ref<ApiPaymentReceiptSummary | null>(null)
+const uploadingType = ref<string | null>(null)
+
+const examData = ref<ApiStudentExaminationData | null>(null)
+const examResult = ref<ApiStudentExaminationResultData | null>(null)
+
+const currentStep = ref<WizardStep>(1)
+
+// Step 1: Program Form
+const programForm = reactive({
+  faculty_id: 0,
+  major_id: 0,
+  degree_level: "Bachelor's",
+  study_mode: 'Full-time',
+})
+
+// Step 2: Personal + Academic Form
+const infoForm = reactive({
+  full_name_khmer: '',
+  full_name_english: '',
+  gender: 'Male' as 'Male' | 'Female' | 'Other',
+  date_of_birth: '',
+  nationality: 'Cambodian',
+  place_of_birth: 'Phnom Penh Capital',
+  national_id_or_passport: '',
+  email: '',
+  phone: '',
+  province_city: 'Phnom Penh Capital',
+  district_khan: '',
+  current_address: '',
+  emergency_contact_name: '',
+  emergency_contact_phone: '',
+  high_school_name_english: '',
+  high_school_name_khmer: '',
+  school_province: 'Phnom Penh Capital',
+  school_type: 'Public' as 'Public' | 'Private',
+  graduation_year: '2026',
+  examination_status: 'Passed' as 'Passed' | 'Pending' | 'Not Yet Taken',
+  examination_year: '2026',
+  grade_result: 'Grade C',
+  candidate_number: '',
+  total_examination_score: '',
+  highest_education_level: 'High School Diploma (BacII)',
+})
+
+// Step 4: Payment Form
+const paymentForm = reactive<{
+  payment_method: PaymentMethodCode
+  payment_reference: string
+  payment_amount: number
+}>({
+  payment_method: 'aba_khqr',
+  payment_reference: '',
+  payment_amount: 15,
+})
+
+// Step 5: Declaration
+const declarationAccepted = ref(false)
+
+const isEditable = computed(() => {
+  const status = application.value?.status
+  return !status || status === 'draft' || status === 'need_correction'
+})
+
+const filteredMajors = computed(() => {
+  if (!programForm.faculty_id) return majors.value.filter((m) => m.is_active !== false)
+  return majors.value.filter(
+    (m) => m.faculty_id === programForm.faculty_id && m.is_active !== false,
+  )
+})
+
+const selectedMajorObj = computed(() =>
+  majors.value.find((m) => m.id === programForm.major_id) || null,
+)
+
+const selectedFacultyObj = computed(() =>
+  faculties.value.find((f) => f.id === programForm.faculty_id) || null,
+)
+
+const activePaymentMethodDetails = computed(
+  () =>
+    PAYMENT_METHODS.find((m) => m.code === paymentForm.payment_method) ?? PAYMENT_METHODS[0]!,
+)
+
+const stepCompletion = computed(() => {
+  const prog = application.value?.progress
+  const hasReceipt =
+    Boolean(paymentReceipt.value && paymentReceipt.value.status !== 'rejected' && paymentReceipt.value.status !== 'needs_replacement') ||
+    Boolean(prog?.payment_receipt_uploaded)
+  const paymentDone =
+    Boolean(prog?.payment_completed) ||
+    (Boolean(application.value?.payment_reference) && hasReceipt)
+
+  return {
+    1: Boolean(prog?.program_selection_completed),
+    2: Boolean(prog?.personal_info_completed && prog?.academic_background_completed),
+    3: Boolean(prog?.documents_completed),
+    4: paymentDone,
+    5: Boolean(prog?.submitted),
+  }
+})
+
+const completedStepCount = computed(() => {
+  let total = 0
+  if (stepCompletion.value[1]) total++
+  if (stepCompletion.value[2]) total++
+  if (stepCompletion.value[3]) total++
+  if (stepCompletion.value[4]) total++
+  return total
+})
+
+const wizardSteps = [
+  { num: 1 as WizardStep, short: 'Program', title: 'Choose Major' },
+  { num: 2 as WizardStep, short: 'Info', title: 'Your Information' },
+  { num: 3 as WizardStep, short: 'Docs', title: 'Documents' },
+  { num: 4 as WizardStep, short: 'Payment', title: 'Fee Payment' },
+  { num: 5 as WizardStep, short: 'Submit', title: 'Review & Send' },
+]
+
+function hydrateFormsFromApplication(app: ApiStudentApplication) {
+  if (app.faculty_id) programForm.faculty_id = app.faculty_id
+  else if (faculties.value[0]?.id && !programForm.faculty_id) {
+    programForm.faculty_id = faculties.value[0].id
+  }
+
+  if (app.major_id) programForm.major_id = app.major_id
+  if (app.degree_level) programForm.degree_level = app.degree_level
+  if (app.study_mode) programForm.study_mode = app.study_mode
+
+  const p = app.personal_info
+  infoForm.full_name_khmer = p?.full_name_khmer || ''
+  infoForm.full_name_english = p?.full_name_english || authUser.value?.name || ''
+  infoForm.gender = (p?.gender as 'Male' | 'Female' | 'Other') || 'Male'
+  infoForm.date_of_birth = p?.date_of_birth ? p.date_of_birth.slice(0, 10) : ''
+  infoForm.nationality = p?.nationality || 'Cambodian'
+  infoForm.place_of_birth = p?.place_of_birth || 'Phnom Penh Capital'
+  infoForm.national_id_or_passport = p?.national_id_or_passport || ''
+  infoForm.email = p?.email || authUser.value?.email || ''
+  infoForm.phone = p?.phone || ''
+  infoForm.province_city = p?.province_city || 'Phnom Penh Capital'
+  infoForm.district_khan = p?.district_khan || ''
+  infoForm.current_address = p?.current_address || ''
+  infoForm.emergency_contact_name = p?.emergency_contact_name || ''
+  infoForm.emergency_contact_phone = p?.emergency_contact_phone || ''
+
+  const a = app.academic_background
+  infoForm.high_school_name_english = a?.high_school_name_english || ''
+  infoForm.high_school_name_khmer = a?.high_school_name_khmer || ''
+  infoForm.school_province = a?.province_city || infoForm.province_city || 'Phnom Penh Capital'
+  infoForm.school_type = (a?.school_type as 'Public' | 'Private') || 'Public'
+  infoForm.graduation_year = a?.graduation_year || '2026'
+  infoForm.examination_status =
+    (a?.examination_status as 'Passed' | 'Pending' | 'Not Yet Taken') || 'Passed'
+  infoForm.examination_year = a?.examination_year || infoForm.graduation_year || '2026'
+  infoForm.grade_result = a?.grade_result || 'Grade C'
+  infoForm.candidate_number = a?.candidate_number || ''
+  infoForm.total_examination_score =
+    a?.total_examination_score !== null && a?.total_examination_score !== undefined
+      ? String(a.total_examination_score)
+      : ''
+  infoForm.highest_education_level =
+    a?.highest_education_level || 'High School Diploma (BacII)'
+
+  if (app.payment_method) {
+    paymentForm.payment_method = app.payment_method as PaymentMethodCode
+  }
+  if (app.payment_reference) {
+    paymentForm.payment_reference = app.payment_reference
+  }
+  if (app.payment_amount) {
+    paymentForm.payment_amount = Number(app.payment_amount)
+  }
+  if (app.payment_receipt !== undefined) {
+    paymentReceipt.value = app.payment_receipt ?? null
+  }
+  declarationAccepted.value = Boolean(app.declaration_accepted)
+}
+
+function determineInitialWizardStep(): WizardStep {
+  if (!stepCompletion.value[1]) return 1
+  if (!stepCompletion.value[2]) return 2
+  if (!stepCompletion.value[3]) return 3
+  if (!stepCompletion.value[4]) return 4
+  return 5
+}
+
+async function loadPortalData() {
+  isLoading.value = true
+  loadError.value = ''
+  try {
+    const [facRes, majRes, app] = await Promise.all([
+      fetchFacultiesApi().catch(() => ({ data: [] as ApiFaculty[] })),
+      fetchMajorsApi().catch(() => ({ data: [] as ApiMajor[] })),
+      getOrCreateCurrentApplicationApi(),
+    ])
+
+    faculties.value = facRes.data.filter((f) => f.is_active !== false)
+    majors.value = majRes.data.filter((m) => m.is_active !== false)
+    application.value = app
+    hydrateFormsFromApplication(app)
+
+    if (!programForm.major_id && filteredMajors.value[0]?.id) {
+      selectMajor(filteredMajors.value[0])
+    }
+
+    const docsRes = await fetchApplicationDocumentsApi(app.id)
+    docSlots.value = docsRes.data.slots
+
+    if (isEditable.value) {
+      currentStep.value = determineInitialWizardStep()
+    } else {
+      const [exRes, resRes] = await Promise.all([
+        fetchStudentExaminationApi(app.id).catch(() => null),
+        fetchStudentExaminationResultApi(app.id).catch(() => null),
+      ])
+      if (exRes) examData.value = exRes.data
+      if (resRes) examResult.value = resRes.data
+    }
+  } catch (error) {
+    loadError.value =
+      error instanceof Error
+        ? error.message
+        : 'Unable to load your application. Please try again.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+onMounted(() => {
+  void loadPortalData()
+})
+
+function selectFaculty(facultyId: number) {
+  programForm.faculty_id = facultyId
+  const matching = majors.value.filter(
+    (m) => m.faculty_id === facultyId && m.is_active !== false,
+  )
+  if (!matching.some((m) => m.id === programForm.major_id)) {
+    if (matching[0]) {
+      selectMajor(matching[0])
+    } else {
+      programForm.major_id = 0
+    }
+  }
+}
+
+function selectMajor(major: ApiMajor) {
+  programForm.faculty_id = major.faculty_id
+  programForm.major_id = major.id
+  programForm.degree_level = major.degree_level || "Bachelor's"
+  programForm.study_mode = major.study_mode || 'Full-time'
+}
+
+function clearBanners() {
+  saveBanner.value = ''
+  errorBanner.value = ''
+}
+
+function goToStep(step: WizardStep) {
+  clearBanners()
+  currentStep.value = step
+  window.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+async function saveStep1Program(advance = true) {
+  if (!application.value) return
+  clearBanners()
+
+  if (!programForm.faculty_id || !programForm.major_id) {
+    errorBanner.value = 'Please select a faculty and major to continue.'
+    return
+  }
+
+  isSaving.value = true
+  try {
+    const res = await updateProgramSelectionApi(application.value.id, {
+      faculty_id: programForm.faculty_id,
+      major_id: programForm.major_id,
+      degree_level: programForm.degree_level,
+      study_mode: programForm.study_mode,
+    })
+    application.value = res.data
+    hydrateFormsFromApplication(res.data)
+    if (advance) {
+      goToStep(2)
+    } else {
+      saveBanner.value = 'Program selection saved.'
+    }
+  } catch (error) {
+    errorBanner.value =
+      error instanceof ApiError ? error.message : 'Could not save program selection.'
+  } finally {
+    isSaving.value = false
+  }
+}
+
+async function saveStep2Info(asDraft = false) {
+  if (!application.value) return
+  clearBanners()
+
+  if (!asDraft) {
+    if (!infoForm.full_name_khmer.trim() || !infoForm.full_name_english.trim()) {
+      errorBanner.value = 'Please enter both your Khmer and English full names.'
+      return
+    }
+    if (!infoForm.date_of_birth) {
+      errorBanner.value = 'Please select your date of birth.'
+      return
+    }
+    if (!infoForm.national_id_or_passport.trim()) {
+      errorBanner.value = 'Please enter your National ID or Passport number.'
+      return
+    }
+    if (!infoForm.phone.trim()) {
+      errorBanner.value = 'Please enter your phone number.'
+      return
+    }
+    if (!infoForm.district_khan.trim() || !infoForm.current_address.trim()) {
+      errorBanner.value = 'Please enter your district/khan and current address.'
+      return
+    }
+    if (!infoForm.emergency_contact_name.trim() || !infoForm.emergency_contact_phone.trim()) {
+      errorBanner.value = 'Please enter an emergency contact name and phone number.'
+      return
+    }
+    if (!infoForm.high_school_name_english.trim()) {
+      errorBanner.value = 'Please enter your high school name.'
+      return
+    }
+  }
+
+  isSaving.value = true
+  try {
+    await updatePersonalInfoApi(application.value.id, {
+      save_as_draft: asDraft,
+      full_name_khmer: infoForm.full_name_khmer.trim() || null,
+      full_name_english: infoForm.full_name_english.trim() || null,
+      gender: infoForm.gender,
+      date_of_birth: infoForm.date_of_birth || null,
+      nationality: infoForm.nationality.trim() || 'Cambodian',
+      place_of_birth: infoForm.place_of_birth || infoForm.province_city,
+      national_id_or_passport: infoForm.national_id_or_passport.trim() || null,
+      email: infoForm.email.trim() || authUser.value?.email || null,
+      phone: infoForm.phone.trim() || null,
+      province_city: infoForm.province_city,
+      district_khan: infoForm.district_khan.trim() || null,
+      current_address: infoForm.current_address.trim() || null,
+      emergency_contact_name: infoForm.emergency_contact_name.trim() || null,
+      emergency_contact_phone: infoForm.emergency_contact_phone.trim() || null,
+    })
+
+    const acadRes = await updateAcademicBackgroundApi(application.value.id, {
+      save_as_draft: asDraft,
+      high_school_name_english: infoForm.high_school_name_english.trim() || null,
+      high_school_name_khmer: infoForm.high_school_name_khmer.trim() || null,
+      province_city: infoForm.school_province || infoForm.province_city,
+      school_type: infoForm.school_type,
+      graduation_year: infoForm.graduation_year,
+      examination_status: infoForm.examination_status,
+      examination_year:
+        infoForm.examination_status === 'Passed' ? infoForm.examination_year : null,
+      grade_result: infoForm.examination_status === 'Passed' ? infoForm.grade_result : null,
+      candidate_number: infoForm.candidate_number.trim() || null,
+      total_examination_score: infoForm.total_examination_score
+        ? Number(infoForm.total_examination_score)
+        : null,
+      highest_education_level: infoForm.highest_education_level,
+    })
+
+    application.value = acadRes.data
+    hydrateFormsFromApplication(acadRes.data)
+
+    if (asDraft) {
+      saveBanner.value = 'Draft saved. You can continue anytime.'
+    } else {
+      goToStep(3)
+    }
+  } catch (error) {
+    errorBanner.value =
+      error instanceof ApiError
+        ? error.message
+        : 'Please check all required fields and try again.'
+  } finally {
+    isSaving.value = false
+  }
+}
+
+async function handleFileUpload(documentType: string, event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file || !application.value) return
+
+  clearBanners()
+  uploadingType.value = documentType
+  try {
+    const res = await uploadApplicationDocumentApi(application.value.id, documentType, file)
+    if (application.value) {
+      application.value.progress = res.progress
+    }
+
+    if (documentType === 'payment_receipt') {
+      paymentReceipt.value = {
+        id: res.data.id,
+        original_name: res.data.original_name,
+        status: res.data.status,
+        status_label: res.data.status_label,
+        formatted_file_size: res.data.formatted_file_size,
+        rejection_reason: null,
+        uploaded_at: new Date().toISOString(),
+      }
+      saveBanner.value = 'Payment slip uploaded successfully.'
+    } else {
+      const docsRes = await fetchApplicationDocumentsApi(application.value.id)
+      docSlots.value = docsRes.data.slots
+      if (application.value) {
+        application.value.progress = docsRes.data.progress
+      }
+      saveBanner.value = 'Document uploaded.'
+    }
+  } catch (error) {
+    errorBanner.value =
+      error instanceof ApiError
+        ? error.message
+        : 'Upload failed. Please use JPG, PNG, or PDF under 5 MB.'
+  } finally {
+    uploadingType.value = null
+    input.value = ''
+  }
+}
+
+function proceedFromStep3() {
+  clearBanners()
+  const missingRequired = docSlots.value.filter(
+    (s) =>
+      s.required &&
+      (!s.uploaded ||
+        s.document?.status === 'rejected' ||
+        s.document?.status === 'needs_replacement'),
+  )
+  if (missingRequired.length > 0) {
+    const names = missingRequired.map((s) => s.title || s.label || s.document_type).join(', ')
+    errorBanner.value = `Please upload required documents before continuing: ${names}.`
+    return
+  }
+  goToStep(4)
+}
+
+async function saveStep4Payment(advance = true) {
+  if (!application.value) return
+  clearBanners()
+
+  if (!paymentReceipt.value || paymentReceipt.value.status === 'rejected' || paymentReceipt.value.status === 'needs_replacement') {
+    errorBanner.value = 'Please upload a screenshot or photo of your payment slip first.'
+    return
+  }
+
+  if (!paymentForm.payment_reference.trim() || paymentForm.payment_reference.trim().length < 3) {
+    errorBanner.value = 'Please enter the Transaction / Reference ID from your bank receipt.'
+    return
+  }
+
+  isSaving.value = true
+  try {
+    const res = await updateApplicationPaymentApi(application.value.id, {
+      payment_method: paymentForm.payment_method,
+      payment_reference: paymentForm.payment_reference.trim(),
+      payment_amount: paymentForm.payment_amount,
+    })
+    application.value = res.data
+    hydrateFormsFromApplication(res.data)
+    if (advance) {
+      goToStep(5)
+    } else {
+      saveBanner.value = 'Payment details saved.'
+    }
+  } catch (error) {
+    errorBanner.value =
+      error instanceof ApiError ? error.message : 'Unable to save payment details.'
+  } finally {
+    isSaving.value = false
+  }
+}
+
+async function handleFinalSubmit() {
+  if (!application.value) return
+  clearBanners()
+
+  if (!stepCompletion.value[1]) {
+    errorBanner.value = 'Please select your faculty and major in Step 1.'
+    currentStep.value = 1
+    return
+  }
+  if (!stepCompletion.value[2]) {
+    errorBanner.value = 'Please complete your personal and high school information in Step 2.'
+    currentStep.value = 2
+    return
+  }
+  if (!stepCompletion.value[3]) {
+    errorBanner.value = 'Please upload all 4 required documents in Step 3.'
+    currentStep.value = 3
+    return
+  }
+  if (!stepCompletion.value[4]) {
+    errorBanner.value = 'Please upload your payment slip and transaction ID in Step 4.'
+    currentStep.value = 4
+    return
+  }
+  if (!declarationAccepted.value) {
+    errorBanner.value = 'Please tick the confirmation checkbox before submitting.'
+    return
+  }
+
+  isSaving.value = true
+  try {
+    const res = await submitApplicationApi(application.value.id, true, true)
+    application.value = res.data
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } catch (error) {
+    errorBanner.value =
+      error instanceof ApiError ? error.message : 'Unable to submit application.'
+  } finally {
+    isSaving.value = false
+  }
+}
+
+async function copyText(key: string, value: string) {
+  if (!value) return
+  try {
+    await navigator.clipboard.writeText(value)
+    copiedKey.value = key
+    setTimeout(() => {
+      if (copiedKey.value === key) copiedKey.value = ''
+    }, 2000)
+  } catch {
+    // Clipboard unavailable
+  }
+}
+
+function handlePrintExamPass() {
+  window.print()
+}
+
+function slotTitle(slot: ApiApplicationDocumentSlot): string {
+  return slot.title || slot.label || slot.document_type
+}
+
+function slotAcceptAttr(slot: ApiApplicationDocumentSlot): string {
+  const mimes = slot.accepted_mimes || slot.accepted_formats || ['jpg', 'jpeg', 'png', 'pdf']
+  return mimes
+    .map((m) => {
+      const low = m.toLowerCase()
+      if (low === 'pdf') return 'application/pdf,.pdf'
+      if (low === 'png') return 'image/png,.png'
+      return 'image/jpeg,.jpg,.jpeg'
+    })
+    .join(',')
+}
+
+function paymentMethodLabel(code?: string | null): string {
+  return PAYMENT_METHODS.find((m) => m.code === code)?.label || code || 'KHQR / Bank Transfer'
+}
+</script>
+
+<template>
+  <main class="max-w-3xl mx-auto px-4 pt-4 pb-28 sm:py-8">
+    <!-- Loading State -->
+    <div
+      v-if="isLoading"
+      class="bg-white rounded-2xl border border-[#E5E7EB] p-8 text-center my-6"
+    >
+      <div
+        class="w-9 h-9 mx-auto rounded-full border-3 border-[#781D2B] border-t-transparent animate-spin mb-3"
+      ></div>
+      <p class="text-[14px] font-medium text-[#4B5563]">Loading your application...</p>
+    </div>
+
+    <!-- Load Error -->
+    <div
+      v-else-if="loadError"
+      class="bg-white rounded-2xl border border-[#FECACA] p-6 text-center my-6"
+    >
+      <p class="text-[14px] font-semibold text-[#B91C1C] mb-3">{{ loadError }}</p>
+      <button
+        type="button"
+        class="px-5 py-2.5 rounded-xl bg-[#781D2B] text-white text-[13.5px] font-semibold cursor-pointer"
+        @click="loadPortalData"
+      >
+        Retry
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 1: MOBILE-FIRST 5-STEP APPLICATION WIZARD (Draft / Correction)   -->
+    <!-- ===================================================================== -->
+    <template v-else-if="application && isEditable">
+      <!-- Officer Correction Banner -->
+      <div
+        v-if="application.status === 'need_correction'"
+        class="mb-4 p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E]"
+      >
+        <div class="flex items-start gap-2.5">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            class="shrink-0 mt-0.5 text-[#D97706]"
+          >
+            <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z" />
+            <path d="M12 9v4" />
+            <path d="M12 17h.01" />
+          </svg>
+          <div class="min-w-0">
+            <p class="text-[13.5px] font-bold">Action Needed — Please Update &amp; Resubmit</p>
+            <p class="text-[13px] mt-1 leading-relaxed">
+              {{ application.correction_reason || application.officer_feedback }}
+            </p>
+            <p v-if="application.required_document_or_info" class="text-[12px] font-semibold mt-1">
+              Item to fix: {{ application.required_document_or_info }}
+            </p>
+            <p v-if="application.correction_deadline" class="text-[12px] mt-0.5">
+              Deadline: {{ application.correction_deadline }}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Compact Progress Header & Step Pills -->
+      <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-5 mb-4 shadow-2xs">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-[#781D2B]">
+              {{ application.academic_year }} Intake · {{ application.reference_number }}
+            </span>
+            <h1 class="text-[17px] sm:text-[19px] font-bold text-[#111827]">
+              Step {{ currentStep }} of 5 — {{ wizardSteps[currentStep - 1]?.title }}
+            </h1>
+          </div>
+          <span
+            class="text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#FDF2F4] text-[#781D2B] shrink-0"
+          >
+            {{ completedStepCount }}/4 Ready
+          </span>
+        </div>
+
+        <!-- Tap-to-Switch Step Pills (Scrollable on narrow phones) -->
+        <div class="grid grid-cols-5 gap-1.5">
+          <button
+            v-for="step in wizardSteps"
+            :key="step.num"
+            type="button"
+            class="flex flex-col items-center justify-center py-2 px-1 rounded-xl border text-center transition-all cursor-pointer"
+            :class="
+              currentStep === step.num
+                ? 'bg-[#781D2B] border-[#781D2B] text-white shadow-2xs'
+                : stepCompletion[step.num]
+                  ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
+                  : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB]'
+            "
+            @click="goToStep(step.num)"
+          >
+            <span class="text-[11px] font-bold leading-none mb-1">
+              {{ stepCompletion[step.num] && currentStep !== step.num ? '✓' : step.num }}
+            </span>
+            <span class="text-[11px] font-semibold leading-none truncate max-w-full">
+              {{ step.short }}
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Feedback Banners -->
+      <div
+        v-if="errorBanner"
+        role="alert"
+        class="mb-4 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] font-medium"
+      >
+        {{ errorBanner }}
+      </div>
+      <div
+        v-if="saveBanner"
+        role="status"
+        class="mb-4 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] font-medium"
+      >
+        {{ saveBanner }}
+      </div>
+
+      <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
+      <section
+        v-if="currentStep === 1"
+        class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
+      >
+        <div>
+          <label class="block text-[13px] font-bold text-[#1F2937] mb-2">
+            1. Select Faculty <span class="text-[#781D2B]">*</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              v-for="fac in faculties"
+              :key="fac.id"
+              type="button"
+              class="p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2"
+              :class="
+                programForm.faculty_id === fac.id
+                  ? 'border-[#781D2B] bg-[#FDF2F4]/70 ring-1 ring-[#781D2B]'
+                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+              "
+              @click="selectFaculty(fac.id)"
+            >
+              <span class="text-[13.5px] font-semibold text-[#111827] leading-snug">
+                {{ fac.name }}
+              </span>
+              <span
+                class="w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0"
+                :class="
+                  programForm.faculty_id === fac.id
+                    ? 'border-[#781D2B] bg-[#781D2B]'
+                    : 'border-[#D1D5DB]'
+                "
+              >
+                <span
+                  v-if="programForm.faculty_id === fac.id"
+                  class="w-1.5 h-1.5 rounded-full bg-white"
+                ></span>
+              </span>
+            </button>
+          </div>
+          <p v-if="faculties.length === 0" class="text-[13px] text-[#6B7280] mt-2">
+            No active faculties available yet. Please ask an administrator to add faculties &amp; majors.
+          </p>
+        </div>
+
+        <div v-if="filteredMajors.length > 0">
+          <label class="block text-[13px] font-bold text-[#1F2937] mb-2">
+            2. Select Major / Degree Program <span class="text-[#781D2B]">*</span>
+          </label>
+          <div class="space-y-2.5">
+            <button
+              v-for="maj in filteredMajors"
+              :key="maj.id"
+              type="button"
+              class="w-full p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start justify-between gap-3"
+              :class="
+                programForm.major_id === maj.id
+                  ? 'border-[#781D2B] bg-[#FDF2F4]/60 ring-1 ring-[#781D2B]'
+                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
+              "
+              @click="selectMajor(maj)"
+            >
+              <div class="min-w-0">
+                <p class="text-[14px] font-bold text-[#111827]">{{ maj.name }}</p>
+                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
+                  <span
+                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
+                  >
+                    {{ maj.degree_level || "Bachelor's" }}
+                  </span>
+                  <span
+                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
+                  >
+                    {{ maj.study_mode || 'Full-time' }}
+                  </span>
+                  <span
+                    v-if="maj.duration"
+                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
+                  >
+                    {{ maj.duration }}
+                  </span>
+                </div>
+              </div>
+              <span
+                class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5"
+                :class="
+                  programForm.major_id === maj.id
+                    ? 'border-[#781D2B] bg-[#781D2B] text-white'
+                    : 'border-[#D1D5DB]'
+                "
+              >
+                <span v-if="programForm.major_id === maj.id" class="text-[11px] font-bold">✓</span>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
+          <div>
+            <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+              Study Shift / Mode
+            </label>
+            <select
+              v-model="programForm.study_mode"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+            >
+              <option value="Full-time">Full-time (Morning / Afternoon)</option>
+              <option value="Evening">Evening Shift</option>
+              <option value="Weekend">Weekend Shift</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+              Degree Level
+            </label>
+            <select
+              v-model="programForm.degree_level"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+            >
+              <option value="Bachelor's">Bachelor's Degree</option>
+              <option value="Master's">Master's Degree</option>
+              <option value="Associate">Associate Degree</option>
+            </select>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 2: PERSONAL & HIGH SCHOOL INFO ================= -->
+      <section v-else-if="currentStep === 2" class="space-y-4">
+        <!-- Card A: Basic Identity -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
+          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
+            Personal Details
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Full Name in Khmer <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.full_name_khmer"
+                type="text"
+                placeholder="ឧ. ចាន់ សុខា"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Full Name in English <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.full_name_english"
+                type="text"
+                placeholder="e.g. CHAN SOKHA"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Gender <span class="text-[#781D2B]">*</span>
+              </label>
+              <div class="grid grid-cols-2 gap-2">
+                <button
+                  v-for="g in (['Male', 'Female'] as const)"
+                  :key="g"
+                  type="button"
+                  class="h-12 rounded-xl border font-semibold text-[14px] transition-colors cursor-pointer"
+                  :class="
+                    infoForm.gender === g
+                      ? 'bg-[#781D2B] border-[#781D2B] text-white'
+                      : 'bg-white border-[#D1D5DB] text-[#374151]'
+                  "
+                  @click="infoForm.gender = g"
+                >
+                  {{ g }}
+                </button>
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Date of Birth <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.date_of_birth"
+                type="date"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                National ID / Passport No. <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.national_id_or_passport"
+                type="text"
+                inputmode="numeric"
+                placeholder="e.g. 0102030405"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Place of Birth <span class="text-[#781D2B]">*</span>
+              </label>
+              <select
+                v-model="infoForm.place_of_birth"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                  {{ prov }}
+                </option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card B: Contact & Address -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
+          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
+            Phone &amp; Current Address
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Phone / Telegram Number <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.phone"
+                type="tel"
+                inputmode="tel"
+                placeholder="e.g. 012 345 678"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Email Address <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.email"
+                type="email"
+                inputmode="email"
+                placeholder="you@example.com"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Current Province / City <span class="text-[#781D2B]">*</span>
+              </label>
+              <select
+                v-model="infoForm.province_city"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                  {{ prov }}
+                </option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                District / Khan <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.district_khan"
+                type="text"
+                placeholder="e.g. Tuol Kouk"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+              Street / Village / Current Address <span class="text-[#781D2B]">*</span>
+            </label>
+            <input
+              v-model="infoForm.current_address"
+              type="text"
+              placeholder="e.g. Street 271, Sangkat Tuek Laak"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+            />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Parent / Guardian Name <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.emergency_contact_name"
+                type="text"
+                placeholder="Parent or guardian name"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Parent / Guardian Phone <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.emergency_contact_phone"
+                type="tel"
+                inputmode="tel"
+                placeholder="e.g. 012 999 888"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Card C: High School & BacII -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
+          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
+            High School &amp; BacII Result
+          </h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                High School Name <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.high_school_name_english"
+                type="text"
+                placeholder="e.g. Preah Sisowath High School"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                School Province / City <span class="text-[#781D2B]">*</span>
+              </label>
+              <select
+                v-model="infoForm.school_province"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                  {{ prov }}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                School Type
+              </label>
+              <select
+                v-model="infoForm.school_type"
+                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option value="Public">Public</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Graduation Year
+              </label>
+              <select
+                v-model="infoForm.graduation_year"
+                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
+              </select>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                BacII Status
+              </label>
+              <select
+                v-model="infoForm.examination_status"
+                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option value="Passed">Passed</option>
+                <option value="Pending">Waiting Result</option>
+                <option value="Not Yet Taken">Not Yet Taken</option>
+              </select>
+            </div>
+          </div>
+
+          <div
+            v-if="infoForm.examination_status === 'Passed'"
+            class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1"
+          >
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                BacII Grade <span class="text-[#781D2B]">*</span>
+              </label>
+              <select
+                v-model="infoForm.grade_result"
+                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="gr in BACII_GRADES" :key="gr" :value="gr">{{ gr }}</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Exam Year <span class="text-[#781D2B]">*</span>
+              </label>
+              <select
+                v-model="infoForm.examination_year"
+                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              >
+                <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
+              </select>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1">
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Seat / Candidate No.
+              </label>
+              <input
+                v-model="infoForm.candidate_number"
+                type="text"
+                placeholder="Optional"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="pt-1 flex justify-end">
+            <button
+              type="button"
+              :disabled="isSaving"
+              class="text-[13px] font-semibold text-[#781D2B] hover:underline cursor-pointer disabled:opacity-50"
+              @click="saveStep2Info(true)"
+            >
+              Save draft without continuing
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 3: UPLOAD DOCUMENTS ================= -->
+      <section v-else-if="currentStep === 3" class="space-y-3">
+        <div class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-3.5 text-[12.5px] text-[#4B5563]">
+          Take a clear photo with your phone or choose a PDF/image (max 5 MB each). Items marked
+          <span class="text-[#781D2B] font-bold">Required</span> must be uploaded.
+        </div>
+
+        <div
+          v-for="slot in docSlots"
+          :key="slot.document_type"
+          class="bg-white rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 transition-colors"
+          :class="
+            slot.document?.status === 'rejected' || slot.document?.status === 'needs_replacement'
+              ? 'border-[#FCA5A5] bg-[#FEF2F2]/30'
+              : slot.uploaded
+                ? 'border-[#BBF7D0]'
+                : 'border-[#E5E7EB]'
+          "
+        >
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h3 class="text-[14px] font-bold text-[#111827]">
+                {{ slotTitle(slot) }}
+              </h3>
+              <span
+                v-if="slot.required"
+                class="text-[10.5px] font-bold px-2 py-0.5 rounded-full bg-[#FDF2F4] text-[#781D2B]"
+              >
+                Required
+              </span>
+              <span
+                v-else
+                class="text-[10.5px] font-medium px-2 py-0.5 rounded-full bg-[#F3F4F6] text-[#6B7280]"
+              >
+                Optional
+              </span>
+            </div>
+
+            <p v-if="slot.uploaded && slot.document" class="text-[12.5px] text-[#166534] font-medium mt-1 truncate">
+              ✓ {{ slot.document.original_name }} ({{ slot.document.formatted_file_size }}) ·
+              {{ slot.document.status_label }}
+            </p>
+            <p v-else class="text-[12px] text-[#6B7280] mt-1">
+              Accepted: {{ (slot.accepted_mimes || ['JPG', 'PNG', 'PDF']).join(', ').toUpperCase() }}
+            </p>
+
+            <p
+              v-if="slot.document?.rejection_reason"
+              class="text-[12px] text-[#B91C1C] font-medium mt-1"
+            >
+              Officer note: {{ slot.document.rejection_reason }}
+            </p>
+          </div>
+
+          <label
+            class="inline-flex items-center justify-center h-11 px-4 rounded-xl text-[13px] font-semibold shrink-0 cursor-pointer transition-colors"
+            :class="
+              slot.uploaded
+                ? 'bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2937]'
+                : 'bg-[#781D2B] hover:bg-[#5E1520] text-white'
+            "
+          >
+            <input
+              type="file"
+              class="hidden"
+              :accept="slotAcceptAttr(slot)"
+              :disabled="uploadingType !== null"
+              @change="handleFileUpload(slot.document_type, $event)"
+            />
+            <span v-if="uploadingType === slot.document_type">Uploading...</span>
+            <span v-else>{{ slot.uploaded ? 'Replace File' : 'Choose Photo / File' }}</span>
+          </label>
+        </div>
+      </section>
+
+      <!-- ================= STEP 4: APPLICATION FEE PAYMENT ================= -->
+      <section v-else-if="currentStep === 4" class="space-y-4">
+        <!-- KHQR & School Account Card -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+          <div class="bg-[#781D2B] text-white px-4 sm:px-6 py-4 flex items-center justify-between">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-white/80">
+                Application &amp; Entrance Exam Fee
+              </span>
+              <p class="text-[22px] font-extrabold leading-tight mt-0.5">
+                $15.00 <span class="text-[13px] font-medium text-white/85">USD (or 60,000 KHR)</span>
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full text-[11.5px] font-bold bg-white/15">
+              KHQR Ready
+            </span>
+          </div>
+
+          <div class="p-4 sm:p-6 space-y-5">
+            <!-- Payment Method Pills -->
+            <div>
+              <label class="block text-[12.5px] font-bold text-[#374151] mb-2">
+                1. Choose How You Paid <span class="text-[#781D2B]">*</span>
+              </label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button
+                  v-for="pm in PAYMENT_METHODS"
+                  :key="pm.code"
+                  type="button"
+                  class="py-2.5 px-3 rounded-xl border text-[13px] font-semibold transition-all cursor-pointer"
+                  :class="
+                    paymentForm.payment_method === pm.code
+                      ? 'bg-[#781D2B] border-[#781D2B] text-white shadow-2xs'
+                      : 'bg-white border-[#D1D5DB] text-[#374151] hover:border-[#9CA3AF]'
+                  "
+                  @click="paymentForm.payment_method = pm.code"
+                >
+                  {{ pm.label }}
+                </button>
+              </div>
+            </div>
+
+            <!-- Visual KHQR & Account Box -->
+            <div class="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 flex flex-col sm:flex-row items-center gap-4">
+              <!-- Clean KHQR Card Graphic -->
+              <div class="w-40 shrink-0 bg-white rounded-xl border border-[#E5E7EB] shadow-2xs overflow-hidden text-center">
+                <div class="bg-[#E11D48] text-white text-[11px] font-extrabold tracking-widest py-1.5">
+                  KHQR
+                </div>
+                <div class="p-3">
+                  <!-- Crisp Stylized QR Matrix SVG -->
+                  <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto text-[#111827]" fill="currentColor">
+                    <rect x="8" y="8" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
+                    <rect x="18" y="18" width="12" height="12" rx="1" />
+                    <rect x="80" y="8" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
+                    <rect x="90" y="18" width="12" height="12" rx="1" />
+                    <rect x="8" y="80" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
+                    <rect x="18" y="90" width="12" height="12" rx="1" />
+                    <rect x="50" y="10" width="8" height="8" />
+                    <rect x="64" y="10" width="8" height="16" />
+                    <rect x="50" y="26" width="8" height="14" />
+                    <rect x="10" y="50" width="14" height="8" />
+                    <rect x="30" y="50" width="12" height="12" />
+                    <rect x="50" y="48" width="20" height="20" rx="3" fill="#781D2B" />
+                    <rect x="78" y="50" width="10" height="8" />
+                    <rect x="96" y="48" width="14" height="14" />
+                    <rect x="50" y="76" width="10" height="14" />
+                    <rect x="68" y="76" width="16" height="8" />
+                    <rect x="92" y="74" width="18" height="10" />
+                    <rect x="50" y="98" width="16" height="12" />
+                    <rect x="74" y="92" width="12" height="18" />
+                    <rect x="94" y="94" width="16" height="16" />
+                  </svg>
+                  <p class="text-[10px] font-bold text-[#6B7280] mt-1">RUPP ADMISSIONS</p>
+                </div>
+              </div>
+
+              <!-- Bank Account Details + 1-Tap Copy -->
+              <div class="flex-1 text-center sm:text-left min-w-0 w-full">
+                <p class="text-[12px] text-[#6B7280]">{{ activePaymentMethodDetails.bankHint }}</p>
+                <p class="text-[13px] font-bold text-[#111827] mt-1.5">
+                  {{ activePaymentMethodDetails.accountTitle }}
+                </p>
+
+                <div class="mt-2 inline-flex items-center gap-2 bg-white border border-[#D1D5DB] rounded-xl px-3 py-2 max-w-full">
+                  <span class="font-mono text-[14.5px] font-bold text-[#781D2B] truncate">
+                    {{ activePaymentMethodDetails.accountNumber }}
+                  </span>
+                  <button
+                    type="button"
+                    class="text-[11.5px] font-bold px-2.5 py-1 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2937] shrink-0 cursor-pointer"
+                    @click="copyText('acct', activePaymentMethodDetails.accountNumber)"
+                  >
+                    {{ copiedKey === 'acct' ? 'Copied!' : 'Copy' }}
+                  </button>
+                </div>
+
+                <p class="text-[12px] text-[#4B5563] mt-2">
+                  Remark / Note: <strong class="text-[#111827]">{{ application.reference_number }}</strong>
+                </p>
+              </div>
+            </div>
+
+            <!-- 2. Upload Payment Slip Screenshot -->
+            <div>
+              <label class="block text-[12.5px] font-bold text-[#374151] mb-2">
+                2. Upload Payment Slip Screenshot <span class="text-[#781D2B]">*</span>
+              </label>
+
+              <div
+                class="rounded-2xl border-2 border-dashed p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                :class="
+                  paymentReceipt && paymentReceipt.status !== 'rejected'
+                    ? 'border-[#86EFAC] bg-[#F0FDF4]/60'
+                    : 'border-[#D1D5DB] bg-white'
+                "
+              >
+                <div class="min-w-0">
+                  <p
+                    v-if="paymentReceipt"
+                    class="text-[13.5px] font-bold text-[#166534] truncate"
+                  >
+                    ✓ {{ paymentReceipt.original_name }} ({{ paymentReceipt.formatted_file_size }})
+                  </p>
+                  <p v-else class="text-[13.5px] font-semibold text-[#1F2937]">
+                    Upload screenshot from ABA / ACLEDA / Wing
+                  </p>
+                  <p class="text-[12px] text-[#6B7280] mt-0.5">
+                    JPG, PNG, or PDF up to 5 MB
+                  </p>
+                </div>
+
+                <label
+                  class="inline-flex items-center justify-center h-11 px-4 rounded-xl text-[13px] font-semibold shrink-0 cursor-pointer transition-colors"
+                  :class="
+                    paymentReceipt
+                      ? 'bg-white border border-[#D1D5DB] text-[#1F2937] hover:bg-[#F9FAFB]'
+                      : 'bg-[#781D2B] hover:bg-[#5E1520] text-white'
+                  "
+                >
+                  <input
+                    type="file"
+                    class="hidden"
+                    accept="image/jpeg,image/png,application/pdf,.jpg,.jpeg,.png,.pdf"
+                    :disabled="uploadingType !== null"
+                    @change="handleFileUpload('payment_receipt', $event)"
+                  />
+                  <span v-if="uploadingType === 'payment_receipt'">Uploading slip...</span>
+                  <span v-else>{{ paymentReceipt ? 'Replace Slip' : 'Upload Payment Slip' }}</span>
+                </label>
+              </div>
+            </div>
+
+            <!-- 3. Transaction Reference ID -->
+            <div>
+              <label
+                for="payment-trx-id"
+                class="block text-[12.5px] font-bold text-[#374151] mb-1.5"
+              >
+                3. Bank Transaction / Reference ID <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                id="payment-trx-id"
+                v-model="paymentForm.payment_reference"
+                type="text"
+                placeholder="e.g. 948271635 (shown on your payment receipt)"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
+      <section v-else-if="currentStep === 5" class="space-y-4">
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] divide-y divide-[#F3F4F6]">
+          <!-- 1. Program Summary -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                1. Selected Program
+              </span>
+              <p class="text-[14.5px] font-bold text-[#111827] mt-0.5">
+                {{ selectedMajorObj?.name || application.major?.name || 'Not selected' }}
+              </p>
+              <p class="text-[12.5px] text-[#4B5563]">
+                {{ selectedFacultyObj?.name || application.faculty?.name || '—' }} ·
+                {{ programForm.degree_level }} · {{ programForm.study_mode }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-[12.5px] font-bold text-[#781D2B] hover:underline shrink-0 cursor-pointer"
+              @click="goToStep(1)"
+            >
+              Edit
+            </button>
+          </div>
+
+          <!-- 2. Applicant Summary -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                2. Applicant &amp; High School
+              </span>
+              <p class="text-[14.5px] font-bold text-[#111827] mt-0.5">
+                {{ infoForm.full_name_khmer || '—' }} ({{ infoForm.full_name_english || '—' }})
+              </p>
+              <p class="text-[12.5px] text-[#4B5563]">
+                {{ infoForm.gender }} · DOB: {{ infoForm.date_of_birth || '—' }} · Phone:
+                {{ infoForm.phone || '—' }}
+              </p>
+              <p class="text-[12.5px] text-[#4B5563]">
+                {{ infoForm.high_school_name_english || '—' }} ({{ infoForm.graduation_year }} ·
+                {{ infoForm.examination_status
+                }}{{ infoForm.examination_status === 'Passed' ? ` - ${infoForm.grade_result}` : '' }})
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-[12.5px] font-bold text-[#781D2B] hover:underline shrink-0 cursor-pointer"
+              @click="goToStep(2)"
+            >
+              Edit
+            </button>
+          </div>
+
+          <!-- 3. Documents Summary -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                3. Supporting Documents
+              </span>
+              <p class="text-[14px] font-bold text-[#111827] mt-0.5">
+                {{ application.progress?.uploaded_required_documents_count ?? 0 }} /
+                {{ application.progress?.required_documents_count ?? 4 }} Required Documents Uploaded
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-[12.5px] font-bold text-[#781D2B] hover:underline shrink-0 cursor-pointer"
+              @click="goToStep(3)"
+            >
+              Edit
+            </button>
+          </div>
+
+          <!-- 4. Payment Summary -->
+          <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#6B7280]">
+                4. Application Fee Payment
+              </span>
+              <p class="text-[14px] font-bold text-[#111827] mt-0.5">
+                $15.00 USD · {{ paymentMethodLabel(paymentForm.payment_method) }}
+              </p>
+              <p class="text-[12.5px] text-[#4B5563]">
+                Ref ID: {{ paymentForm.payment_reference || 'Not entered' }} ·
+                {{ paymentReceipt ? `Slip: ${paymentReceipt.original_name}` : 'No slip uploaded' }}
+              </p>
+            </div>
+            <button
+              type="button"
+              class="text-[12.5px] font-bold text-[#781D2B] hover:underline shrink-0 cursor-pointer"
+              @click="goToStep(4)"
+            >
+              Edit
+            </button>
+          </div>
+        </div>
+
+        <!-- Declaration Box -->
+        <label
+          class="bg-white rounded-2xl border border-[#E5E7EB] p-4 flex items-start gap-3 cursor-pointer select-none"
+        >
+          <input
+            v-model="declarationAccepted"
+            type="checkbox"
+            class="w-5 h-5 mt-0.5 accent-[#781D2B] rounded shrink-0 cursor-pointer"
+          />
+          <span class="text-[13px] text-[#374151] leading-relaxed">
+            I confirm that all my information, uploaded documents, and application fee payment slip
+            are true and accurate.
+          </span>
+        </label>
+      </section>
+
+      <!-- Sticky Mobile Bottom Action Bar -->
+      <div
+        class="fixed bottom-0 left-0 right-0 z-30 bg-white/95 backdrop-blur border-t border-[#E5E7EB] px-4 py-3 sm:static sm:bg-transparent sm:border-0 sm:px-0 sm:pt-5"
+      >
+        <div class="max-w-3xl mx-auto flex items-center justify-between gap-3">
+          <button
+            v-if="currentStep > 1"
+            type="button"
+            :disabled="isSaving"
+            class="h-12 px-5 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#374151] font-semibold text-[14px] cursor-pointer disabled:opacity-50"
+            @click="goToStep((currentStep - 1) as WizardStep)"
+          >
+            ← Back
+          </button>
+          <div v-else></div>
+
+          <button
+            v-if="currentStep === 1"
+            type="button"
+            :disabled="isSaving"
+            class="flex-1 sm:flex-none sm:min-w-[200px] h-12 px-6 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14.5px] cursor-pointer disabled:opacity-60"
+            @click="saveStep1Program(true)"
+          >
+            {{ isSaving ? 'Saving...' : 'Save & Next →' }}
+          </button>
+
+          <button
+            v-else-if="currentStep === 2"
+            type="button"
+            :disabled="isSaving"
+            class="flex-1 sm:flex-none sm:min-w-[200px] h-12 px-6 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14.5px] cursor-pointer disabled:opacity-60"
+            @click="saveStep2Info(false)"
+          >
+            {{ isSaving ? 'Saving...' : 'Save & Next →' }}
+          </button>
+
+          <button
+            v-else-if="currentStep === 3"
+            type="button"
+            :disabled="uploadingType !== null"
+            class="flex-1 sm:flex-none sm:min-w-[200px] h-12 px-6 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14.5px] cursor-pointer disabled:opacity-60"
+            @click="proceedFromStep3"
+          >
+            Next: Payment →
+          </button>
+
+          <button
+            v-else-if="currentStep === 4"
+            type="button"
+            :disabled="isSaving || uploadingType !== null"
+            class="flex-1 sm:flex-none sm:min-w-[200px] h-12 px-6 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14.5px] cursor-pointer disabled:opacity-60"
+            @click="saveStep4Payment(true)"
+          >
+            {{ isSaving ? 'Saving...' : 'Next: Review →' }}
+          </button>
+
+          <button
+            v-else
+            type="button"
+            :disabled="isSaving"
+            class="flex-1 sm:flex-none sm:min-w-[220px] h-12 px-6 rounded-xl bg-[#166534] hover:bg-[#14532D] text-white font-bold text-[15px] cursor-pointer disabled:opacity-60 shadow-xs"
+            @click="handleFinalSubmit"
+          >
+            {{
+              isSaving
+                ? 'Submitting...'
+                : application.status === 'need_correction'
+                  ? 'Resubmit Application ✓'
+                  : 'Submit Application ✓'
+            }}
+          </button>
+        </div>
+      </div>
+    </template>
+
+    <!-- ===================================================================== -->
+    <!-- MODE 2: SUBMITTED STATUS TRACKER & OFFICIAL EXAM CODE / EXAM PASS     -->
+    <!-- ===================================================================== -->
+    <template v-else-if="application">
+      <div class="space-y-4">
+        <!-- A. APPROVED: OFFICIAL EXAM CODE & EXAM PASS CARD -->
+        <section
+          v-if="application.status === 'approved'"
+          id="printable-exam-pass"
+          class="bg-white rounded-2xl border-2 border-[#16A34A] overflow-hidden shadow-sm"
+        >
+          <div class="bg-[#15803D] text-white px-5 py-4 flex items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-widest text-white/85">
+                Application Approved · Official Exam Pass
+              </span>
+              <h1 class="text-[19px] sm:text-[21px] font-extrabold leading-tight mt-0.5">
+                Ready for Entrance Examination
+              </h1>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-white text-[#15803D] text-[12px] font-extrabold shrink-0">
+              APPROVED
+            </span>
+          </div>
+
+          <div class="p-5 sm:p-6 space-y-5">
+            <!-- Giant Exam Code Box -->
+            <div class="rounded-2xl bg-[#F0FDF4] border border-[#BBF7D0] p-4 text-center">
+              <span class="block text-[11.5px] font-bold uppercase tracking-wider text-[#166534]">
+                Your Official Exam Candidate Code
+              </span>
+              <div class="mt-1.5 flex items-center justify-center gap-2.5 flex-wrap">
+                <span class="font-mono text-[26px] sm:text-[30px] font-black tracking-wider text-[#111827]">
+                  {{ application.exam_code || examData?.exam_code || application.reference_number }}
+                </span>
+                <button
+                  type="button"
+                  class="print:hidden px-3 py-1.5 rounded-lg bg-white border border-[#86EFAC] text-[12px] font-bold text-[#166534] hover:bg-[#DCFCE7] cursor-pointer"
+                  @click="
+                    copyText(
+                      'examCode',
+                      application.exam_code || examData?.exam_code || application.reference_number,
+                    )
+                  "
+                >
+                  {{ copiedKey === 'examCode' ? 'Copied!' : 'Copy Code' }}
+                </button>
+              </div>
+              <p class="text-[12px] text-[#15803D] mt-1">
+                Show this Exam Code and your National ID when arriving at the exam room.
+              </p>
+            </div>
+
+            <!-- When & Where to Take Exam Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
+                <span class="text-[11px] font-bold uppercase text-[#6B7280]">Exam Date</span>
+                <p class="text-[15px] font-bold text-[#111827] mt-0.5">
+                  {{ examData?.schedule?.exam_date || 'To Be Announced' }}
+                </p>
+                <p class="text-[12.5px] text-[#4B5563]">
+                  {{
+                    examData?.schedule
+                      ? `${examData.schedule.start_time} – ${examData.schedule.end_time}`
+                      : 'Check notifications for time'
+                  }}
+                </p>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
+                <span class="text-[11px] font-bold uppercase text-[#6B7280]">Room &amp; Seat</span>
+                <p class="text-[15px] font-bold text-[#781D2B] mt-0.5">
+                  {{
+                    examData?.schedule
+                      ? `${examData.schedule.room_number} · Seat ${examData.schedule.seat_number}`
+                      : 'Room assignment pending'
+                  }}
+                </p>
+                <p class="text-[12.5px] text-[#4B5563]">
+                  {{
+                    examData?.schedule
+                      ? `${examData.schedule.center_name} (${examData.schedule.building})`
+                      : 'Main Campus Examination Center'
+                  }}
+                </p>
+              </div>
+            </div>
+
+            <!-- Candidate & Program Details on Pass -->
+            <div class="rounded-xl border border-[#E5E7EB] p-3.5 grid grid-cols-2 gap-3 text-[13px]">
+              <div>
+                <span class="text-[11px] text-[#6B7280] block">Candidate Name</span>
+                <strong class="text-[#111827]">
+                  {{ application.personal_info?.full_name_khmer || '' }}
+                  {{ application.personal_info?.full_name_english || authUser?.name }}
+                </strong>
+              </div>
+              <div>
+                <span class="text-[11px] text-[#6B7280] block">Application Ref</span>
+                <strong class="text-[#111827] font-mono">{{ application.reference_number }}</strong>
+              </div>
+              <div class="col-span-2">
+                <span class="text-[11px] text-[#6B7280] block">Program</span>
+                <strong class="text-[#111827]">
+                  {{ application.major?.name || '—' }} ({{ application.faculty?.name || '—' }})
+                </strong>
+              </div>
+            </div>
+
+            <!-- Print / Save PDF Button -->
+            <div class="print:hidden flex flex-wrap items-center justify-between gap-3 pt-1">
+              <button
+                type="button"
+                class="w-full sm:w-auto h-11 px-5 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[13.5px] cursor-pointer"
+                @click="handlePrintExamPass"
+              >
+                Save / Print Exam Pass (PDF)
+              </button>
+              <span class="text-[12px] text-[#6B7280]">
+                Payment Status: <strong class="text-[#166534]">Verified ($15.00)</strong>
+              </span>
+            </div>
+          </div>
+        </section>
+
+        <!-- PUBLISHED EXAM RESULTS (If published after taking exam) -->
+        <section
+          v-if="examResult?.results_available"
+          class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-3"
+        >
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-[16px] font-bold text-[#111827]">Official Entrance Exam Result</h2>
+            <span
+              class="px-3 py-1 rounded-full text-[12px] font-bold"
+              :class="
+                examResult.result_status === 'accepted'
+                  ? 'bg-[#DCFCE7] text-[#166534]'
+                  : 'bg-[#FEE2E2] text-[#991B1B]'
+              "
+            >
+              {{ examResult.result_status_label }}
+            </span>
+          </div>
+          <p v-if="examResult.summary" class="text-[14px] text-[#374151]">
+            Total Score:
+            <strong>{{ examResult.summary.total_score }} / {{ examResult.summary.max_total_score }}</strong>
+            ({{ examResult.summary.percentage }}% · Grade
+            <strong>{{ examResult.summary.overall_grade }}</strong>)
+          </p>
+        </section>
+
+        <!-- B. SUBMITTED / UNDER REVIEW / REJECTED TRACKER -->
+        <section
+          v-if="application.status !== 'approved'"
+          class="bg-white rounded-2xl border border-[#E5E7EB] p-5 sm:p-6 space-y-5"
+        >
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span class="text-[11.5px] font-bold uppercase tracking-wider text-[#781D2B]">
+                {{ application.academic_year }} Intake
+              </span>
+              <h1 class="text-[20px] font-bold text-[#111827] mt-0.5">
+                {{
+                  application.status === 'rejected'
+                    ? 'Application Not Approved'
+                    : 'Application Received — Under Review'
+                }}
+              </h1>
+              <p class="text-[13.5px] text-[#4B5563] mt-1">
+                {{
+                  application.status === 'rejected'
+                    ? application.officer_feedback ||
+                      'Your application was not approved for this intake. Please contact Admissions for assistance.'
+                    : 'Our Admission Staff is verifying your information and payment slip. Once approved, your Exam Code and exam date will appear here automatically.'
+                }}
+              </p>
+            </div>
+
+            <span
+              class="px-3 py-1 rounded-full text-[12px] font-bold shrink-0"
+              :class="
+                application.status === 'rejected'
+                  ? 'bg-[#FEE2E2] text-[#991B1B]'
+                  : 'bg-[#FEF3C7] text-[#92400E]'
+              "
+            >
+              {{ application.status_label }}
+            </span>
+          </div>
+
+          <!-- Reference & Payment Pill Box -->
+          <div class="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-[11px] font-semibold text-[#6B7280] block">Application Reference</span>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span class="font-mono text-[15px] font-bold text-[#111827]">
+                  {{ application.reference_number }}
+                </span>
+                <button
+                  type="button"
+                  class="text-[11.5px] font-bold px-2 py-0.5 rounded bg-white border border-[#D1D5DB] text-[#374151] cursor-pointer"
+                  @click="copyText('ref', application.reference_number)"
+                >
+                  {{ copiedKey === 'ref' ? 'Copied!' : 'Copy' }}
+                </button>
+              </div>
+            </div>
+
+            <div class="text-left sm:text-right">
+              <span class="text-[11px] font-semibold text-[#6B7280] block">Fee Payment ($15.00)</span>
+              <span
+                class="text-[13px] font-bold"
+                :class="
+                  application.payment_status === 'verified'
+                    ? 'text-[#166534]'
+                    : 'text-[#B45309]'
+                "
+              >
+                {{
+                  application.payment_status === 'verified'
+                    ? 'Payment Verified ✓'
+                    : `Slip Submitted (${application.payment_reference || 'Pending'})`
+                }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Simple 3-Step Visual Progress -->
+          <div v-if="application.status !== 'rejected'" class="space-y-3 pt-1">
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#16A34A] text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                ✓
+              </span>
+              <div>
+                <p class="text-[13.5px] font-bold text-[#111827]">1. Form &amp; Fee Payment Sent</p>
+                <p class="text-[12.5px] text-[#6B7280]">
+                  Submitted for {{ application.major?.name || 'selected program' }}
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3">
+              <span class="w-6 h-6 rounded-full bg-[#D97706] text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                2
+              </span>
+              <div>
+                <p class="text-[13.5px] font-bold text-[#111827]">2. Staff Document &amp; Payment Check</p>
+                <p class="text-[12.5px] text-[#6B7280]">
+                  Admission Staff reviews your documents and KHQR payment slip.
+                </p>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 opacity-65">
+              <span class="w-6 h-6 rounded-full bg-[#E5E7EB] text-[#4B5563] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                3
+              </span>
+              <div>
+                <p class="text-[13.5px] font-bold text-[#111827]">3. Receive Exam Code &amp; Exam Schedule</p>
+                <p class="text-[12.5px] text-[#6B7280]">
+                  Your Exam Candidate Code, Date, Time, and Room will appear here automatically.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Collapsible Submitted Application Details -->
+        <div class="print:hidden bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
+          <button
+            type="button"
+            class="w-full px-5 py-3.5 flex items-center justify-between text-[13.5px] font-bold text-[#374151] hover:bg-[#F9FAFB] cursor-pointer"
+            @click="showSubmittedDetails = !showSubmittedDetails"
+          >
+            <span>View My Submitted Information</span>
+            <span>{{ showSubmittedDetails ? '▲' : '▼' }}</span>
+          </button>
+
+          <div v-if="showSubmittedDetails" class="px-5 pb-5 pt-2 border-t border-[#F3F4F6] space-y-2.5 text-[13px] text-[#4B5563]">
+            <p>
+              <strong class="text-[#111827]">Program:</strong>
+              {{ application.major?.name || '—' }} ({{ application.faculty?.name || '—' }})
+            </p>
+            <p>
+              <strong class="text-[#111827]">Applicant:</strong>
+              {{ application.personal_info?.full_name_khmer || '—' }} /
+              {{ application.personal_info?.full_name_english || '—' }}
+            </p>
+            <p>
+              <strong class="text-[#111827]">Phone &amp; Email:</strong>
+              {{ application.personal_info?.phone || '—' }} ·
+              {{ application.personal_info?.email || authUser?.email }}
+            </p>
+            <p>
+              <strong class="text-[#111827]">High School:</strong>
+              {{ application.academic_background?.high_school_name_english || '—' }} ({{
+                application.academic_background?.graduation_year || '—'
+              }})
+            </p>
+            <p>
+              <strong class="text-[#111827]">Payment Reference:</strong>
+              {{ paymentMethodLabel(application.payment_method) }} ·
+              {{ application.payment_reference || '—' }}
+            </p>
+          </div>
+        </div>
+      </div>
+    </template>
+  </main>
+</template>
+
+<style scoped>
+@media print {
+  main {
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+}
+</style>
