@@ -20,14 +20,14 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
 <template>
   <section
     aria-labelledby="review-documents-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <div
       class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-[#EBECEF]"
     >
       <div class="flex items-center gap-3">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+          class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide FolderCheck Icon -->
@@ -59,7 +59,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
 
       <button
         type="button"
-        class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+        class="self-start sm:self-center px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
         @click="navigateTo('/documents')"
       >
         <svg
@@ -82,7 +82,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
     </div>
 
     <!-- 8. Responsive Document Summary Table -->
-    <div class="overflow-x-auto border border-[#E5E7EB] rounded-[4px]">
+    <div class="overflow-x-auto border border-[#E5E7EB] rounded-xl">
       <table class="w-full text-left border-collapse">
         <thead>
           <tr class="bg-[#F5F6F8] border-b border-[#E5E7EB] text-[11.5px] font-bold uppercase tracking-[0.07em] text-[#555555]">
@@ -104,7 +104,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-semibold text-[#252525]">{{ doc.documentName }}</span>
                 <span
-                  class="text-[10px] font-bold uppercase px-1.75 py-0.5 rounded-[3px]"
+                  class="text-[10px] font-bold uppercase px-1.75 py-0.5 rounded-xl"
                   :class="
                     doc.required
                       ? 'bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]'
@@ -136,7 +136,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
             <!-- File Type -->
             <td class="py-3.5 px-4">
               <span
-                class="inline-block px-2 py-0.5 rounded-[3px] text-[11.5px] font-bold bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
+                class="inline-block px-2 py-0.5 rounded-full text-[11.5px] font-bold bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
               >
                 {{ doc.status === 'Missing' ? '—' : doc.fileType }}
               </span>
@@ -146,7 +146,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
             <td class="py-3.5 px-4">
               <div class="flex flex-wrap items-center gap-2">
                 <span
-                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11.5px] font-bold uppercase tracking-[0.06em]"
+                  class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold uppercase tracking-[0.06em]"
                   :class="
                     doc.status === 'Uploaded'
                       ? 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'
@@ -173,7 +173,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
                     v-for="st in statusChoices"
                     :key="st"
                     type="button"
-                    class="px-1.5 py-0.5 rounded-[2px] border cursor-pointer"
+                    class="px-1.5 py-0.5 rounded-xl border cursor-pointer"
                     :class="
                       doc.status === st
                         ? 'bg-[#252525] text-white border-[#252525]'
@@ -192,7 +192,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
               <button
                 v-if="doc.status !== 'Missing'"
                 type="button"
-                class="px-3 py-1.25 rounded-[3px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                class="px-3 py-1.25 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 @click="emit('view-document', doc)"
               >
                 <svg
@@ -214,7 +214,7 @@ const statusChoices: ReviewDocumentStatus[] = ['Uploaded', 'Missing', 'Rejected'
               <button
                 v-else
                 type="button"
-                class="px-3 py-1.25 rounded-[3px] border border-[#781D2B] bg-[#FDF7F8] hover:bg-[#781D2B] hover:text-white text-[#781D2B] text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                class="px-3 py-1.25 rounded-xl border border-[#781D2B] bg-[#FDF7F8] hover:bg-[#781D2B] hover:text-white text-[#781D2B] text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                 @click="navigateTo('/documents')"
               >
                 <span>Upload File</span>

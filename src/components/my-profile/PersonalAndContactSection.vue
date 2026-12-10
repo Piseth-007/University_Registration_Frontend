@@ -59,14 +59,14 @@ function handleDistrictChange(newDistrict: string) {
     <!-- 5. Personal Information Section -->
     <section
       aria-labelledby="personal-profile-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide UserCheck / Shield Icon -->
@@ -98,7 +98,7 @@ function handleDistrictChange(newDistrict: string) {
         <!-- Lock Status Badge & Toggle for Testing Restricted vs Permitted State -->
         <div class="flex flex-wrap items-center gap-2">
           <span
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.06em]"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.06em]"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F3F4F6] text-[#4B5563] border border-[#D1D5DB]'
@@ -147,7 +147,7 @@ function handleDistrictChange(newDistrict: string) {
       <!-- Restricted Personal Information Guidance Notice -->
       <div
         v-if="profileData.personalInfo.isVerifiedIdentityLocked"
-        class="bg-[#FAFAFB] border border-[#E5E7EB] border-l-4 border-l-[#781D2B] rounded-[4px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        class="bg-[#FAFAFB] border border-[#E5E7EB] border-l-4 border-l-[#781D2B] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         <div class="text-[12.5px] text-[#555555] leading-relaxed">
           <strong class="text-[#252525]">Restricted Identity Fields:</strong>
@@ -156,7 +156,7 @@ function handleDistrictChange(newDistrict: string) {
 
         <button
           type="button"
-          class="self-start sm:self-center shrink-0 px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer"
+          class="self-start sm:self-center shrink-0 px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer"
           @click="navigateTo('/contact')"
         >
           Contact Admission Office →
@@ -178,7 +178,7 @@ function handleDistrictChange(newDistrict: string) {
             v-model="profileData.personalInfo.fullNameEnglish"
             type="text"
             :readonly="profileData.personalInfo.isVerifiedIdentityLocked"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#555555] cursor-not-allowed'
@@ -201,7 +201,7 @@ function handleDistrictChange(newDistrict: string) {
             type="text"
             lang="km"
             :readonly="profileData.personalInfo.isVerifiedIdentityLocked"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#555555] cursor-not-allowed'
@@ -223,7 +223,7 @@ function handleDistrictChange(newDistrict: string) {
             v-model="profileData.personalInfo.gender"
             type="text"
             :readonly="profileData.personalInfo.isVerifiedIdentityLocked"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#555555] cursor-not-allowed'
@@ -245,7 +245,7 @@ function handleDistrictChange(newDistrict: string) {
             v-model="profileData.personalInfo.dateOfBirth"
             type="text"
             :readonly="profileData.personalInfo.isVerifiedIdentityLocked"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#555555] cursor-not-allowed'
@@ -267,7 +267,7 @@ function handleDistrictChange(newDistrict: string) {
             v-model="profileData.personalInfo.nationality"
             type="text"
             :readonly="profileData.personalInfo.isVerifiedIdentityLocked"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               profileData.personalInfo.isVerifiedIdentityLocked
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#555555] cursor-not-allowed'
@@ -281,14 +281,14 @@ function handleDistrictChange(newDistrict: string) {
     <!-- 6. Contact Information Section -->
     <section
       aria-labelledby="contact-profile-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide MapPin / Mail Icon -->
@@ -320,7 +320,7 @@ function handleDistrictChange(newDistrict: string) {
         <button
           v-if="!isEditingContact"
           type="button"
-          class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          class="self-start sm:self-center px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           @click="emit('start-edit-contact')"
         >
           <svg
@@ -356,7 +356,7 @@ function handleDistrictChange(newDistrict: string) {
             type="email"
             :readonly="!isEditingContact"
             placeholder="sample.student@student.rupp.edu.kh"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               contactErrors.emailAddress
                 ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -384,7 +384,7 @@ function handleDistrictChange(newDistrict: string) {
             type="tel"
             :readonly="!isEditingContact"
             placeholder="+855 12 345 678"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               contactErrors.phoneNumber
                 ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -412,7 +412,7 @@ function handleDistrictChange(newDistrict: string) {
             type="text"
             :readonly="!isEditingContact"
             placeholder="House #24B, Street 271, Village 4"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border transition-colors"
             :class="
               contactErrors.currentAddress
                 ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -438,7 +438,7 @@ function handleDistrictChange(newDistrict: string) {
             id="profile-province"
             :value="profileData.contactInfo.provinceCity"
             :disabled="!isEditingContact"
-            class="w-full h-10 px-3 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3 rounded-xl text-[13.5px] border transition-colors"
             :class="
               !isEditingContact
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#252525] cursor-not-allowed'
@@ -464,7 +464,7 @@ function handleDistrictChange(newDistrict: string) {
             id="profile-district"
             :value="profileData.contactInfo.district"
             :disabled="!isEditingContact"
-            class="w-full h-10 px-3 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3 rounded-xl text-[13.5px] border transition-colors"
             :class="
               !isEditingContact
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#252525] cursor-not-allowed'
@@ -490,7 +490,7 @@ function handleDistrictChange(newDistrict: string) {
             id="profile-commune"
             v-model="profileData.contactInfo.commune"
             :disabled="!isEditingContact"
-            class="w-full h-10 px-3 rounded-[4px] text-[13.5px] border transition-colors"
+            class="w-full h-10 px-3 rounded-xl text-[13.5px] border transition-colors"
             :class="
               !isEditingContact
                 ? 'bg-[#F5F6F8] border-[#E2E4E9] text-[#252525] cursor-not-allowed'
@@ -514,7 +514,7 @@ function handleDistrictChange(newDistrict: string) {
       >
         <button
           type="button"
-          class="px-4 py-2.25 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
+          class="px-4 py-2.25 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
           @click="emit('cancel-contact')"
         >
           Cancel
@@ -522,7 +522,7 @@ function handleDistrictChange(newDistrict: string) {
 
         <button
           type="button"
-          class="px-5 py-2.25 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer shadow-xs"
+          class="px-5 py-2.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer shadow-xs"
           @click="emit('save-contact')"
         >
           Save Changes

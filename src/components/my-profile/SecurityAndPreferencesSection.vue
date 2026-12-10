@@ -37,14 +37,14 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
     <!-- 7. Security Settings Card -->
     <section
       aria-labelledby="security-settings-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide KeyRound / ShieldLock Icon -->
@@ -75,7 +75,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
         <!-- Open Change Password Modal Button -->
         <button
           type="button"
-          class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12px] font-semibold transition-colors cursor-pointer"
+          class="self-start sm:self-center px-3.5 py-1.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12px] font-semibold transition-colors cursor-pointer"
           @click="emit('open-password-modal')"
         >
           Change Password Modal
@@ -98,7 +98,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.currentPassword"
               :type="showCurrentPassword ? 'text' : 'password'"
               placeholder="Enter current password"
-              class="w-full h-10 pl-3.5 pr-16 rounded-[4px] text-[13.5px] border transition-colors"
+              class="w-full h-10 pl-3.5 pr-16 rounded-xl text-[13.5px] border transition-colors"
               :class="
                 passwordErrors.currentPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -135,7 +135,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.newPassword"
               :type="showNewPassword ? 'text' : 'password'"
               placeholder="Enter new password"
-              class="w-full h-10 pl-3.5 pr-16 rounded-[4px] text-[13.5px] border transition-colors"
+              class="w-full h-10 pl-3.5 pr-16 rounded-xl text-[13.5px] border transition-colors"
               :class="
                 passwordErrors.newPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -172,7 +172,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.confirmNewPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
               placeholder="Re-enter new password"
-              class="w-full h-10 pl-3.5 pr-16 rounded-[4px] text-[13.5px] border transition-colors"
+              class="w-full h-10 pl-3.5 pr-16 rounded-xl text-[13.5px] border transition-colors"
               :class="
                 passwordErrors.confirmNewPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B] text-[#252525]'
@@ -196,7 +196,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
         </div>
 
         <!-- Password Requirements Guidance -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
           <span class="block text-[11px] font-bold uppercase tracking-[0.07em] text-[#252525]">
             Password Requirements Guidance
           </span>
@@ -236,7 +236,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
 
         <button
           type="submit"
-          class="w-full py-2.5 px-4 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer shadow-xs"
+          class="w-full py-2.5 px-4 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer shadow-xs"
         >
           Update Account Password
         </button>
@@ -246,11 +246,11 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
     <!-- 8. Preferences Section -->
     <section
       aria-labelledby="preferences-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div class="pb-4 border-b border-[#EBECEF] flex items-center gap-3">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+          class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide SlidersHorizontal / Globe Icon -->
@@ -290,7 +290,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
         <select
           id="profile-language-select"
           v-model="profileData.preferences.language"
-          class="w-full h-10 px-3 rounded-[4px] text-[13.5px] bg-white border border-[#D1D5DB] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+          class="w-full h-10 px-3 rounded-xl text-[13.5px] bg-white border border-[#D1D5DB] text-[#252525] focus:border-[#781D2B] focus:outline-none"
         >
           <option value="English">English (International Academic Standard)</option>
           <option value="Khmer">Khmer (ភាសាខ្មែរ — ផ្លូវការ)</option>
@@ -305,7 +305,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
 
         <!-- 1. Email Notification Preference -->
         <div
-          class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
+          class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
         >
           <div>
             <p class="text-[13.5px] font-bold text-[#252525]">
@@ -342,7 +342,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
 
         <!-- 2. In-App Notification Preference -->
         <div
-          class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
+          class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
         >
           <div>
             <p class="text-[13.5px] font-bold text-[#252525]">
@@ -380,7 +380,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
 
       <button
         type="button"
-        class="w-full py-2.5 px-4 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13px] font-semibold transition-colors cursor-pointer"
+        class="w-full py-2.5 px-4 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13px] font-semibold transition-colors cursor-pointer"
         @click="emit('save-preferences')"
       >
         Save Preferences
@@ -397,7 +397,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
       @click.self="emit('close-password-modal')"
     >
       <div
-        class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[480px] w-full overflow-hidden"
+        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[480px] w-full overflow-hidden"
       >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="change-password-modal-title" class="text-[16px] font-bold">
@@ -442,7 +442,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.currentPassword"
               :type="showCurrentPassword ? 'text' : 'password'"
               placeholder="Enter current password"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 passwordErrors.currentPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -469,7 +469,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.newPassword"
               :type="showNewPassword ? 'text' : 'password'"
               placeholder="At least 8 characters, 1 uppercase & 1 number"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 passwordErrors.newPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -496,7 +496,7 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
               v-model="passwordForm.confirmNewPassword"
               :type="showConfirmPassword ? 'text' : 'password'"
               placeholder="Confirm new password"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 passwordErrors.confirmNewPassword
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -514,14 +514,14 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
           <div class="pt-3 border-t border-[#E2E4E9] flex justify-end gap-2.5">
             <button
               type="button"
-              class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
               @click="emit('close-password-modal')"
             >
               Cancel
             </button>
             <button
               type="submit"
-              class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
             >
               Save New Password
             </button>

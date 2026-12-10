@@ -38,7 +38,7 @@ defineProps<{
 
         <!-- Right: University Map Placeholder -->
         <div
-          class="bg-[#eceae5] border border-border-warm rounded-[2px] min-h-[240px] p-8 flex flex-col items-center justify-center text-center"
+          class="bg-[#eceae5] border border-border-warm rounded-xl min-h-[240px] p-8 flex flex-col items-center justify-center text-center"
         >
           <span
             class="text-[9.5px] font-bold tracking-[0.1em] text-ink-muted uppercase mb-1.5"

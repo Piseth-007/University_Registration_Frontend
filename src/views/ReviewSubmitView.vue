@@ -375,7 +375,7 @@ function handleSidebarSelect(id: DashboardNavId) {
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       @click.self="previewDocumentRow = null"
     >
-      <div class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[480px] w-full overflow-hidden">
+      <div class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[480px] w-full overflow-hidden">
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 class="text-[16px] font-bold">{{ previewDocumentRow.documentName }}</h3>
           <button type="button" class="p-1 text-white/85 hover:text-white cursor-pointer" @click="previewDocumentRow = null">✕</button>
@@ -385,7 +385,7 @@ function handleSidebarSelect(id: DashboardNavId) {
           <p class="text-[12.5px] text-[#6B7280]">Type: {{ previewDocumentRow.fileType }} • Size: {{ previewDocumentRow.fileSize }} • Status: {{ previewDocumentRow.status }}</p>
         </div>
         <div class="px-6 py-3 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end">
-          <button type="button" class="px-4 py-1.75 rounded-[4px] bg-[#781D2B] text-white text-[12.5px] font-semibold cursor-pointer" @click="previewDocumentRow = null">Close</button>
+          <button type="button" class="px-4 py-1.75 rounded-xl bg-[#781D2B] text-white text-[12.5px] font-semibold cursor-pointer" @click="previewDocumentRow = null">Close</button>
         </div>
       </div>
     </div>

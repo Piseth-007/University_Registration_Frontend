@@ -75,7 +75,7 @@ function handleSendCorrection() {
 
         <button
           type="button"
-          class="p-1.5 rounded-[3px] text-white/85 hover:text-white hover:bg-white/10 cursor-pointer"
+          class="p-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/10 cursor-pointer"
           aria-label="Close detail drawer"
           @click="emit('close-drawer')"
         >
@@ -87,7 +87,7 @@ function handleSendCorrection() {
       <div class="p-6 overflow-y-auto space-y-6 flex-1 text-[13px]">
         <!-- 9. Context-Sensitive Application Review Actions Bar -->
         <div
-          class="p-4 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] space-y-3"
+          class="p-4 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] space-y-3"
         >
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#781D2B]">
@@ -101,7 +101,7 @@ function handleSendCorrection() {
           <div class="flex flex-wrap items-center gap-2">
             <button
               type="button"
-              class="px-3 py-1.75 rounded-[3px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-1.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12px] font-semibold transition-colors cursor-pointer"
               @click="emit('start-review', drawerRecord)"
             >
               Start Review
@@ -109,7 +109,7 @@ function handleSendCorrection() {
 
             <button
               type="button"
-              class="px-3 py-1.75 rounded-[3px] border border-[#F59E0B] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] text-[12px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-1.75 rounded-xl border border-[#F59E0B] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] text-[12px] font-semibold transition-colors cursor-pointer"
               @click="showCorrectionForm = !showCorrectionForm"
             >
               Request Correction
@@ -117,7 +117,7 @@ function handleSendCorrection() {
 
             <button
               type="button"
-              class="px-3 py-1.75 rounded-[3px] border border-[#166534] bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] text-[12px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-1.75 rounded-xl border border-[#166534] bg-[#F0FDF4] hover:bg-[#DCFCE7] text-[#166534] text-[12px] font-semibold transition-colors cursor-pointer"
               @click="emit('request-mark-complete', drawerRecord)"
             >
               Mark Review Complete
@@ -132,7 +132,7 @@ function handleSendCorrection() {
             <select
               id="drawer-assign-officer"
               v-model="selectedOfficer"
-              class="h-8 px-2.5 rounded-[3px] border border-[#D1D5DB] bg-white text-[12px] font-semibold text-[#252525]"
+              class="h-8 px-2.5 rounded-xl border border-[#D1D5DB] bg-white text-[12px] font-semibold text-[#252525]"
             >
               <option v-for="off in assignableOfficersList" :key="off" :value="off">
                 {{ off }}
@@ -140,7 +140,7 @@ function handleSendCorrection() {
             </select>
             <button
               type="button"
-              class="px-3 py-1 rounded-[3px] border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-1 rounded-xl border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
               @click="emit('assign-officer', drawerRecord, selectedOfficer)"
             >
               Save Assignment
@@ -150,7 +150,7 @@ function handleSendCorrection() {
           <!-- Request Correction Expandable Sub-Form (Requires Reason & Specific Update) -->
           <div
             v-if="showCorrectionForm"
-            class="p-3.5 rounded-[4px] bg-white border border-[#F59E0B] space-y-3"
+            class="p-3.5 rounded-xl bg-white border border-[#F59E0B] space-y-3"
           >
             <h3 class="text-[13px] font-bold text-[#92400E]">
               Request Application Correction
@@ -163,7 +163,7 @@ function handleSendCorrection() {
                 v-model="correctionReason"
                 type="text"
                 placeholder="Reason why correction is needed..."
-                class="w-full h-9 px-2.5 rounded-[3px] border border-[#D1D5DB] text-[12.5px]"
+                class="w-full h-9 px-2.5 rounded-xl border border-[#D1D5DB] text-[12.5px]"
               />
             </div>
             <div>
@@ -174,7 +174,7 @@ function handleSendCorrection() {
                 v-model="requiredStudentUpdate"
                 rows="2"
                 placeholder="Specify the exact document or field the student must update..."
-                class="w-full p-2.5 rounded-[3px] border border-[#D1D5DB] text-[12.5px]"
+                class="w-full p-2.5 rounded-xl border border-[#D1D5DB] text-[12.5px]"
               ></textarea>
             </div>
             <p v-if="correctionError" class="text-[11.5px] font-semibold text-[#991B1B]">
@@ -183,14 +183,14 @@ function handleSendCorrection() {
             <div class="flex justify-end gap-2">
               <button
                 type="button"
-                class="px-3 py-1.5 rounded-[3px] border border-[#D1D5DB] text-[12px] font-semibold cursor-pointer"
+                class="px-3 py-1.5 rounded-xl border border-[#D1D5DB] text-[12px] font-semibold cursor-pointer"
                 @click="showCorrectionForm = false"
               >
                 Cancel
               </button>
               <button
                 type="button"
-                class="px-3.5 py-1.5 rounded-[3px] bg-[#D97706] hover:bg-[#B45309] text-white text-[12px] font-semibold cursor-pointer"
+                class="px-3.5 py-1.5 rounded-xl bg-[#D97706] hover:bg-[#B45309] text-white text-[12px] font-semibold cursor-pointer"
                 @click="handleSendCorrection"
               >
                 Send Correction Request
@@ -205,29 +205,29 @@ function handleSendCorrection() {
             A. Applicant Information
           </h3>
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Application Reference</dt>
               <dd class="font-bold text-[#781D2B] mt-0.5">{{ drawerRecord.applicationId }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Full Name</dt>
               <dd class="font-bold text-[#252525] mt-0.5">
                 {{ drawerRecord.studentName }} ({{ drawerRecord.studentNameKhmer }})
               </dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Gender &amp; Date of Birth</dt>
               <dd class="font-semibold text-[#252525] mt-0.5">
                 {{ drawerRecord.gender }} • {{ drawerRecord.dateOfBirth }}
               </dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Email &amp; Phone Number</dt>
               <dd class="font-semibold text-[#252525] mt-0.5">
                 {{ drawerRecord.email }} • {{ drawerRecord.phoneNumber }}
               </dd>
             </div>
-            <div class="sm:col-span-2 p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="sm:col-span-2 p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Address</dt>
               <dd class="font-medium text-[#252525] mt-0.5">{{ drawerRecord.address }}</dd>
             </div>
@@ -240,19 +240,19 @@ function handleSendCorrection() {
             B. Academic Background
           </h3>
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Previous School</dt>
               <dd class="font-bold text-[#252525] mt-0.5">{{ drawerRecord.previousSchool }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Graduation Year</dt>
               <dd class="font-bold text-[#252525] mt-0.5">{{ drawerRecord.graduationYear }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Previous Qualification</dt>
               <dd class="font-semibold text-[#252525] mt-0.5">{{ drawerRecord.previousQualification }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">GPA or Grade</dt>
               <dd class="font-bold text-[#166534] mt-0.5">{{ drawerRecord.gpaOrGrade }}</dd>
             </div>
@@ -265,15 +265,15 @@ function handleSendCorrection() {
             C. Program Selection
           </h3>
           <dl class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Selected Faculty</dt>
               <dd class="font-bold text-[#252525] mt-0.5">{{ drawerRecord.faculty }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+            <div class="p-3 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
               <dt class="text-[10.5px] font-bold uppercase text-[#781D2B]">Selected Major</dt>
               <dd class="font-bold text-[#781D2B] mt-0.5">{{ drawerRecord.major }}</dd>
             </div>
-            <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[10.5px] font-bold uppercase text-[#6B7280]">Academic Year</dt>
               <dd class="font-bold text-[#252525] mt-0.5">{{ drawerRecord.academicYear }}</dd>
             </div>
@@ -288,7 +288,7 @@ function handleSendCorrection() {
 
           <div
             v-if="previewedDocName"
-            class="p-3 rounded-[4px] bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between text-[12px] text-[#1E40AF]"
+            class="p-3 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-between text-[12px] text-[#1E40AF]"
           >
             <span>Previewing document: <strong>{{ previewedDocName }}</strong> (Sample Preview)</span>
             <button type="button" class="underline cursor-pointer" @click="previewedDocName = null">
@@ -296,7 +296,7 @@ function handleSendCorrection() {
             </button>
           </div>
 
-          <ul v-if="drawerRecord.submittedDocuments.length > 0" class="divide-y divide-[#EBECEF] border border-[#E5E7EB] rounded-[4px]">
+          <ul v-if="drawerRecord.submittedDocuments.length > 0" class="divide-y divide-[#EBECEF] border border-[#E5E7EB] rounded-xl">
             <li
               v-for="doc in drawerRecord.submittedDocuments"
               :key="doc.id"
@@ -311,7 +311,7 @@ function handleSendCorrection() {
 
               <div class="flex items-center gap-2 shrink-0">
                 <span
-                  class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold"
+                  class="px-2 py-0.5 rounded-full text-[10.5px] font-bold"
                   :class="
                     doc.verificationStatus === 'Verified'
                       ? 'bg-[#DCFCE7] text-[#166534]'
@@ -324,7 +324,7 @@ function handleSendCorrection() {
                 </span>
                 <button
                   type="button"
-                  class="px-2.5 py-1 rounded-[3px] border border-[#D1D5DB] hover:border-[#781D2B] text-[11.5px] font-semibold cursor-pointer"
+                  class="px-2.5 py-1 rounded-xl border border-[#D1D5DB] hover:border-[#781D2B] text-[11.5px] font-semibold cursor-pointer"
                   @click="previewedDocName = doc.documentName"
                 >
                   Preview
@@ -342,7 +342,7 @@ function handleSendCorrection() {
           <h3 class="text-[14px] font-bold uppercase tracking-[0.06em] text-[#781D2B] border-b border-[#EBECEF] pb-1.5">
             E. Application Information &amp; History
           </h3>
-          <div class="grid grid-cols-3 gap-3 p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] text-[12px]">
+          <div class="grid grid-cols-3 gap-3 p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] text-[12px]">
             <div>
               <span class="block text-[10px] font-bold uppercase text-[#6B7280]">Submission Date</span>
               <strong class="text-[#252525]">{{ drawerRecord.submissionDate }}</strong>
@@ -361,7 +361,7 @@ function handleSendCorrection() {
             <li
               v-for="(h, idx) in drawerRecord.applicationHistory"
               :key="idx"
-              class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-2 text-[12px]"
+              class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-2 text-[12px]"
             >
               <div>
                 <p class="font-bold text-[#252525]">{{ h.activity }}</p>
@@ -379,7 +379,7 @@ function handleSendCorrection() {
       >
         <button
           type="button"
-          class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[13px] font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[13px] font-semibold cursor-pointer"
           @click="emit('close-drawer')"
         >
           Close Drawer
@@ -387,7 +387,7 @@ function handleSendCorrection() {
 
         <button
           type="button"
-          class="px-5 py-2.25 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors cursor-pointer shadow-xs"
+          class="px-5 py-2.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors cursor-pointer shadow-xs"
           @click="emit('start-review', drawerRecord)"
         >
           Open Full Review →
@@ -406,7 +406,7 @@ function handleSendCorrection() {
     @click.self="emit('cancel-confirm')"
   >
     <div
-      class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[460px] w-full overflow-hidden"
+      class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[460px] w-full overflow-hidden"
     >
       <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
         <h3 id="mgmt-confirm-dialog-title" class="text-[16px] font-bold">
@@ -431,14 +431,14 @@ function handleSendCorrection() {
       <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2.5">
         <button
           type="button"
-          class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
           @click="emit('cancel-confirm')"
         >
           Cancel
         </button>
         <button
           type="button"
-          class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
           @click="emit('confirm-action')"
         >
           Confirm Status Update

@@ -28,7 +28,7 @@ const emit = defineEmits<{
     <!-- 6. Contact the University Section -->
     <section
       aria-labelledby="contact-university-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div class="pb-4 border-b border-[#EBECEF]">
         <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -46,12 +46,12 @@ const emit = defineEmits<{
         <article
           v-for="office in helpContactOfficeCards"
           :key="office.id"
-          class="rounded-[4px] bg-[#FAFAFB] border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4"
+          class="rounded-2xl bg-[#FAFAFB] border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4"
         >
           <div class="space-y-3">
             <div class="flex items-center gap-3">
               <div
-                class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+                class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
                 <!-- Lucide Building2 / Headphones / Wrench Icon -->
@@ -133,7 +133,7 @@ const emit = defineEmits<{
 
           <button
             type="button"
-            class="w-full py-2 px-3.5 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+            class="w-full py-2 px-3.5 rounded-xl border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
             @click="emit('select-office-contact', office.defaultSupportCategory, office.officeName)"
           >
             Contact {{ office.officeName }}
@@ -146,7 +146,7 @@ const emit = defineEmits<{
     <section
       id="submit-support-request-section"
       aria-labelledby="submit-support-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div class="pb-4 border-b border-[#EBECEF] flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -170,7 +170,7 @@ const emit = defineEmits<{
       <div
         v-if="submittedTicketId"
         role="status"
-        class="p-4 rounded-[4px] bg-[#F0FDF4] border border-[#BBF7D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        class="p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
       >
         <div class="flex items-start gap-3">
           <div
@@ -226,7 +226,7 @@ const emit = defineEmits<{
               v-model="supportForm.fullName"
               type="text"
               placeholder="Sample Student"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 formErrors.fullName
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -251,7 +251,7 @@ const emit = defineEmits<{
               v-model="supportForm.studentIdOrReference"
               type="text"
               placeholder="STU-2026-00125 / APP-2027-0001"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 formErrors.studentIdOrReference
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -279,7 +279,7 @@ const emit = defineEmits<{
               v-model="supportForm.emailAddress"
               type="email"
               placeholder="sample.student@student.rupp.edu.kh"
-              class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
               :class="
                 formErrors.emailAddress
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -305,7 +305,7 @@ const emit = defineEmits<{
             <select
               id="support-category"
               v-model="supportForm.category"
-              class="w-full h-10 px-3 rounded-[4px] text-[13.5px] border"
+              class="w-full h-10 px-3 rounded-xl text-[13.5px] border"
               :class="
                 formErrors.category
                   ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -336,7 +336,7 @@ const emit = defineEmits<{
             v-model="supportForm.subject"
             type="text"
             placeholder="Brief summary of your question or issue"
-            class="w-full h-10 px-3.5 rounded-[4px] text-[13.5px] border"
+            class="w-full h-10 px-3.5 rounded-xl text-[13.5px] border"
             :class="
               formErrors.subject
                 ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -361,7 +361,7 @@ const emit = defineEmits<{
             v-model="supportForm.description"
             rows="4"
             placeholder="Please describe your question or technical issue in detail..."
-            class="w-full p-3.5 rounded-[4px] text-[13.5px] border"
+            class="w-full p-3.5 rounded-xl text-[13.5px] border"
             :class="
               formErrors.description
                 ? 'bg-[#FEF2F2] border-[#991B1B]'
@@ -380,7 +380,7 @@ const emit = defineEmits<{
           <div class="flex flex-wrap items-center gap-2.5">
             <button
               type="button"
-              class="px-3.5 py-2 rounded-[4px] border border-dashed border-[#C4C7CE] bg-[#FAFAFB] hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+              class="px-3.5 py-2 rounded-xl border border-dashed border-[#C4C7CE] bg-[#FAFAFB] hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
               @click="emit('attach-sample-file')"
             >
               <!-- Lucide Paperclip Icon -->
@@ -410,7 +410,7 @@ const emit = defineEmits<{
 
             <div
               v-if="supportForm.attachmentFileName"
-              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[3px] bg-[#FDF7F8] border border-[#EBCFD4] text-[12px] text-[#781D2B] font-semibold"
+              class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[12px] text-[#781D2B] font-semibold"
             >
               <span>{{ supportForm.attachmentFileName }}</span>
               <button
@@ -425,7 +425,7 @@ const emit = defineEmits<{
 
           <button
             type="submit"
-            class="px-6 py-2.5 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors cursor-pointer shadow-xs shrink-0"
+            class="px-6 py-2.5 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors cursor-pointer shadow-xs shrink-0"
           >
             Submit Request
           </button>

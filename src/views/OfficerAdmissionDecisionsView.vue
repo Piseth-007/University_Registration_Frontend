@@ -277,26 +277,26 @@ function handleSelectNav(id: OfficerNavId) {
         <div
           v-if="decisionToast"
           role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 text-[13px] text-[#166534] font-semibold"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 text-[13px] text-[#166534] font-semibold"
         >
           {{ decisionToast }}
         </div>
 
         <!-- 4 Decision KPI Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Awaiting Decision</span>
             <p class="text-[26px] font-bold text-[#781D2B] mt-1">{{ decisionStats.ready }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Approved</span>
             <p class="text-[26px] font-bold text-[#166534] mt-1">{{ decisionStats.approved }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Need Correction</span>
             <p class="text-[26px] font-bold text-[#D97706] mt-1">{{ decisionStats.correction }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Rejected</span>
             <p class="text-[26px] font-bold text-[#B91C1C] mt-1">{{ decisionStats.rejected }}</p>
           </div>
@@ -307,7 +307,7 @@ function handleSelectNav(id: OfficerNavId) {
           <article
             v-for="record in filteredRecords"
             :key="record.applicationId"
-            class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+            class="bg-white border border-[#E2E4E9] rounded-2xl p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
           >
             <div class="space-y-1.5 flex-1">
               <div class="flex flex-wrap items-center gap-2">
@@ -315,7 +315,7 @@ function handleSelectNav(id: OfficerNavId) {
                   {{ record.applicationId }}
                 </span>
                 <span
-                  class="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold"
+                  class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
                   :class="
                     record.status === 'Approved'
                       ? 'bg-[#F0FDF4] text-[#166534]'
@@ -339,7 +339,7 @@ function handleSelectNav(id: OfficerNavId) {
               </p>
               <div class="flex flex-wrap items-center gap-2 text-[11.5px]">
                 <span
-                  class="px-2 py-0.5 rounded-[3px] font-semibold"
+                  class="px-2 py-0.5 rounded-xl font-semibold"
                   :class="
                     record.paymentStatus === 'verified'
                       ? 'bg-[#F0FDF4] text-[#166534]'
@@ -359,7 +359,7 @@ function handleSelectNav(id: OfficerNavId) {
                 </span>
                 <span
                   v-if="record.examCode"
-                  class="px-2 py-0.5 rounded-[3px] font-mono font-bold bg-[#ECFDF5] text-[#15803D]"
+                  class="px-2 py-0.5 rounded-xl font-mono font-bold bg-[#ECFDF5] text-[#15803D]"
                 >
                   Exam Code: {{ record.examCode }}
                 </span>
@@ -374,26 +374,26 @@ function handleSelectNav(id: OfficerNavId) {
                 v-model="decisionNotes[record.applicationId]"
                 type="text"
                 placeholder="Decision remark (optional)..."
-                class="flex-1 px-3 py-2 text-[12.5px] bg-[#F9FAFB] border border-[#D1D5DB] rounded-[3px]"
+                class="flex-1 px-3 py-2 text-[12.5px] bg-[#F9FAFB] border border-[#D1D5DB] rounded-xl"
               />
               <div class="flex items-center gap-1.5 shrink-0">
                 <button
                   type="button"
-                  class="px-3 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[12px] font-semibold rounded-[3px] cursor-pointer"
+                  class="px-3 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[12px] font-semibold rounded-xl cursor-pointer"
                   @click="setDecision(record, 'Approved')"
                 >
                   Approve
                 </button>
                 <button
                   type="button"
-                  class="px-3 py-2 bg-[#D97706] hover:bg-[#B45309] text-white text-[12px] font-semibold rounded-[3px] cursor-pointer"
+                  class="px-3 py-2 bg-[#D97706] hover:bg-[#B45309] text-white text-[12px] font-semibold rounded-xl cursor-pointer"
                   @click="setDecision(record, 'Need Correction')"
                 >
                   Correction
                 </button>
                 <button
                   type="button"
-                  class="px-3 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[12px] font-semibold rounded-[3px] cursor-pointer"
+                  class="px-3 py-2 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[12px] font-semibold rounded-xl cursor-pointer"
                   @click="setDecision(record, 'Rejected')"
                 >
                   Reject
@@ -404,7 +404,7 @@ function handleSelectNav(id: OfficerNavId) {
 
           <div
             v-if="filteredRecords.length === 0"
-            class="bg-white border border-[#E2E4E9] rounded-[4px] p-10 text-center text-[13.5px] text-[#6B7280]"
+            class="bg-white border border-[#E2E4E9] rounded-2xl p-10 text-center text-[13.5px] text-[#6B7280]"
           >
             No applications in {{ assignedStaffFaculty }} match the selected filter.
           </div>

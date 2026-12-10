@@ -117,7 +117,7 @@ function handleSelectNav(id: OfficerNavId) {
       />
 
       <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <div class="bg-white border border-[#E2E4E9] rounded-[4px] divide-y divide-[#EBECEF]">
+        <div class="bg-white border border-[#E2E4E9] rounded-2xl divide-y divide-[#EBECEF]">
           <article
             v-for="item in filteredNotifications"
             :key="item.id"
@@ -142,7 +142,7 @@ function handleSelectNav(id: OfficerNavId) {
             <div class="flex items-center gap-2 shrink-0">
               <button
                 type="button"
-                class="px-3 py-1.5 text-[12px] font-semibold rounded-[3px] border border-[#D1D5DB] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
+                class="px-3 py-1.5 text-[12px] font-semibold rounded-xl border border-[#D1D5DB] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
                 @click="navigateTo('/officer-applications')"
               >
                 Open Queue →

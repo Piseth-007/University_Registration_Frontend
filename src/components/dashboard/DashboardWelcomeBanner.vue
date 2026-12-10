@@ -21,7 +21,7 @@ const isEditingName = ref(false)
 <template>
   <section
     aria-labelledby="dashboard-welcome-heading"
-    class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <!-- Top Row: Welcome Message + Academic Session Badges -->
     <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 pb-5 border-b border-[#EBECEF]">
@@ -66,7 +66,7 @@ const isEditingName = ref(false)
             :value="studentName"
             type="text"
             aria-label="Editable Student Name"
-            class="px-2.5 py-0.5 text-[22px] sm:text-[26px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px] focus:outline-none max-w-[280px]"
+            class="px-2.5 py-0.5 text-[22px] sm:text-[26px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-xl focus:outline-none max-w-[280px]"
             @input="emit('update:studentName', ($event.target as HTMLInputElement).value)"
           />
           <span v-else class="text-[#781D2B]">{{ studentName }}.</span>
@@ -80,10 +80,10 @@ const isEditingName = ref(false)
       <!-- Right: Academic Year & Admission Period Metadata Badges -->
       <div class="flex flex-wrap items-center gap-3 shrink-0">
         <div
-          class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-[4px] px-4 py-2.5 flex items-center gap-3"
+          class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-xl px-4 py-2.5 flex items-center gap-3"
         >
           <div
-            class="w-8 h-8 rounded-[3px] bg-white border border-[#E2E4E9] flex items-center justify-center text-[#781D2B]"
+            class="w-8 h-8 rounded-lg bg-white border border-[#E2E4E9] flex items-center justify-center text-[#781D2B]"
             aria-hidden="true"
           >
             <svg
@@ -113,10 +113,10 @@ const isEditingName = ref(false)
         </div>
 
         <div
-          class="bg-[#FDF7F8] border border-[#EBCFD4] rounded-[4px] px-4 py-2.5 flex items-center gap-3"
+          class="bg-[#FDF7F8] border border-[#EBCFD4] rounded-xl px-4 py-2.5 flex items-center gap-3"
         >
           <div
-            class="w-8 h-8 rounded-[3px] bg-[#781D2B] flex items-center justify-center text-white"
+            class="w-8 h-8 rounded-lg bg-[#781D2B] flex items-center justify-center text-white"
             aria-hidden="true"
           >
             <svg
@@ -147,11 +147,11 @@ const isEditingName = ref(false)
 
     <!-- Bottom Row: Compact Student Profile Overview Bar -->
     <div
-      class="bg-[#FAFAFB] border border-[#E5E7EB] rounded-[4px] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
+      class="bg-[#FAFAFB] border border-[#E5E7EB] rounded-xl p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-4"
     >
       <div class="flex items-center gap-3.5">
         <div
-          class="w-11 h-11 rounded-[4px] bg-[#781D2B] text-white text-[14px] font-bold flex items-center justify-center shrink-0"
+          class="w-11 h-11 rounded-xl bg-[#781D2B] text-white text-[14px] font-bold flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           {{ avatarInitials }}
@@ -161,7 +161,7 @@ const isEditingName = ref(false)
             <span class="text-[14.5px] font-bold text-[#252525]">Sokha Chan</span>
             <span class="text-[13px] font-medium text-[#555555]" lang="km">(សុខា ចាន់)</span>
             <span
-              class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#DCFCE7] text-[#166534]"
+              class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#DCFCE7] text-[#166534]"
             >
               Verified Student Account
             </span>
@@ -175,7 +175,7 @@ const isEditingName = ref(false)
       <div class="flex flex-wrap items-center gap-2.5 shrink-0">
         <button
           type="button"
-          class="px-3.5 py-2 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          class="px-3.5 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           @click="emit('select-nav', 'my-profile')"
         >
           <svg
@@ -197,7 +197,7 @@ const isEditingName = ref(false)
 
         <button
           type="button"
-          class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
           @click="emit('select-nav', 'my-application')"
         >
           <span>Open My Application</span>

@@ -32,7 +32,7 @@ function handlePrintResult() {
 <template>
   <section
     aria-labelledby="result-slip-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <!-- Header -->
     <div class="pb-4 border-b border-[#EBECEF] flex items-center justify-between gap-2">
@@ -46,14 +46,14 @@ function handlePrintResult() {
       </div>
 
       <span
-        class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#F5F6F8] text-[#555555] border border-[#E2E4E9]"
+        class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#F5F6F8] text-[#555555] border border-[#E2E4E9]"
       >
         Sample Preview
       </span>
     </div>
 
     <!-- Official Institutional Result Slip Preview Document -->
-    <div class="border-2 border-[#781D2B] rounded-[4px] overflow-hidden bg-white shadow-xs">
+    <div class="border-2 border-[#781D2B] rounded-2xl overflow-hidden bg-white shadow-xs">
       <!-- Top Institutional Header with University Logo Placeholder -->
       <div class="bg-[#781D2B] text-white px-4 py-3.5 flex items-center gap-3">
         <img
@@ -78,7 +78,7 @@ function handlePrintResult() {
       <div class="p-4 sm:p-5 space-y-4 text-[12.5px]">
         <!-- Student Name & Application Reference Number -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Student Name
             </span>
@@ -86,7 +86,7 @@ function handlePrintResult() {
               v-if="inlineEditEnabled"
               v-model="pageData.resultSlip.studentName"
               type="text"
-              class="w-full mt-0.5 px-2 py-0.5 text-[12.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-0.5 text-[12.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#252525] mt-0.5">
               {{ pageData.resultSlip.studentName }}
@@ -96,7 +96,7 @@ function handlePrintResult() {
             </p>
           </div>
 
-          <div class="p-2.5 rounded-[3px] bg-[#FDF7F8] border border-[#EBCFD4]">
+          <div class="p-2.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
               Application Reference
             </span>
@@ -104,7 +104,7 @@ function handlePrintResult() {
               v-if="inlineEditEnabled"
               v-model="pageData.resultSlip.applicationReferenceNumber"
               type="text"
-              class="w-full mt-0.5 px-2 py-0.5 text-[12.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-0.5 text-[12.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#781D2B] mt-0.5">
               {{ pageData.resultSlip.applicationReferenceNumber }}
@@ -113,7 +113,7 @@ function handlePrintResult() {
         </div>
 
         <!-- Examination Details -->
-        <div class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Examination Details
           </span>
@@ -121,7 +121,7 @@ function handlePrintResult() {
             v-if="inlineEditEnabled"
             v-model="pageData.resultSlip.examinationDetails"
             type="text"
-            class="w-full mt-0.5 px-2 py-0.5 text-[12px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-0.5 px-2 py-0.5 text-[12px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
           />
           <p v-else class="font-semibold text-[#252525] mt-0.5">
             {{ pageData.resultSlip.examinationDetails }}
@@ -129,7 +129,7 @@ function handlePrintResult() {
         </div>
 
         <!-- Subject Scores Mini-Table inside Slip -->
-        <div class="border border-[#E5E7EB] rounded-[3px] overflow-hidden">
+        <div class="border border-[#E5E7EB] rounded-xl overflow-hidden">
           <div
             class="bg-[#F5F6F8] px-3 py-1.5 border-b border-[#E5E7EB] flex items-center justify-between text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]"
           >
@@ -171,7 +171,7 @@ function handlePrintResult() {
 
         <!-- Official Result & Publication Date -->
         <div class="space-y-2 pt-1">
-          <div class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Official Result (Illustrative)
             </span>
@@ -179,7 +179,7 @@ function handlePrintResult() {
               v-if="inlineEditEnabled"
               v-model="pageData.resultSlip.officialResultLabel"
               type="text"
-              class="w-full mt-0.5 px-2 py-0.5 text-[12px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-0.5 text-[12px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-xl"
             />
             <p
               v-else
@@ -205,7 +205,7 @@ function handlePrintResult() {
         <!-- Authorized Signature Placeholder -->
         <div class="pt-3 border-t border-dashed border-[#D1D5DB] text-center space-y-1.5">
           <div
-            class="py-2.5 px-3 rounded-[3px] bg-[#F5F6F8] border border-dashed border-[#C4C7CE] text-[11px] font-semibold text-[#6B7280]"
+            class="py-2.5 px-3 rounded-xl bg-[#F5F6F8] border border-dashed border-[#C4C7CE] text-[11px] font-semibold text-[#6B7280]"
           >
             {{ pageData.resultSlip.authorizedSignaturePlaceholder }}
           </div>
@@ -222,7 +222,7 @@ function handlePrintResult() {
         <button
           type="button"
           :disabled="pageData.decision.state === 'Pending'"
-          class="py-2.5 px-3.5 rounded-[4px] text-[13px] font-semibold transition-colors inline-flex items-center justify-center gap-2 shadow-xs"
+          class="py-2.5 px-3.5 rounded-xl text-[13px] font-semibold transition-colors inline-flex items-center justify-center gap-2 shadow-xs"
           :class="
             pageData.decision.state === 'Pending'
               ? 'bg-[#E5E7EB] text-[#6B7280] cursor-not-allowed'
@@ -252,7 +252,7 @@ function handlePrintResult() {
         <button
           type="button"
           :disabled="pageData.decision.state === 'Pending'"
-          class="py-2.5 px-3.5 rounded-[4px] border text-[13px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
+          class="py-2.5 px-3.5 rounded-xl border text-[13px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
           :class="
             pageData.decision.state === 'Pending'
               ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#9CA3AF] cursor-not-allowed'
@@ -284,7 +284,7 @@ function handlePrintResult() {
 
       <p
         v-if="actionFeedback"
-        class="text-[12px] font-semibold text-[#166534] bg-[#DCFCE7] border border-[#BBF7D0] rounded-[3px] px-3 py-2 text-center"
+        class="text-[12px] font-semibold text-[#166534] bg-[#DCFCE7] border border-[#BBF7D0] rounded-xl px-3 py-2 text-center"
       >
         {{ actionFeedback }}
       </p>
@@ -300,7 +300,7 @@ function handlePrintResult() {
       @click.self="showPrintModal = false"
     >
       <div
-        class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[520px] w-full overflow-hidden"
+        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[520px] w-full overflow-hidden"
       >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="print-result-modal-title" class="text-[16px] font-bold">
@@ -335,7 +335,7 @@ function handlePrintResult() {
           <p class="text-[#555555]">
             This illustrative Result Slip is formatted for standard A4 printing. Note: All scores and decisions displayed in this preview are sample data for demonstration purposes only.
           </p>
-          <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-1">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1">
             <p><strong>Total Score:</strong> {{ totalObtainedScore }} / {{ totalMaximumScore }}</p>
             <p><strong>Overall Grade:</strong> {{ pageData.overallGradeLabel }}</p>
             <p><strong>Decision Status:</strong> {{ pageData.resultSlip.officialResultLabel }}</p>
@@ -345,7 +345,7 @@ function handlePrintResult() {
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2.5">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
             @click="showPrintModal = false"
           >
             Close

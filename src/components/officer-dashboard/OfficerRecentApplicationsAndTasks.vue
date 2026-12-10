@@ -76,7 +76,7 @@ function confirmStatusAction() {
     <!-- 6. Recent Applications Table Section -->
     <section
       aria-labelledby="recent-applications-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 pb-4 border-b border-[#EBECEF]"
@@ -101,7 +101,7 @@ function confirmStatusAction() {
             type="search"
             placeholder="Search ID or student..."
             aria-label="Search applications table"
-            class="h-9 px-3 text-[12.5px] bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:bg-white focus:border-[#781D2B] focus:outline-none w-full sm:w-[190px]"
+            class="h-9 px-3 text-[12.5px] bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:bg-white focus:border-[#781D2B] focus:outline-none w-full sm:w-[190px]"
             @input="
               emit('update:tableSearchQuery', ($event.target as HTMLInputElement).value)
             "
@@ -111,7 +111,7 @@ function confirmStatusAction() {
           <select
             :value="statusFilter"
             aria-label="Filter by status"
-            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="
               emit('update:statusFilter', ($event.target as HTMLSelectElement).value)
             "
@@ -128,7 +128,7 @@ function confirmStatusAction() {
           <select
             :value="facultyFilter"
             aria-label="Filter by faculty"
-            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none max-w-[210px]"
+            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none max-w-[210px]"
             @change="
               emit('update:facultyFilter', ($event.target as HTMLSelectElement).value)
             "
@@ -146,7 +146,7 @@ function confirmStatusAction() {
           <select
             :value="sortDirection"
             aria-label="Sort by submission date"
-            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="h-9 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="
               emit(
                 'update:sortDirection',
@@ -163,7 +163,7 @@ function confirmStatusAction() {
       <!-- Empty Recent Applications State -->
       <div
         v-if="isEmptyApplicationsDemo || paginatedApplications.length === 0"
-        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
       >
         <h3 class="text-[16px] font-bold text-[#252525]">
           No Recent Applications Found
@@ -173,7 +173,7 @@ function confirmStatusAction() {
         </p>
         <button
           type="button"
-          class="mt-4 px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="mt-4 px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('reset-filters')"
         >
           Reset Table Filters
@@ -224,7 +224,7 @@ function confirmStatusAction() {
                 </td>
                 <td class="py-3.5 px-3.5 whitespace-nowrap">
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold border"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
                     :class="statusBadgeClass(app.status)"
                   >
                     {{ app.status }}
@@ -233,7 +233,7 @@ function confirmStatusAction() {
                 <td class="py-3.5 px-3.5 text-right whitespace-nowrap">
                   <button
                     type="button"
-                    class="px-3 py-1.5 rounded-[3px] text-[12px] font-semibold border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white transition-colors cursor-pointer"
+                    class="px-3 py-1.5 rounded-xl text-[12px] font-semibold border border-[#781D2B] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white transition-colors cursor-pointer"
                     @click="navigateTo(`/officer-application-detail?id=${encodeURIComponent(app.applicationId)}`)"
                   >
                     Review Details
@@ -258,7 +258,7 @@ function confirmStatusAction() {
             <button
               type="button"
               :disabled="currentPage <= 1"
-              class="px-3 py-1.5 rounded-[3px] border text-[12px] font-semibold transition-colors"
+              class="px-3 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors"
               :class="
                 currentPage <= 1
                   ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#9CA3AF] cursor-not-allowed'
@@ -273,7 +273,7 @@ function confirmStatusAction() {
               v-for="p in totalPages"
               :key="p"
               type="button"
-              class="w-8 h-8 rounded-[3px] text-[12px] font-bold border transition-colors cursor-pointer"
+              class="w-8 h-8 rounded-lg text-[12px] font-bold border transition-colors cursor-pointer"
               :class="
                 currentPage === p
                   ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -287,7 +287,7 @@ function confirmStatusAction() {
             <button
               type="button"
               :disabled="currentPage >= totalPages"
-              class="px-3 py-1.5 rounded-[3px] border text-[12px] font-semibold transition-colors"
+              class="px-3 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors"
               :class="
                 currentPage >= totalPages
                   ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#9CA3AF] cursor-not-allowed'
@@ -307,7 +307,7 @@ function confirmStatusAction() {
       <!-- 7. Pending Tasks (5 columns) -->
       <section
         aria-labelledby="officer-pending-tasks-heading"
-        class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
+        class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
       >
         <div class="pb-4 border-b border-[#EBECEF] flex items-center justify-between">
           <div>
@@ -320,7 +320,7 @@ function confirmStatusAction() {
           </div>
 
           <span
-            class="px-2 py-0.5 rounded-[3px] text-[11px] font-bold bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]"
+            class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]"
           >
             {{ isNoPendingTasksDemo ? 0 : officerPendingTasks.length }} Active Queues
           </span>
@@ -329,7 +329,7 @@ function confirmStatusAction() {
         <!-- No Pending Tasks Empty State -->
         <div
           v-if="isNoPendingTasksDemo"
-          class="py-8 px-4 text-center bg-[#FAFAFB] border border-[#E5E7EB] rounded-[4px]"
+          class="py-8 px-4 text-center bg-[#FAFAFB] border border-[#E5E7EB] rounded-xl"
         >
           <p class="text-[14px] font-bold text-[#166534]">
             All Assigned Verification Tasks Completed
@@ -343,12 +343,12 @@ function confirmStatusAction() {
           <li
             v-for="task in officerPendingTasks"
             :key="task.id"
-            class="p-4 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
+            class="p-4 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-center justify-between gap-3"
           >
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span
-                  class="px-2 py-0.5 rounded-[2px] text-[10px] font-bold uppercase tracking-[0.06em]"
+                  class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.06em]"
                   :class="
                     task.priority === 'Urgent'
                       ? 'bg-[#FEE2E2] text-[#991B1B]'
@@ -370,7 +370,7 @@ function confirmStatusAction() {
 
             <button
               type="button"
-              class="px-3 py-1.5 rounded-[3px] bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white border border-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
+              class="px-3 py-1.5 rounded-xl bg-white hover:bg-[#781D2B] text-[#781D2B] hover:text-white border border-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer shrink-0"
               @click="emit('select-module', task.targetModule)"
             >
               View Tasks
@@ -382,7 +382,7 @@ function confirmStatusAction() {
       <!-- 8. Recent Activities (4 columns) -->
       <section
         aria-labelledby="officer-recent-activities-heading"
-        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
+        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -421,7 +421,7 @@ function confirmStatusAction() {
       <!-- 9. Quick Actions (3 columns) -->
       <section
         aria-labelledby="officer-quick-actions-heading"
-        class="xl:col-span-3 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
+        class="xl:col-span-3 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -435,7 +435,7 @@ function confirmStatusAction() {
         <div class="space-y-2.5">
           <button
             type="button"
-            class="w-full py-2.75 px-3.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer shadow-xs"
+            class="w-full py-2.75 px-3.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer shadow-xs"
             @click="emit('select-module', 'applications')"
           >
             <span>Review New Applications</span>
@@ -444,7 +444,7 @@ function confirmStatusAction() {
 
           <button
             type="button"
-            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-module', 'document-verification')"
           >
             <span>Verify Documents</span>
@@ -453,7 +453,7 @@ function confirmStatusAction() {
 
           <button
             type="button"
-            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-module', 'admission-decisions')"
           >
             <span>View Admission Decisions</span>
@@ -463,7 +463,7 @@ function confirmStatusAction() {
           <button
             v-if="isAdmin"
             type="button"
-            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-3.5 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-module', 'reports')"
           >
             <span>Generate Report (Admin)</span>
@@ -486,7 +486,7 @@ function confirmStatusAction() {
       "
     >
       <div
-        class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[540px] w-full overflow-hidden"
+        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[540px] w-full overflow-hidden"
       >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <div>
@@ -511,7 +511,7 @@ function confirmStatusAction() {
         </div>
 
         <div class="p-6 space-y-4 text-[13px] text-[#252525]">
-          <div class="grid grid-cols-2 gap-3 p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="grid grid-cols-2 gap-3 p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <div>
               <span class="block text-[10px] font-bold uppercase text-[#6B7280]">Faculty &amp; Major</span>
               <p class="font-bold mt-0.5">{{ inspectedApplication.major }}</p>
@@ -525,7 +525,7 @@ function confirmStatusAction() {
           </div>
 
           <!-- Permission Rule Notice -->
-          <div class="p-3 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[12px] text-[#781D2B]">
+          <div class="p-3 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[12px] text-[#781D2B]">
             <strong>Permission Policy:</strong> Admission Officers may mark applications as
             <em>Under Review</em> or <em>Need Correction</em>. Final <em>Approved</em> or
             <em>Rejected</em> decisions require confirmation below.
@@ -541,7 +541,7 @@ function confirmStatusAction() {
                 v-for="st in (['Under Review', 'Need Correction', 'Approved', 'Rejected'] as OfficerApplicationStatus[])"
                 :key="st"
                 type="button"
-                class="px-3 py-1.5 rounded-[3px] text-[12px] font-semibold border transition-colors cursor-pointer"
+                class="px-3 py-1.5 rounded-xl text-[12px] font-semibold border transition-colors cursor-pointer"
                 :class="
                   pendingStatusUpdate === st
                     ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -557,14 +557,14 @@ function confirmStatusAction() {
           <!-- Confirmation Box when a status change is selected -->
           <div
             v-if="pendingStatusUpdate"
-            class="p-3.5 rounded-[4px] bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-between gap-3"
+            class="p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-center justify-between gap-3"
           >
             <span class="text-[12.5px] font-semibold text-[#92400E]">
               Confirm changing status to <strong>{{ pendingStatusUpdate }}</strong>?
             </span>
             <button
               type="button"
-              class="px-3.5 py-1.5 rounded-[3px] bg-[#781D2B] text-white text-[12px] font-semibold cursor-pointer"
+              class="px-3.5 py-1.5 rounded-xl bg-[#781D2B] text-white text-[12px] font-semibold cursor-pointer"
               @click="confirmStatusAction"
             >
               Confirm Decision
@@ -575,7 +575,7 @@ function confirmStatusAction() {
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
             @click="
               inspectedApplication = null;
               pendingStatusUpdate = null

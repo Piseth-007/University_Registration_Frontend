@@ -162,7 +162,7 @@ function handleSelectNav(id: OfficerNavId) {
       />
 
       <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <div class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5 flex flex-wrap items-center justify-between gap-4">
+        <div class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
           <div class="flex items-center gap-4">
             <div class="w-14 h-14 rounded-full bg-[#781D2B] text-white font-bold text-[18px] flex items-center justify-center">
               {{ authUser ? userInitials : officerProfileSummary.avatarInitials }}
@@ -177,7 +177,7 @@ function handleSelectNav(id: OfficerNavId) {
               </p>
             </div>
           </div>
-          <span class="px-3 py-1 rounded-[3px] text-[12px] font-semibold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]">
+          <span class="px-3 py-1 rounded-full text-[12px] font-semibold bg-[#F0FDF4] text-[#166534] border border-[#BBF7D0]">
             Verified Staff Account
           </span>
         </div>
@@ -185,14 +185,14 @@ function handleSelectNav(id: OfficerNavId) {
         <div
           v-if="saveToast"
           role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 text-[13px] text-[#166534] font-semibold"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 text-[13px] text-[#166534] font-semibold"
         >
           {{ saveToast }}
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
           <!-- Profile & Preferences -->
-          <form class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4" @submit.prevent="handleSaveProfile">
+          <form class="bg-white border border-[#E2E4E9] rounded-xl p-6 space-y-4" @submit.prevent="handleSaveProfile">
             <h2 class="text-[16px] font-bold pb-2 border-b border-[#EBECEF]">
               Officer Profile &amp; Preferences
             </h2>
@@ -201,7 +201,7 @@ function handleSelectNav(id: OfficerNavId) {
               <input
                 v-model="profileForm.name"
                 type="text"
-                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
               />
             </div>
             <div>
@@ -210,7 +210,7 @@ function handleSelectNav(id: OfficerNavId) {
                 v-model="profileForm.email"
                 type="email"
                 disabled
-                class="w-full px-3 py-2 text-[13px] bg-[#F5F6F8] text-[#6B7280] border border-[#E2E4E9] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] bg-[#F5F6F8] text-[#6B7280] border border-[#E2E4E9] rounded-xl"
               />
             </div>
             <div>
@@ -219,7 +219,7 @@ function handleSelectNav(id: OfficerNavId) {
                 :value="assignedStaffFaculty"
                 type="text"
                 disabled
-                class="w-full px-3 py-2 text-[13px] bg-[#F5F6F8] text-[#781D2B] font-semibold border border-[#E2E4E9] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] bg-[#F5F6F8] text-[#781D2B] font-semibold border border-[#E2E4E9] rounded-xl"
               />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -228,7 +228,7 @@ function handleSelectNav(id: OfficerNavId) {
                 <input
                   v-model="profileForm.officeLocation"
                   type="text"
-                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
                 />
               </div>
               <div>
@@ -236,7 +236,7 @@ function handleSelectNav(id: OfficerNavId) {
                 <input
                   v-model="profileForm.phoneExtension"
                   type="text"
-                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
                 />
               </div>
             </div>
@@ -252,20 +252,20 @@ function handleSelectNav(id: OfficerNavId) {
             </div>
             <button
               type="submit"
-              class="px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-[3px] cursor-pointer"
+              class="px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
             >
               Save Profile
             </button>
           </form>
 
           <!-- Security / Password -->
-          <form class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4" @submit.prevent="handleChangePassword">
+          <form class="bg-white border border-[#E2E4E9] rounded-xl p-6 space-y-4" @submit.prevent="handleChangePassword">
             <h2 class="text-[16px] font-bold pb-2 border-b border-[#EBECEF]">
               Account Security
             </h2>
             <div
               v-if="passwordError"
-              class="p-3 rounded-[3px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[12.5px]"
+              class="p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[12.5px]"
             >
               {{ passwordError }}
             </div>
@@ -274,7 +274,7 @@ function handleSelectNav(id: OfficerNavId) {
               <input
                 v-model="passwordForm.currentPassword"
                 type="password"
-                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
               />
             </div>
             <div>
@@ -282,7 +282,7 @@ function handleSelectNav(id: OfficerNavId) {
               <input
                 v-model="passwordForm.newPassword"
                 type="password"
-                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
               />
             </div>
             <div>
@@ -290,12 +290,12 @@ function handleSelectNav(id: OfficerNavId) {
               <input
                 v-model="passwordForm.confirmPassword"
                 type="password"
-                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px]"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
               />
             </div>
             <button
               type="submit"
-              class="px-5 py-2.5 bg-[#252525] hover:bg-[#111111] text-white text-[13px] font-semibold rounded-[3px] cursor-pointer"
+              class="px-5 py-2.5 bg-[#252525] hover:bg-[#111111] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
             >
               Update Password
             </button>

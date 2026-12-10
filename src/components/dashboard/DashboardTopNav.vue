@@ -32,7 +32,7 @@ const profileDropdownOpen = ref(false)
     <div class="flex items-center gap-3 min-w-0">
       <button
         type="button"
-        class="lg:hidden p-2 -ml-1 rounded-[4px] border border-[#E2E4E9] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
+        class="lg:hidden p-2 -ml-1 rounded-xl border border-[#E2E4E9] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
         aria-label="Open navigation sidebar"
         @click="emit('open-mobile-sidebar')"
       >
@@ -127,7 +127,7 @@ const profileDropdownOpen = ref(false)
           type="search"
           placeholder="Search checklist, documents, notices..."
           aria-label="Search dashboard"
-          class="w-full pl-9 pr-3 py-1.5 text-[13px] text-[#252525] bg-[#F5F6F8] border border-[#E0E2E7] rounded-[4px] focus:bg-white focus:border-[#781D2B] focus:outline-none transition-colors"
+          class="w-full pl-9 pr-3 py-1.5 text-[13px] text-[#252525] bg-[#F5F6F8] border border-[#E0E2E7] rounded-xl focus:bg-white focus:border-[#781D2B] focus:outline-none transition-colors"
           @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
         />
       </div>
@@ -138,7 +138,7 @@ const profileDropdownOpen = ref(false)
       <!-- Notification Icon with Unread Indicator -->
       <button
         type="button"
-        class="relative p-2 rounded-[4px] border border-[#E2E4E9] bg-white text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] transition-colors cursor-pointer"
+        class="relative p-2 rounded-xl border border-[#E2E4E9] bg-white text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] transition-colors cursor-pointer"
         aria-label="View notifications"
         @click="emit('select-nav', 'notifications')"
       >
@@ -169,7 +169,7 @@ const profileDropdownOpen = ref(false)
       <div class="relative">
         <button
           type="button"
-          class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-[4px] border border-[#E2E4E9] hover:border-[#781D2B] bg-white transition-colors cursor-pointer"
+          class="flex items-center gap-2.5 py-1.5 px-2.5 rounded-xl border border-[#E2E4E9] hover:border-[#781D2B] bg-white transition-colors cursor-pointer"
           :aria-expanded="profileDropdownOpen"
           aria-haspopup="true"
           @click="profileDropdownOpen = !profileDropdownOpen"
@@ -207,7 +207,7 @@ const profileDropdownOpen = ref(false)
         <!-- Dropdown Menu -->
         <div
           v-if="profileDropdownOpen"
-          class="absolute right-0 mt-2 w-56 bg-white border border-[#E0E2E7] rounded-[4px] shadow-lg py-1.5 z-50"
+          class="absolute right-0 mt-2 w-56 bg-white border border-[#E0E2E7] rounded-2xl shadow-lg py-1.5 z-50"
           @mouseleave="profileDropdownOpen = false"
         >
           <div class="px-3.5 py-2 border-b border-[#EBECEF]">

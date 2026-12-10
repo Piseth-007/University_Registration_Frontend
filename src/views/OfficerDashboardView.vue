@@ -378,7 +378,7 @@ function handleSelectModule(moduleId: OfficerNavId) {
         <!-- Contextual Module Notice when switching sidebar tabs (Applications, Document Verification, etc.) -->
         <div
           v-if="activeSidebarId !== 'dashboard'"
-          class="bg-[#FDF7F8] border border-[#EBCFD4] rounded-[4px] px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px]"
+          class="bg-[#FDF7F8] border border-[#EBCFD4] rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3 text-[13px]"
         >
           <div class="flex items-center gap-2 text-[#252525]">
             <span class="w-2 h-2 rounded-full bg-[#781D2B]"></span>
@@ -400,7 +400,7 @@ function handleSelectModule(moduleId: OfficerNavId) {
         <div
           v-if="statusActionToast"
           role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 flex items-center justify-between gap-3 text-[13px] text-[#166534] font-semibold"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 flex items-center justify-between gap-3 text-[13px] text-[#166534] font-semibold"
         >
           <span>{{ statusActionToast }}</span>
           <button

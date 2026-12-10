@@ -32,7 +32,7 @@ function isActive(targetPath: string): boolean {
           v-for="item in activityLinks"
           :key="item.path"
           type="button"
-          class="px-3 py-1.5 rounded-[3px] text-[12px] whitespace-nowrap transition-colors cursor-pointer"
+          class="px-3 py-1.5 rounded-xl text-[12px] whitespace-nowrap transition-colors cursor-pointer"
           :class="
             isActive(item.path)
               ? 'bg-[#781D2B] text-white font-semibold'
@@ -50,7 +50,7 @@ function isActive(targetPath: string): boolean {
         </span>
         <button
           type="button"
-          class="px-2.5 py-1 rounded-[3px] border border-[#E2E4E9] text-[#781D2B] hover:bg-[#FDF2F4] font-semibold transition-colors cursor-pointer"
+          class="px-2.5 py-1 rounded-xl border border-[#E2E4E9] text-[#781D2B] hover:bg-[#FDF2F4] font-semibold transition-colors cursor-pointer"
           @click="logoutStudentSession()"
         >
           Sign Out

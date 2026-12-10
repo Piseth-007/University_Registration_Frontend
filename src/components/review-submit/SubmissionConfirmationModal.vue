@@ -22,7 +22,7 @@ const emit = defineEmits<{
     @click.self="emit('cancel')"
   >
     <div
-      class="bg-white border border-[#E2E4E9] border-t-4 border-t-[#781D2B] rounded-[4px] shadow-xl max-w-[480px] w-full p-6 sm:p-7"
+      class="bg-white border border-[#E2E4E9] border-t-4 border-t-[#781D2B] rounded-2xl shadow-xl max-w-[480px] w-full p-6 sm:p-7"
     >
       <!-- Icon + Title -->
       <div class="flex items-start gap-3.5">
@@ -57,7 +57,7 @@ const emit = defineEmits<{
       </div>
 
       <!-- Summary Box Inside Modal -->
-      <div class="mt-5 p-4 rounded-[4px] bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] space-y-1.5">
+      <div class="mt-5 p-4 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] space-y-1.5">
         <div class="flex justify-between gap-2">
           <span class="text-[#6B7280]">Reference Number:</span>
           <span class="font-bold text-[#781D2B]">{{ referenceNumber }}</span>
@@ -80,7 +80,7 @@ const emit = defineEmits<{
       <div class="mt-6 pt-4 border-t border-[#EBECEF] flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
         <button
           type="button"
-          class="px-4 py-2.5 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors cursor-pointer"
+          class="px-4 py-2.5 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('cancel')"
         >
           Cancel
@@ -88,7 +88,7 @@ const emit = defineEmits<{
 
         <button
           type="button"
-          class="px-5 py-2.5 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+          class="px-5 py-2.5 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           @click="emit('confirm-submit')"
         >
           <svg

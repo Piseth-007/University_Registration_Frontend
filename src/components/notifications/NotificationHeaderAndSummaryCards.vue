@@ -24,7 +24,7 @@ const emit = defineEmits<{
     <!-- 2. Page Header Card -->
     <section
       aria-labelledby="portal-notifications-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div
         class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4"
@@ -39,7 +39,7 @@ const emit = defineEmits<{
             :value="pageTitle"
             type="text"
             aria-label="Page Title"
-            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update:pageTitle', ($event.target as HTMLInputElement).value)"
           />
           <h1
@@ -55,7 +55,7 @@ const emit = defineEmits<{
             :value="pageSubtitle"
             type="text"
             aria-label="Page Subtitle"
-            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update:pageSubtitle', ($event.target as HTMLInputElement).value)"
           />
           <p v-else class="text-[14px] text-[#555555] mt-1.5">
@@ -70,7 +70,7 @@ const emit = defineEmits<{
             <button
               type="button"
               :disabled="unreadCount === 0 || isEmptyDemo"
-              class="px-3.5 py-2 rounded-[4px] text-[12.5px] font-semibold border transition-colors inline-flex items-center gap-1.5"
+              class="px-3.5 py-2 rounded-xl text-[12.5px] font-semibold border transition-colors inline-flex items-center gap-1.5"
               :class="
                 unreadCount === 0 || isEmptyDemo
                   ? 'bg-[#F5F6F8] border-[#E5E7EB] text-[#9CA3AF] cursor-not-allowed'
@@ -98,7 +98,7 @@ const emit = defineEmits<{
 
             <button
               type="button"
-              class="px-3 py-2 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
               @click="emit('restore-samples')"
             >
               Reset Sample Data
@@ -115,7 +115,7 @@ const emit = defineEmits<{
     >
       <!-- Card 1: Total Notifications -->
       <article
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
         <div>
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
@@ -130,7 +130,7 @@ const emit = defineEmits<{
         </div>
 
         <div
-          class="w-10 h-10 rounded-[4px] bg-[#F5F6F8] border border-[#E2E4E9] text-[#252525] flex items-center justify-center shrink-0"
+          class="w-10 h-10 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[#252525] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide Bell Icon -->
@@ -152,7 +152,7 @@ const emit = defineEmits<{
 
       <!-- Card 2: Unread Notifications -->
       <article
-        class="bg-white border border-[#EBCFD4] border-l-4 border-l-[#781D2B] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+        class="bg-white border border-[#EBCFD4] border-l-4 border-l-[#781D2B] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
         <div>
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#781D2B]">
@@ -167,7 +167,7 @@ const emit = defineEmits<{
         </div>
 
         <div
-          class="w-10 h-10 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+          class="w-10 h-10 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide MailWarning / BellDot Icon -->
@@ -190,7 +190,7 @@ const emit = defineEmits<{
 
       <!-- Card 3: Read Notifications -->
       <article
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
         <div>
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#166534]">
@@ -205,7 +205,7 @@ const emit = defineEmits<{
         </div>
 
         <div
-          class="w-10 h-10 rounded-[4px] bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] flex items-center justify-center shrink-0"
+          class="w-10 h-10 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide CheckCircle2 Icon -->

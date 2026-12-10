@@ -19,14 +19,14 @@ const emit = defineEmits<{
           <h2 class="section-title text-[#252525]">Featured news</h2>
         </div>
         <span
-          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-[2px]"
+          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-full"
         >
           Editorial Highlight
         </span>
       </div>
 
       <article
-        class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] bg-[#F5F6F8] border border-border-warm rounded-[2px] overflow-hidden shadow-[0_6px_20px_rgba(37,37,37,0.04)]"
+        class="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] bg-[#F5F6F8] border border-border-warm rounded-2xl overflow-hidden shadow-[0_6px_20px_rgba(37,37,37,0.04)]"
       >
         <!-- Featured Image -->
         <div class="relative aspect-video lg:aspect-auto lg:min-h-[340px] overflow-hidden bg-[#e5e0d8]">
@@ -38,7 +38,7 @@ const emit = defineEmits<{
             class="w-full h-full object-cover block"
           />
           <span
-            class="absolute top-4 left-4 bg-[#781D2B] text-white text-[10px] font-bold tracking-[0.1em] uppercase px-3 py-1 rounded-[2px]"
+            class="absolute top-4 left-4 bg-[#781D2B] text-white text-[10px] font-bold tracking-[0.1em] uppercase px-3 py-1 rounded-full"
           >
             {{ article.category }}
           </span>
@@ -69,7 +69,7 @@ const emit = defineEmits<{
           <div>
             <button
               type="button"
-              class="inline-flex items-center gap-2.5 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[13px] font-medium px-5.5 py-2.75 rounded-[2px] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-2.5 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[13px] font-medium px-5.5 py-2.75 rounded-xl transition-colors cursor-pointer"
               @click="emit('readArticle', article)"
             >
               <span>Read Full Article</span>

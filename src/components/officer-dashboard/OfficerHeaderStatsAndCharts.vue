@@ -58,7 +58,7 @@ const scopedFacultyBars = computed(() => {
         <div
           v-for="i in 4"
           :key="i"
-          class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 h-[116px] animate-pulse space-y-2.5"
+          class="bg-white border border-[#E2E4E9] rounded-2xl p-5 h-[116px] animate-pulse space-y-2.5"
         >
           <div class="h-3 w-28 bg-[#E5E7EB] rounded"></div>
           <div class="h-7 w-20 bg-[#D1D5DB] rounded"></div>
@@ -70,7 +70,7 @@ const scopedFacultyBars = computed(() => {
         <article
           v-for="card in displayStatCards"
           :key="card.id"
-          class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+          class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
         >
           <div>
             <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
@@ -96,7 +96,7 @@ const scopedFacultyBars = computed(() => {
           </div>
 
           <div
-            class="w-10 h-10 rounded-[4px] border flex items-center justify-center shrink-0"
+            class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
             :class="
               card.accentTone === 'burgundy'
                 ? 'bg-[#FDF7F8] border-[#EBCFD4] text-[#781D2B]'
@@ -184,7 +184,7 @@ const scopedFacultyBars = computed(() => {
     >
       <!-- Chart 1: Applications by Status (Donut Chart — 4 cols) -->
       <article
-        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
+        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -269,7 +269,7 @@ const scopedFacultyBars = computed(() => {
             >
               <span class="flex items-center gap-2 text-[#252525] font-medium">
                 <span
-                  class="w-2.5 h-2.5 rounded-[2px] shrink-0"
+                  class="w-2.5 h-2.5 rounded-full shrink-0"
                   :style="{ backgroundColor: item.colorHex }"
                 ></span>
                 <span>{{ item.status }}</span>
@@ -285,7 +285,7 @@ const scopedFacultyBars = computed(() => {
 
       <!-- Chart 2: Applications Over Time (Line Chart — 4 cols) -->
       <article
-        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
+        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -298,7 +298,7 @@ const scopedFacultyBars = computed(() => {
 
         <div class="pt-4 space-y-4">
           <!-- SVG Line Chart -->
-          <div class="w-full bg-[#FAFAFB] border border-[#EBECEF] rounded-[4px] p-3">
+          <div class="w-full bg-[#FAFAFB] border border-[#EBECEF] rounded-xl p-3">
             <svg viewBox="0 0 320 150" class="w-full h-[140px]">
               <!-- Horizontal Grid Lines -->
               <line x1="20" y1="25" x2="300" y2="25" stroke="#E5E7EB" stroke-dasharray="3 3" />
@@ -334,7 +334,7 @@ const scopedFacultyBars = computed(() => {
             <div
               v-for="pt in officerMonthlySubmissions"
               :key="pt.month"
-              class="p-2 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]"
+              class="p-2 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]"
             >
               <span class="block text-[10.5px] font-bold uppercase text-[#6B7280]">
                 {{ pt.month }}
@@ -349,7 +349,7 @@ const scopedFacultyBars = computed(() => {
 
       <!-- Chart 3: Applications by Faculty (Horizontal Bar Chart — 4 cols) -->
       <article
-        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
+        class="xl:col-span-4 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">

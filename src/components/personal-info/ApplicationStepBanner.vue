@@ -17,7 +17,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="step-progress-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <!-- Header Row -->
     <div
@@ -26,7 +26,7 @@ const emit = defineEmits<{
       <div>
         <div class="flex flex-wrap items-center gap-2.5">
           <span
-            class="px-2.5 py-0.5 rounded-[3px] text-[11.5px] font-bold uppercase tracking-[0.08em] bg-[#781D2B] text-white"
+            class="px-2.5 py-0.5 rounded-full text-[11.5px] font-bold uppercase tracking-[0.08em] bg-[#781D2B] text-white"
           >
             Step {{ currentStepNumber }} of {{ steps.length }}
           </span>
@@ -45,7 +45,7 @@ const emit = defineEmits<{
       <li v-for="step in steps" :key="step.stepNumber">
         <button
           type="button"
-          class="w-full h-full text-left p-3.5 rounded-[4px] border transition-colors cursor-pointer flex flex-col justify-between gap-2"
+          class="w-full h-full text-left p-3.5 rounded-xl border transition-colors cursor-pointer flex flex-col justify-between gap-2"
           :class="
             step.stepNumber === currentStepNumber
               ? 'bg-[#FDF7F8] border-2 border-[#781D2B] shadow-2xs'
@@ -85,7 +85,7 @@ const emit = defineEmits<{
             </span>
 
             <span
-              class="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-[3px]"
+              class="text-[10px] font-bold uppercase tracking-[0.08em] px-2 py-0.5 rounded-full"
               :class="
                 step.stepNumber === currentStepNumber
                   ? 'bg-[#781D2B] text-white'

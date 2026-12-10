@@ -30,7 +30,7 @@ defineProps<{
         <article
           v-for="office in offices"
           :key="office.id"
-          class="bg-[#F5F6F8] border border-border-warm p-6.5 rounded-[2px] flex flex-col justify-between"
+          class="bg-[#F5F6F8] border border-border-warm p-6.5 rounded-2xl flex flex-col justify-between"
         >
           <div>
             <div class="flex items-center justify-between gap-3 mb-2">
@@ -38,7 +38,7 @@ defineProps<{
                 {{ office.name }}
               </h3>
               <span
-                class="bg-white border border-border-warm text-[#781D2B] text-[10px] font-bold tracking-[0.08em] uppercase px-2.5 py-0.75 rounded-[2px]"
+                class="bg-white border border-border-warm text-[#781D2B] text-[10px] font-bold tracking-[0.08em] uppercase px-2.5 py-0.75 rounded-xl"
               >
                 Office Directory
               </span>
@@ -49,7 +49,7 @@ defineProps<{
           </div>
 
           <div
-            class="bg-white border border-border-warm p-4 rounded-[2px] grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]"
+            class="bg-white border border-border-warm p-4 rounded-2xl grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px]"
           >
             <div>
               <span

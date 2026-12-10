@@ -21,7 +21,7 @@ function handleDownloadCard() {
 <template>
   <section
     aria-labelledby="admission-card-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <!-- Section Header -->
     <div class="pb-4 border-b border-[#EBECEF] flex items-center justify-between gap-2">
@@ -35,7 +35,7 @@ function handleDownloadCard() {
       </div>
 
       <span
-        class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em]"
+        class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em]"
         :class="
           activeState === 'Not Yet Scheduled'
             ? 'bg-[#FEF3C7] text-[#92400E]'
@@ -56,7 +56,7 @@ function handleDownloadCard() {
 
     <!-- Official Institutional Admission Card Preview Frame -->
     <div
-      class="border-2 border-[#781D2B] rounded-[4px] overflow-hidden bg-white shadow-xs"
+      class="border-2 border-[#781D2B] rounded-2xl overflow-hidden bg-white shadow-xs"
       :class="activeState === 'Not Yet Scheduled' ? 'opacity-70' : ''"
     >
       <!-- Burgundy Institutional Header -->
@@ -84,7 +84,7 @@ function handleDownloadCard() {
         <div class="flex flex-col sm:flex-row items-start gap-4">
           <!-- Student Photograph Placeholder (4x6 Portrait Aspect) -->
           <div
-            class="w-[96px] h-[122px] rounded-[3px] bg-[#F5F6F8] border-2 border-dashed border-[#C4C7CE] flex flex-col items-center justify-center text-center p-2 shrink-0 mx-auto sm:mx-0"
+            class="w-[96px] h-[122px] rounded-xl bg-[#F5F6F8] border-2 border-dashed border-[#C4C7CE] flex flex-col items-center justify-center text-center p-2 shrink-0 mx-auto sm:mx-0"
           >
             <!-- Lucide User Icon -->
             <svg
@@ -109,7 +109,7 @@ function handleDownloadCard() {
 
           <!-- Candidate Identity & Reference -->
           <div class="min-w-0 flex-1 space-y-2.5 w-full">
-            <div class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Student Name
               </span>
@@ -117,7 +117,7 @@ function handleDownloadCard() {
                 v-if="inlineEditEnabled"
                 v-model="pageData.admissionCard.studentName"
                 type="text"
-                class="w-full mt-0.5 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+                class="w-full mt-0.5 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
               />
               <p v-else class="text-[14px] font-bold text-[#252525] mt-0.5">
                 {{ pageData.admissionCard.studentName }}
@@ -127,7 +127,7 @@ function handleDownloadCard() {
               </p>
             </div>
 
-            <div class="p-2.5 rounded-[3px] bg-[#FDF7F8] border border-[#EBCFD4]">
+            <div class="p-2.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
               <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
                 Application Reference Number
               </span>
@@ -135,7 +135,7 @@ function handleDownloadCard() {
                 v-if="inlineEditEnabled"
                 v-model="pageData.admissionCard.applicationReferenceNumber"
                 type="text"
-                class="w-full mt-0.5 px-2 py-0.5 text-[13px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-[3px]"
+                class="w-full mt-0.5 px-2 py-0.5 text-[13px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-xl"
               />
               <p v-else class="text-[14px] font-bold text-[#781D2B] mt-0.5 tracking-wide">
                 {{ pageData.admissionCard.applicationReferenceNumber }}
@@ -154,7 +154,7 @@ function handleDownloadCard() {
               v-if="inlineEditEnabled"
               v-model="pageData.admissionCard.examinationCenter"
               type="text"
-              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-semibold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-semibold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="font-semibold text-[#252525] mt-0.5">
               {{
@@ -173,7 +173,7 @@ function handleDownloadCard() {
               v-if="inlineEditEnabled"
               v-model="pageData.admissionCard.examinationDateAndTime"
               type="text"
-              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-semibold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-semibold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="font-bold text-[#781D2B] mt-0.5">
               {{
@@ -184,7 +184,7 @@ function handleDownloadCard() {
             </p>
           </div>
 
-          <div class="p-2.5 rounded-[3px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-2.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Room &amp; Seat Number
             </span>
@@ -192,7 +192,7 @@ function handleDownloadCard() {
               v-if="inlineEditEnabled"
               v-model="pageData.admissionCard.roomAndSeatNumber"
               type="text"
-              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-0.5 px-2 py-1 text-[12.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13px] font-bold text-[#252525] mt-0.5">
               {{
@@ -217,7 +217,7 @@ function handleDownloadCard() {
       <button
         type="button"
         :disabled="activeState === 'Not Yet Scheduled' || activeState === 'Cancelled'"
-        class="w-full py-2.75 px-4 rounded-[4px] text-[13.5px] font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs"
+        class="w-full py-2.75 px-4 rounded-xl text-[13.5px] font-semibold transition-colors flex items-center justify-center gap-2 shadow-xs"
         :class="
           activeState === 'Not Yet Scheduled' || activeState === 'Cancelled'
             ? 'bg-[#E5E7EB] text-[#6B7280] cursor-not-allowed'
@@ -247,7 +247,7 @@ function handleDownloadCard() {
       <!-- Downloaded Confirmation Notice -->
       <p
         v-if="downloadedAt"
-        class="text-[12px] font-semibold text-[#166534] bg-[#DCFCE7] border border-[#BBF7D0] rounded-[3px] px-3 py-2 text-center"
+        class="text-[12px] font-semibold text-[#166534] bg-[#DCFCE7] border border-[#BBF7D0] rounded-xl px-3 py-2 text-center"
       >
         Admission Card PDF prepared at {{ downloadedAt }} (Sample Download).
       </p>
@@ -262,7 +262,7 @@ function handleDownloadCard() {
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       @click.self="showPrintModal = false"
     >
-      <div class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[520px] w-full overflow-hidden">
+      <div class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[520px] w-full overflow-hidden">
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="admission-card-modal-title" class="text-[16px] font-bold">
             Examination Admission Card — Print Ready
@@ -296,7 +296,7 @@ function handleDownloadCard() {
           <p class="text-[#555555]">
             Your illustrative Examination Admission Card is ready to print on standard A4 paper. Please bring a physical copy along with your original National ID card on examination day.
           </p>
-          <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-1">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1">
             <p><strong>Center:</strong> {{ pageData.admissionCard.examinationCenter }}</p>
             <p><strong>Date &amp; Time:</strong> {{ pageData.admissionCard.examinationDateAndTime }}</p>
             <p><strong>Assignment:</strong> {{ pageData.admissionCard.roomAndSeatNumber }}</p>
@@ -306,7 +306,7 @@ function handleDownloadCard() {
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2.5">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white text-[#252525] text-[12.5px] font-semibold cursor-pointer"
             @click="showPrintModal = false"
           >
             Close

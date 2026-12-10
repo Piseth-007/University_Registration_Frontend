@@ -20,7 +20,7 @@ const emit = defineEmits<{
     @click.self="emit('close')"
   >
     <div
-      class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[540px] w-full overflow-hidden"
+      class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[540px] w-full overflow-hidden"
     >
       <!-- Modal Header -->
       <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between gap-3">
@@ -34,7 +34,7 @@ const emit = defineEmits<{
         </div>
         <button
           type="button"
-          class="p-1.5 rounded-[3px] text-white/85 hover:text-white hover:bg-white/15 cursor-pointer"
+          class="p-1.5 rounded-lg text-white/85 hover:text-white hover:bg-white/15 cursor-pointer"
           aria-label="Close document preview"
           @click="emit('close')"
         >
@@ -57,7 +57,7 @@ const emit = defineEmits<{
       <!-- Modal Content -->
       <div class="p-6 space-y-4">
         <div
-          class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-[4px] p-8 flex flex-col items-center justify-center text-center"
+          class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-xl p-8 flex flex-col items-center justify-center text-center"
         >
           <div
             class="w-14 h-14 rounded-full bg-white border border-[#E2E4E9] text-[#781D2B] flex items-center justify-center mb-3 shadow-xs"
@@ -89,7 +89,7 @@ const emit = defineEmits<{
         </div>
 
         <div class="grid grid-cols-2 gap-3 text-[12.5px]">
-          <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10.5px] font-bold uppercase text-[#6B7280]">
               Requirement Type
             </span>
@@ -97,7 +97,7 @@ const emit = defineEmits<{
               {{ item.required ? 'Required Document' : 'Optional Document' }}
             </span>
           </div>
-          <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10.5px] font-bold uppercase text-[#6B7280]">
               Accepted Formats
             </span>
@@ -112,7 +112,7 @@ const emit = defineEmits<{
       <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end">
         <button
           type="button"
-          class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold cursor-pointer"
+          class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold cursor-pointer"
           @click="emit('close')"
         >
           Close Preview

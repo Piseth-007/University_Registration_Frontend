@@ -9,7 +9,7 @@
       >
         <!-- Official Portrait Placeholder Box -->
         <div
-          class="bg-[#e6e3dc] border border-[#d8d3c9] min-h-[250px] p-6 flex flex-col justify-center rounded-[2px]"
+          class="bg-[#e6e3dc] border border-[#d8d3c9] min-h-[250px] p-6 flex flex-col justify-center rounded-xl"
         >
           <span
             class="text-[9px] font-bold tracking-[0.1em] text-ink-muted uppercase mb-1.5"

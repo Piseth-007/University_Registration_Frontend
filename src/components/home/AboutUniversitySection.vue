@@ -7,7 +7,7 @@ import { navigateTo } from '../../router'
     <div
       class="container-layout grid grid-cols-1 lg:grid-cols-[420px_1fr] gap-12 items-center"
     >
-      <div class="rounded-[2px] overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+      <div class="rounded-2xl overflow-hidden shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
         <img
           src="/images/graduation.jpg"
           alt="RUPP Graduates celebrating on campus"

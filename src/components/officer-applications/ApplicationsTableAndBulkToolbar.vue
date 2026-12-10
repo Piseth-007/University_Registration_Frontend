@@ -68,11 +68,11 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
       v-if="selectedIds.length > 0"
       role="region"
       aria-label="Bulk Application Actions"
-      class="bg-[#FDF7F8] border-2 border-[#781D2B] rounded-[4px] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
+      class="bg-[#FDF7F8] border-2 border-[#781D2B] rounded-2xl p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xs"
     >
       <div class="flex flex-wrap items-center gap-3">
         <span
-          class="px-2.5 py-1 rounded-[3px] bg-[#781D2B] text-white text-[12px] font-bold"
+          class="px-2.5 py-1 rounded-full bg-[#781D2B] text-white text-[12px] font-bold"
         >
           {{ selectedIds.length }} Selected
         </span>
@@ -89,7 +89,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         <select
           v-model="bulkOfficerSelection"
           aria-label="Select officer for bulk assignment"
-          class="h-9 px-2.5 text-[12.5px] font-semibold bg-white border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+          class="h-9 px-2.5 text-[12.5px] font-semibold bg-white border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
         >
           <option v-for="off in assignableOfficersList" :key="off" :value="off">
             {{ off }}
@@ -99,7 +99,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         <!-- Assign Officer Button -->
         <button
           type="button"
-          class="px-3.5 py-1.75 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="px-3.5 py-1.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('bulk-assign-officer', bulkOfficerSelection)"
         >
           Assign Officer
@@ -108,7 +108,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         <!-- Change Assignment Button -->
         <button
           type="button"
-          class="px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('bulk-assign-officer', bulkOfficerSelection)"
         >
           Change Assignment
@@ -117,7 +117,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         <!-- Export Selected Button -->
         <button
           type="button"
-          class="px-3.5 py-1.75 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="px-3.5 py-1.75 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] text-[#252525] text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('bulk-export')"
         >
           Export Selected
@@ -138,7 +138,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
     <div
       v-if="activeState === 'permission-denied'"
       role="alert"
-      class="bg-[#FEF2F2] border border-[#FECACA] border-l-4 border-l-[#991B1B] rounded-[4px] p-5 flex items-start gap-3.5"
+      class="bg-[#FEF2F2] border border-[#FECACA] border-l-4 border-l-[#991B1B] rounded-xl p-5 flex items-start gap-3.5"
     >
       <div
         class="w-9 h-9 rounded-full bg-[#991B1B] text-white flex items-center justify-center shrink-0 mt-0.5"
@@ -171,7 +171,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
     <!-- 6. All Applications Table Section -->
     <section
       aria-labelledby="all-applications-table-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
@@ -197,7 +197,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
             <select
               id="rows-per-page-select"
               :value="rowsPerPage"
-              class="h-8 px-2 rounded-[3px] border border-[#D1D5DB] bg-[#F5F6F8] font-bold text-[#252525]"
+              class="h-8 px-2 rounded-xl border border-[#D1D5DB] bg-[#F5F6F8] font-bold text-[#252525]"
               @change="
                 emit(
                   'update:rowsPerPage',
@@ -218,14 +218,14 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         <div
           v-for="r in 5"
           :key="r"
-          class="h-12 rounded-[4px] bg-[#F5F6F8] border border-[#EBECEF] animate-pulse"
+          class="h-12 rounded-xl bg-[#F5F6F8] border border-[#EBECEF] animate-pulse"
         ></div>
       </div>
 
       <!-- 10. Empty Search / Filter Results State -->
       <div
         v-else-if="activeState === 'no-results' || paginatedApplications.length === 0"
-        class="py-12 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+        class="py-12 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
       >
         <h3 class="text-[16.5px] font-bold text-[#252525]">
           No Applications Found
@@ -235,7 +235,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
         </p>
         <button
           type="button"
-          class="mt-4 px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="mt-4 px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('reset-filters')"
         >
           Reset Search &amp; Filters
@@ -381,7 +381,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
                 <!-- 8. Status -->
                 <td class="py-3.5 px-3 whitespace-nowrap">
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold border"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
                     :class="statusBadgeClass(record.status)"
                   >
                     {{ record.status }}
@@ -407,7 +407,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
                   <div class="inline-flex items-center gap-1.5 relative">
                     <button
                       type="button"
-                      class="px-2.5 py-1.25 rounded-[3px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[11.5px] font-semibold transition-colors cursor-pointer"
+                      class="px-2.5 py-1.25 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[11.5px] font-semibold transition-colors cursor-pointer"
                       @click="emit('open-detail-drawer', record)"
                     >
                       View Details
@@ -415,7 +415,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
 
                     <button
                       type="button"
-                      class="px-2.5 py-1.25 rounded-[3px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
+                      class="px-2.5 py-1.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[11.5px] font-semibold transition-colors cursor-pointer"
                       @click="emit('open-detail-drawer', record)"
                     >
                       Review Application
@@ -424,7 +424,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
                     <!-- More Actions Menu Button -->
                     <button
                       type="button"
-                      class="w-7 h-7 rounded-[3px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] text-[#555555] hover:text-[#781D2B] flex items-center justify-center cursor-pointer"
+                      class="w-7 h-7 rounded-lg border border-[#D1D5DB] bg-white hover:border-[#781D2B] text-[#555555] hover:text-[#781D2B] flex items-center justify-center cursor-pointer"
                       aria-label="More actions"
                       @click="
                         openMoreMenuId =
@@ -437,7 +437,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
                     <!-- More Actions Dropdown -->
                     <div
                       v-if="openMoreMenuId === record.id"
-                      class="absolute right-0 top-8 w-[195px] bg-white border border-[#E2E4E9] rounded-[4px] shadow-lg py-1 z-30 text-left text-[12px]"
+                      class="absolute right-0 top-8 w-[195px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg py-1 z-30 text-left text-[12px]"
                     >
                       <button
                         type="button"
@@ -511,7 +511,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
             <button
               type="button"
               :disabled="currentPage <= 1"
-              class="px-3 py-1.5 rounded-[3px] border text-[12px] font-semibold transition-colors"
+              class="px-3 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors"
               :class="
                 currentPage <= 1
                   ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#9CA3AF] cursor-not-allowed'
@@ -526,7 +526,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
               v-for="p in totalPages"
               :key="p"
               type="button"
-              class="w-8 h-8 rounded-[3px] text-[12px] font-bold border transition-colors cursor-pointer"
+              class="w-8 h-8 rounded-lg text-[12px] font-bold border transition-colors cursor-pointer"
               :class="
                 currentPage === p
                   ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -540,7 +540,7 @@ function statusBadgeClass(status: OfficerManagedAppStatus): string {
             <button
               type="button"
               :disabled="currentPage >= totalPages"
-              class="px-3 py-1.5 rounded-[3px] border text-[12px] font-semibold transition-colors"
+              class="px-3 py-1.5 rounded-xl border text-[12px] font-semibold transition-colors"
               :class="
                 currentPage >= totalPages
                   ? 'border-[#E5E7EB] bg-[#F5F6F8] text-[#9CA3AF] cursor-not-allowed'

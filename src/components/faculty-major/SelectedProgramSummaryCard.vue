@@ -14,7 +14,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="selected-program-summary-heading"
-    class="rounded-[4px] border-2 p-6 sm:p-7 transition-colors"
+    class="rounded-2xl border-2 p-6 sm:p-7 transition-colors"
     :class="
       selectedProgram
         ? 'bg-[#FDF7F8] border-[#781D2B] shadow-[0_2px_10px_rgba(120,29,43,0.06)]'
@@ -29,7 +29,7 @@ const emit = defineEmits<{
     >
       <div class="flex items-center gap-3">
         <div
-          class="w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0"
+          class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
           :class="
             selectedProgram
               ? 'bg-[#781D2B] text-white'
@@ -83,7 +83,7 @@ const emit = defineEmits<{
       <button
         v-if="selectedProgram"
         type="button"
-        class="self-start sm:self-center px-3 py-1.5 rounded-[4px] text-[12px] font-semibold bg-white border border-[#781D2B] text-[#781D2B] hover:bg-[#781D2B] hover:text-white transition-colors cursor-pointer"
+        class="self-start sm:self-center px-3 py-1.5 rounded-xl text-[12px] font-semibold bg-white border border-[#781D2B] text-[#781D2B] hover:bg-[#781D2B] hover:text-white transition-colors cursor-pointer"
         @click="emit('clear-selection')"
       >
         Change / Clear Selection
@@ -95,7 +95,7 @@ const emit = defineEmits<{
       v-if="selectedProgram"
       class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-5"
     >
-      <div class="bg-white border border-[#EBCFD4] rounded-[4px] p-3.5">
+      <div class="bg-white border border-[#EBCFD4] rounded-xl p-3.5">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Selected Faculty
         </span>
@@ -104,7 +104,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="bg-white border border-[#EBCFD4] rounded-[4px] p-3.5">
+      <div class="bg-white border border-[#EBCFD4] rounded-xl p-3.5">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Selected Major
         </span>
@@ -113,7 +113,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="bg-white border border-[#EBCFD4] rounded-[4px] p-3.5">
+      <div class="bg-white border border-[#EBCFD4] rounded-xl p-3.5">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Degree Level
         </span>
@@ -122,7 +122,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="bg-white border border-[#EBCFD4] rounded-[4px] p-3.5">
+      <div class="bg-white border border-[#EBCFD4] rounded-xl p-3.5">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Study Duration
         </span>
@@ -131,7 +131,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="bg-white border border-[#EBCFD4] rounded-[4px] p-3.5">
+      <div class="bg-white border border-[#EBCFD4] rounded-xl p-3.5">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Study Mode
         </span>
@@ -144,7 +144,7 @@ const emit = defineEmits<{
     <!-- Empty State: Before Applicant Selects a Program -->
     <div
       v-else
-      class="mt-5 p-6 rounded-[4px] border border-dashed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
+      class="mt-5 p-6 rounded-2xl border border-dashed flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4"
       :class="
         hasValidationError
           ? 'bg-white border-[#B91C1C]'
@@ -183,13 +183,13 @@ const emit = defineEmits<{
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 text-[11.5px] text-[#6B7280] shrink-0">
-        <span class="px-2.5 py-1 bg-white rounded-[3px] border border-[#E2E4E9]">
+        <span class="px-2.5 py-1 bg-white rounded-xl border border-[#E2E4E9]">
           Faculty: <strong class="text-[#252525]">—</strong>
         </span>
-        <span class="px-2.5 py-1 bg-white rounded-[3px] border border-[#E2E4E9]">
+        <span class="px-2.5 py-1 bg-white rounded-xl border border-[#E2E4E9]">
           Major: <strong class="text-[#252525]">—</strong>
         </span>
-        <span class="px-2.5 py-1 bg-white rounded-[3px] border border-[#E2E4E9]">
+        <span class="px-2.5 py-1 bg-white rounded-xl border border-[#E2E4E9]">
           Degree: <strong class="text-[#252525]">—</strong>
         </span>
       </div>

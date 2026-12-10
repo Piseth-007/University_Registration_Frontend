@@ -47,7 +47,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
     <!-- Left / Main Column (7 columns on desktop): 8. My Support Requests Table -->
     <section
       aria-labelledby="my-support-requests-heading"
-      class="xl:col-span-7 bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="xl:col-span-7 bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EBECEF]"
@@ -62,7 +62,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </div>
 
         <span
-          class="self-start sm:self-center px-2.5 py-0.5 rounded-[3px] text-[11.5px] font-bold bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
+          class="self-start sm:self-center px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
         >
           {{ isEmptyTicketsDemo ? 0 : tickets.length }} Tickets
         </span>
@@ -73,14 +73,14 @@ function statusPillClasses(status: SupportTicketStatus): string {
         <div
           v-for="r in 3"
           :key="r"
-          class="h-12 bg-[#F5F6F8] border border-[#EBECEF] rounded-[4px] animate-pulse"
+          class="h-12 bg-[#F5F6F8] border border-[#EBECEF] rounded-xl animate-pulse"
         ></div>
       </div>
 
       <!-- 9. Empty State: No Support Requests Yet -->
       <div
         v-else-if="isEmptyTicketsDemo || tickets.length === 0"
-        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
       >
         <div
           class="w-12 h-12 mx-auto rounded-full bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center"
@@ -107,7 +107,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </p>
         <button
           type="button"
-          class="mt-4 px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="mt-4 px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="emit('restore-sample-tickets')"
         >
           Restore Sample Tickets
@@ -159,7 +159,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
 
               <td class="py-3.5 px-3 whitespace-nowrap">
                 <span
-                  class="inline-flex items-center px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold border"
+                  class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
                   :class="statusPillClasses(tkt.status)"
                 >
                   {{ tkt.status }}
@@ -169,7 +169,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
               <td class="py-3.5 px-3 text-right whitespace-nowrap">
                 <button
                   type="button"
-                  class="px-3 py-1.5 rounded-[3px] text-[11.5px] font-semibold border transition-colors cursor-pointer"
+                  class="px-3 py-1.5 rounded-xl text-[11.5px] font-semibold border transition-colors cursor-pointer"
                   :class="
                     selectedTicket?.id === tkt.id
                       ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -189,7 +189,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
     <!-- Right Column (5 columns on desktop): Ticket Details Panel -->
     <section
       aria-labelledby="ticket-detail-panel-heading"
-      class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5 xl:sticky xl:top-24"
+      class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5 xl:sticky xl:top-24"
     >
       <div class="pb-4 border-b border-[#EBECEF] flex items-center justify-between gap-2">
         <div>
@@ -203,7 +203,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
 
         <span
           v-if="selectedTicket && !isEmptyTicketsDemo"
-          class="px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold border"
+          class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border"
           :class="statusPillClasses(selectedTicket.status)"
         >
           {{ selectedTicket.status }}
@@ -215,7 +215,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
         class="space-y-4 text-[13px]"
       >
         <!-- Ticket Metadata Header -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-1.5">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1.5">
           <div class="flex items-center justify-between text-[12px]">
             <span class="font-bold text-[#781D2B]">{{ selectedTicket.ticketId }}</span>
             <span class="text-[#6B7280]">{{ selectedTicket.submittedDate }}</span>
@@ -230,7 +230,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
 
         <!-- Original Message & Latest Support Team Response -->
         <div class="space-y-2.5">
-          <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Original Student Message
             </span>
@@ -239,7 +239,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
             </p>
           </div>
 
-          <div class="p-3.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+          <div class="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
               Support Team Response
             </span>
@@ -259,7 +259,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
             <div
               v-for="msg in selectedTicket.conversationHistory"
               :key="msg.id"
-              class="p-3 rounded-[4px] border text-[12.5px]"
+              class="p-3 rounded-xl border text-[12.5px]"
               :class="
                 msg.senderRole === 'Support Team'
                   ? 'bg-[#FDF7F8] border-[#EBCFD4]'
@@ -298,12 +298,12 @@ function statusPillClasses(status: SupportTicketStatus): string {
             v-model="replyDraft"
             rows="2"
             placeholder="Write a follow-up message on this open ticket..."
-            class="w-full p-2.5 rounded-[4px] text-[12.5px] bg-white border border-[#D1D5DB] focus:border-[#781D2B] focus:outline-none"
+            class="w-full p-2.5 rounded-xl text-[12.5px] bg-white border border-[#D1D5DB] focus:border-[#781D2B] focus:outline-none"
           ></textarea>
           <div class="flex justify-end">
             <button
               type="submit"
-              class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+              class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
             >
               Send Reply
             </button>
@@ -313,7 +313,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
         <!-- Closed / Resolved Ticket Notice -->
         <div
           v-else
-          class="p-3 rounded-[4px] bg-[#F3F4F6] border border-[#E5E7EB] text-[12px] text-[#4B5563] text-center"
+          class="p-3 rounded-xl bg-[#F3F4F6] border border-[#E5E7EB] text-[12px] text-[#4B5563] text-center"
         >
           This ticket is marked as <strong>{{ selectedTicket.status }}</strong>. If you need further assistance, please submit a new support request above.
         </div>
@@ -321,7 +321,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
 
       <div
         v-else
-        class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-[4px] text-[13px] text-[#555555]"
+        class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl text-[13px] text-[#555555]"
       >
         Select a ticket from "My Support Requests" to inspect its conversation history.
       </div>

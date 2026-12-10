@@ -101,7 +101,7 @@ function handleSelect(id: OfficerNavId) {
         <!-- Close button on mobile -->
         <button
           type="button"
-          class="lg:hidden p-1.5 text-[#6B7280] hover:text-[#252525] rounded-[3px] cursor-pointer"
+          class="lg:hidden p-1.5 text-[#6B7280] hover:text-[#252525] rounded-lg cursor-pointer"
           aria-label="Close sidebar"
           @click="emit('close-mobile')"
         >
@@ -138,7 +138,7 @@ function handleSelect(id: OfficerNavId) {
             v-for="item in items"
             :key="item.id"
             type="button"
-            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
+            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
             :class="
               activeId === item.id
                 ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
@@ -299,7 +299,7 @@ function handleSelect(id: OfficerNavId) {
 
           <span
             v-if="item.badge"
-            class="text-[11px] font-semibold px-2 py-0.5 rounded-[3px]"
+            class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
             :class="
               activeId === item.id
                 ? 'bg-white/20 text-white'
@@ -318,7 +318,7 @@ function handleSelect(id: OfficerNavId) {
               v-for="adminItem in adminSidebarItems"
               :key="adminItem.id"
               type="button"
-              class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
+              class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
               :class="
                 activeId === adminItem.id
                   ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
@@ -426,7 +426,7 @@ function handleSelect(id: OfficerNavId) {
 
     <!-- Bottom Section: Officer Credential Badge, Switch to Student Portal & 9. Logout -->
     <div class="p-3 border-t border-[#E8EAEF] bg-[#FAFAFB] shrink-0 space-y-2">
-      <div class="px-3 py-2.5 rounded-[4px] bg-white border border-[#E5E7EB]">
+      <div class="px-3 py-2.5 rounded-xl bg-white border border-[#E5E7EB]">
         <div class="flex items-center justify-between">
           <span class="text-[10px] font-bold uppercase tracking-[0.08em] text-[#781D2B]">
             {{ isAdmin ? 'System Administrator' : 'Authorized Officer ID' }}
@@ -450,7 +450,7 @@ function handleSelect(id: OfficerNavId) {
       <!-- Logout -->
       <button
         type="button"
-        class="w-full flex items-center gap-3 px-3.5 py-2.25 rounded-[4px] text-[13.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] transition-colors cursor-pointer"
+        class="w-full flex items-center gap-3 px-3.5 py-2.25 rounded-xl text-[13.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] transition-colors cursor-pointer"
         @click="emit('logout')"
       >
         <svg

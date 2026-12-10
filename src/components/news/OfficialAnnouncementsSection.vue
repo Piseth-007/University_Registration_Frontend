@@ -54,7 +54,7 @@ function getStatusBadgeClasses(label: AnnouncementStatusLabel): string {
           <h2 class="section-title text-[#252525]">Official announcements</h2>
         </div>
         <span
-          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-[2px]"
+          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-full"
         >
           Dates &amp; notices marked as [Placeholder]
         </span>
@@ -70,7 +70,7 @@ function getStatusBadgeClasses(label: AnnouncementStatusLabel): string {
           v-for="tab in announcementTypes"
           :key="tab.value"
           type="button"
-          class="px-3 py-1.5 text-[12px] rounded-[2px] border cursor-pointer transition-colors"
+          class="px-3 py-1.5 text-[12px] rounded-xl border cursor-pointer transition-colors"
           :class="
             selectedType === tab.value
               ? 'bg-[#781D2B] border-[#781D2B] text-white font-semibold'
@@ -91,7 +91,7 @@ function getStatusBadgeClasses(label: AnnouncementStatusLabel): string {
         >
           <!-- Date Badge -->
           <div
-            class="w-[58px] h-[60px] bg-[#F5F6F8] border border-border-warm flex flex-col items-center justify-center shrink-0 rounded-[2px]"
+            class="w-[58px] h-[60px] bg-[#F5F6F8] border border-border-warm flex flex-col items-center justify-center shrink-0 rounded-xl"
           >
             <span class="font-serif text-[18px] font-bold text-[#781D2B] leading-none">
               {{ item.dayPlaceholder }}
@@ -107,13 +107,13 @@ function getStatusBadgeClasses(label: AnnouncementStatusLabel): string {
           <div class="flex-1">
             <div class="flex flex-wrap items-center gap-2 mb-1.5">
               <span
-                class="text-[9.5px] font-bold tracking-[0.09em] px-2 py-0.5 rounded-[2px] uppercase"
+                class="text-[9.5px] font-bold tracking-[0.09em] px-2 py-0.5 rounded-xl uppercase"
                 :class="getStatusBadgeClasses(item.statusLabel)"
               >
                 {{ item.statusLabel }}
               </span>
               <span
-                class="text-[11px] font-semibold text-[#781D2B] bg-[#F5F6F8] border border-border-warm px-2 py-0.5 rounded-[2px]"
+                class="text-[11px] font-semibold text-[#781D2B] bg-[#F5F6F8] border border-border-warm px-2 py-0.5 rounded-full"
               >
                 {{ item.type }}
               </span>

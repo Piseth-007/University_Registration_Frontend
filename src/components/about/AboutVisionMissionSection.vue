@@ -19,7 +19,7 @@ defineProps<{
           class="grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-11 items-center"
         >
           <!-- Left: Crimson Vision Box -->
-          <div class="bg-crimson text-white px-8 py-9 rounded-[2px]">
+          <div class="bg-crimson text-white px-8 py-9 rounded-xl">
             <span
               class="block text-[9.5px] font-bold tracking-[0.12em] text-white/72 uppercase mb-2.5"
             >

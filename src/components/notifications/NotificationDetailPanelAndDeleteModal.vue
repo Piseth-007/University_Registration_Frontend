@@ -20,7 +20,7 @@ const emit = defineEmits<{
   <!-- 7. Notification Detail Panel -->
   <section
     aria-labelledby="notification-detail-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <div class="pb-4 border-b border-[#EBECEF] flex items-center justify-between gap-2">
       <div>
@@ -34,7 +34,7 @@ const emit = defineEmits<{
 
       <span
         v-if="selectedItem"
-        class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em]"
+        class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em]"
         :class="
           selectedItem.unread
             ? 'bg-[#781D2B] text-white'
@@ -48,10 +48,10 @@ const emit = defineEmits<{
     <!-- Selected Notification Detail View -->
     <div v-if="selectedItem" class="space-y-4">
       <!-- Category & Sender Header -->
-      <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
+      <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <span
-            class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4]"
+            class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4]"
           >
             {{ selectedItem.category }}
           </span>
@@ -74,7 +74,7 @@ const emit = defineEmits<{
           v-if="inlineEditEnabled"
           v-model="selectedItem.title"
           type="text"
-          class="w-full mt-1 px-2.5 py-1 text-[14.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+          class="w-full mt-1 px-2.5 py-1 text-[14.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
         />
         <h3 v-else class="text-[16px] font-bold text-[#252525] mt-1 leading-snug">
           {{ selectedItem.title }}
@@ -82,7 +82,7 @@ const emit = defineEmits<{
       </div>
 
       <!-- Complete Message -->
-      <div class="p-4 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+      <div class="p-4 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#6B7280] mb-1.5">
           Complete Message
         </span>
@@ -90,7 +90,7 @@ const emit = defineEmits<{
           v-if="inlineEditEnabled"
           v-model="selectedItem.fullMessage"
           rows="5"
-          class="w-full px-2.5 py-1.5 text-[13px] text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+          class="w-full px-2.5 py-1.5 text-[13px] text-[#252525] bg-white border border-[#781D2B] rounded-xl"
         ></textarea>
         <p v-else class="text-[13.5px] text-[#252525] leading-relaxed">
           {{ selectedItem.fullMessage }}
@@ -99,7 +99,7 @@ const emit = defineEmits<{
 
       <!-- Metadata: Publication Date & Related Application Reference -->
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
-        <div class="p-3 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Publication Date
           </span>
@@ -107,14 +107,14 @@ const emit = defineEmits<{
             v-if="inlineEditEnabled"
             v-model="selectedItem.publicationDate"
             type="text"
-            class="w-full mt-1 px-2 py-0.5 text-[12.5px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-0.5 text-[12.5px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
           />
           <p v-else class="font-bold text-[#252525] mt-1">
             {{ selectedItem.publicationDate }}
           </p>
         </div>
 
-        <div class="p-3 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+        <div class="p-3 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
           <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
             Application Reference
           </span>
@@ -128,7 +128,7 @@ const emit = defineEmits<{
       <div class="pt-2 space-y-2.5">
         <button
           type="button"
-          class="w-full py-2.75 px-4 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+          class="w-full py-2.75 px-4 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
           @click="navigateTo(selectedItem.actionRoute)"
         >
           <span>{{ selectedItem.actionLabel }}</span>
@@ -150,7 +150,7 @@ const emit = defineEmits<{
         <div class="grid grid-cols-2 gap-2">
           <button
             type="button"
-            class="py-2 px-3 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
+            class="py-2 px-3 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
             @click="emit('toggle-read', selectedItem.id)"
           >
             {{ selectedItem.unread ? 'Mark as Read' : 'Mark as Unread' }}
@@ -158,7 +158,7 @@ const emit = defineEmits<{
 
           <button
             type="button"
-            class="py-2 px-3 rounded-[4px] border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#991B1B] text-[12px] font-semibold transition-colors cursor-pointer"
+            class="py-2 px-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] hover:bg-[#FEE2E2] text-[#991B1B] text-[12px] font-semibold transition-colors cursor-pointer"
             @click="emit('request-delete', selectedItem)"
           >
             Delete Message
@@ -168,7 +168,7 @@ const emit = defineEmits<{
     </div>
 
     <!-- No Notification Selected Placeholder -->
-    <div v-else class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-[4px]">
+    <div v-else class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
       <p class="text-[13.5px] font-semibold text-[#252525]">
         Select any notification from the list to inspect its full details and quick actions.
       </p>
@@ -184,7 +184,7 @@ const emit = defineEmits<{
       @click.self="emit('cancel-delete')"
     >
       <div
-        class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[460px] w-full overflow-hidden"
+        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[460px] w-full overflow-hidden"
       >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="delete-notification-modal-title" class="text-[16px] font-bold">
@@ -216,7 +216,7 @@ const emit = defineEmits<{
           <p class="text-[#555555]">
             Are you sure you want to remove this notification from your Student Portal inbox?
           </p>
-          <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
             <span class="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#781D2B]">
               {{ pendingDeleteItem.category }}
             </span>
@@ -229,14 +229,14 @@ const emit = defineEmits<{
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2.5">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold cursor-pointer"
             @click="emit('cancel-delete')"
           >
             Cancel
           </button>
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl bg-[#991B1B] hover:bg-[#7F1D1D] text-white text-[12.5px] font-semibold cursor-pointer"
             @click="emit('confirm-delete')"
           >
             Confirm Delete

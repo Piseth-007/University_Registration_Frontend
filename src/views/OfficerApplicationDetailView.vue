@@ -305,21 +305,21 @@ function handleSelectNav(id: OfficerNavId) {
         <div
           v-if="actionToast"
           role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 text-[13px] text-[#166534] font-semibold"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 text-[13px] text-[#166534] font-semibold"
         >
           {{ actionToast }}
         </div>
 
         <template v-if="application">
           <!-- Applicant Summary Header Card -->
-          <section class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <section class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
             <div class="space-y-1">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-mono text-[12.5px] font-bold text-[#781D2B]">
                   {{ application.applicationId }}
                 </span>
                 <span
-                  class="px-2.5 py-0.5 rounded-[3px] text-[11.5px] font-semibold"
+                  class="px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold"
                   :class="
                     application.status === 'Approved'
                       ? 'bg-[#F0FDF4] text-[#166534]'
@@ -347,7 +347,7 @@ function handleSelectNav(id: OfficerNavId) {
               </p>
               <div class="flex flex-wrap items-center gap-2 pt-1 text-[12px]">
                 <span
-                  class="px-2.5 py-0.5 rounded-[3px] font-semibold border"
+                  class="px-2.5 py-0.5 rounded-xl font-semibold border"
                   :class="
                     application.paymentStatus === 'verified'
                       ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
@@ -367,7 +367,7 @@ function handleSelectNav(id: OfficerNavId) {
                 </span>
                 <span
                   v-if="application.examCode"
-                  class="px-2.5 py-0.5 rounded-[3px] font-mono font-bold bg-[#ECFDF5] border border-[#86EFAC] text-[#15803D]"
+                  class="px-2.5 py-0.5 rounded-xl font-mono font-bold bg-[#ECFDF5] border border-[#86EFAC] text-[#15803D]"
                 >
                   Exam Code: {{ application.examCode }}
                 </span>
@@ -377,14 +377,14 @@ function handleSelectNav(id: OfficerNavId) {
             <div class="flex flex-wrap gap-2">
               <button
                 type="button"
-                class="px-4 py-2 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                class="px-4 py-2 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
                 @click="updateStatus('Under Review')"
               >
                 Mark Under Review
               </button>
               <button
                 type="button"
-                class="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                class="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
                 @click="updateStatus('Approved')"
               >
                 Approve Application
@@ -397,7 +397,7 @@ function handleSelectNav(id: OfficerNavId) {
             <!-- Left 8 Cols: Personal Info + Academic Background + Documents -->
             <div class="xl:col-span-8 space-y-6">
               <!-- Personal Information -->
-              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
                 <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
                   1. Personal Information
                 </h2>
@@ -430,7 +430,7 @@ function handleSelectNav(id: OfficerNavId) {
               </section>
 
               <!-- Academic Background & Program Selection -->
-              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
                 <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
                   2. Academic Background &amp; Program Selection
                 </h2>
@@ -463,7 +463,7 @@ function handleSelectNav(id: OfficerNavId) {
               </section>
 
               <!-- Submitted Documents Verification -->
-              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 space-y-4">
+              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
                 <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
                   3. Submitted Documents ({{ application.submittedDocuments.length }})
                 </h2>
@@ -479,7 +479,7 @@ function handleSelectNav(id: OfficerNavId) {
                     </div>
                     <div class="flex items-center gap-2 shrink-0">
                       <span
-                        class="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold"
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
                         :class="
                           doc.verificationStatus === 'Verified'
                             ? 'bg-[#F0FDF4] text-[#166534]'
@@ -492,14 +492,14 @@ function handleSelectNav(id: OfficerNavId) {
                       </span>
                       <button
                         type="button"
-                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-[3px] border border-[#166534] text-[#166534] hover:bg-[#F0FDF4] cursor-pointer"
+                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-xl border border-[#166534] text-[#166534] hover:bg-[#F0FDF4] cursor-pointer"
                         @click="toggleDocVerification(idx, 'Verified')"
                       >
                         Verify
                       </button>
                       <button
                         type="button"
-                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-[3px] border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
+                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-xl border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
                         @click="toggleDocVerification(idx, 'Correction Needed')"
                       >
                         Flag
@@ -512,7 +512,7 @@ function handleSelectNav(id: OfficerNavId) {
 
             <!-- Right 4 Cols: Officer Decision Panel + History -->
             <div class="xl:col-span-4 space-y-6">
-              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 space-y-4">
+              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-4">
                 <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
                   Officer Review Decision
                 </h2>
@@ -524,28 +524,28 @@ function handleSelectNav(id: OfficerNavId) {
                     v-model="reviewRemark"
                     rows="4"
                     placeholder="Add officer notes or correction instructions for the student..."
-                    class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px] focus:outline-none focus:border-[#781D2B]"
+                    class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl focus:outline-none focus:border-[#781D2B]"
                   ></textarea>
                 </div>
 
                 <div class="space-y-2">
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    class="w-full py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
                     @click="updateStatus('Approved')"
                   >
                     Approve Application
                   </button>
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    class="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
                     @click="updateStatus('Need Correction')"
                   >
                     Request Correction
                   </button>
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[13px] font-semibold rounded-[4px] cursor-pointer"
+                    class="w-full py-2.5 px-4 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
                     @click="updateStatus('Rejected')"
                   >
                     Reject Application
@@ -553,7 +553,7 @@ function handleSelectNav(id: OfficerNavId) {
                 </div>
               </section>
 
-              <section class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 space-y-3">
+              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-3">
                 <h2 class="text-[15px] font-bold pb-2 border-b border-[#EBECEF]">
                   Application Activity Trail
                 </h2>
@@ -561,7 +561,7 @@ function handleSelectNav(id: OfficerNavId) {
                   <li
                     v-for="(item, idx) in application.applicationHistory"
                     :key="idx"
-                    class="p-3 bg-[#FAFAFB] border border-[#EBECEF] rounded-[3px]"
+                    class="p-3 bg-[#FAFAFB] border border-[#EBECEF] rounded-xl"
                   >
                     <p class="font-semibold text-[#252525]">{{ item.activity }}</p>
                     <p class="text-[11.5px] text-[#6B7280] mt-0.5">

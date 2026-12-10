@@ -15,7 +15,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="application-progress-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <!-- Header Row: Overview Title, Completion Percentage & Manage Application Button -->
     <div
@@ -27,7 +27,7 @@ const emit = defineEmits<{
             Application Completion Progress
           </h2>
           <span
-            class="px-2.5 py-0.5 rounded-[3px] text-[12px] font-bold bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]"
+            class="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]"
           >
             {{ completionPercentage }}% Complete
           </span>
@@ -39,7 +39,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-[4px] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-xs"
+        class="px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-xl transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shrink-0 shadow-xs"
         @click="emit('continue-application')"
       >
         <span>Manage My Application</span>
@@ -85,7 +85,7 @@ const emit = defineEmits<{
           <span
             v-for="step in steps"
             :key="step.stepNumber"
-            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11.5px] font-semibold border"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-semibold border"
             :class="
               step.status === 'completed'
                 ? 'bg-[#DCFCE7] border-[#BBF7D0] text-[#166534]'

@@ -63,7 +63,7 @@ const filteredAnnouncements = computed(() => {
       <!-- 1. Upcoming Examination Schedule Card -->
       <section
         aria-labelledby="exam-schedule-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
       >
         <div
           class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
@@ -74,7 +74,7 @@ const filteredAnnouncements = computed(() => {
                 Upcoming Examination Schedule
               </h2>
               <span
-                class="text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-[3px] bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4]"
+                class="text-[11px] font-bold uppercase tracking-[0.06em] px-2 py-0.5 rounded-full bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4]"
               >
                 Entrance Examination
               </span>
@@ -117,7 +117,7 @@ const filteredAnnouncements = computed(() => {
                 </td>
                 <td class="py-3.5 pl-3 text-right">
                   <span
-                    class="inline-flex items-center px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold"
+                    class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold"
                     :class="
                       exam.seatStatus === 'Scheduled' || exam.seatStatus === 'Confirmed'
                         ? 'bg-[#DCFCE7] text-[#166534]'
@@ -136,7 +136,7 @@ const filteredAnnouncements = computed(() => {
       <!-- 2. Latest Notifications Card -->
       <section
         aria-labelledby="notifications-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
       >
         <div
           class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EBECEF]"
@@ -166,7 +166,7 @@ const filteredAnnouncements = computed(() => {
             class="py-4 flex items-start gap-3.5"
           >
             <div
-              class="w-9 h-9 rounded-[4px] flex items-center justify-center shrink-0 mt-0.5 border"
+              class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5 border"
               :class="
                 item.unread
                   ? 'bg-[#FDF7F8] border-[#EBCFD4] text-[#781D2B]'
@@ -193,7 +193,7 @@ const filteredAnnouncements = computed(() => {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex items-center gap-2">
                   <span
-                    class="text-[10.5px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-[3px] bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
+                    class="text-[10.5px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-full bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
                   >
                     {{ item.category }}
                   </span>
@@ -225,7 +225,7 @@ const filteredAnnouncements = computed(() => {
       <!-- 3. Quick Action Links Card -->
       <section
         aria-labelledby="quick-actions-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
       >
         <h2 id="quick-actions-heading" class="text-[17px] font-bold text-[#252525]">
           Quick Action Links
@@ -238,7 +238,7 @@ const filteredAnnouncements = computed(() => {
           <!-- Primary Action: Manage My Application -->
           <button
             type="button"
-            class="w-full py-2.75 px-4 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer shadow-xs"
+            class="w-full py-2.75 px-4 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer shadow-xs"
             @click="emit('select-nav', 'my-application')"
           >
             <span class="flex items-center gap-2.5">
@@ -275,7 +275,7 @@ const filteredAnnouncements = computed(() => {
           <!-- Action: View Examination Schedule -->
           <button
             type="button"
-            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-nav', 'examination')"
           >
             <span class="flex items-center gap-2.5">
@@ -314,7 +314,7 @@ const filteredAnnouncements = computed(() => {
           <!-- Action: Check Admission Results -->
           <button
             type="button"
-            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="navigateTo('/examination-results')"
           >
             <span class="flex items-center gap-2.5">
@@ -351,7 +351,7 @@ const filteredAnnouncements = computed(() => {
           <!-- Action: Help & Support -->
           <button
             type="button"
-            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
             @click="emit('select-nav', 'help-support')"
           >
             <span class="flex items-center gap-2.5">
@@ -391,7 +391,7 @@ const filteredAnnouncements = computed(() => {
       <!-- 4. Important Admission Announcements Card -->
       <section
         aria-labelledby="admission-announcements-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
       >
         <div class="pb-4 border-b border-[#EBECEF]">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -410,7 +410,7 @@ const filteredAnnouncements = computed(() => {
           >
             <div class="flex items-center justify-between gap-2">
               <span
-                class="text-[10px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-[3px]"
+                class="text-[10px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-full"
                 :class="
                   item.tag === 'Intake Notice'
                     ? 'bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]'

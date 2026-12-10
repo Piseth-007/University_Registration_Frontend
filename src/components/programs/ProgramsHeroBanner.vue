@@ -30,7 +30,7 @@ import HeroBackgroundSlideshow from '../layout/HeroBackgroundSlideshow.vue'
 
     <div class="container-layout relative z-2 py-14 hero-content-enter">
       <span
-        class="inline-block bg-white/15 border border-white/25 text-white text-[10px] font-bold tracking-[0.14em] px-2.5 py-1 rounded-[2px] uppercase mb-3"
+        class="inline-block bg-white/15 border border-white/25 text-white text-[10px] font-bold tracking-[0.14em] px-2.5 py-1 rounded-full uppercase mb-3"
       >
         ACADEMIC DIVISIONS &amp; DEGREES
       </span>

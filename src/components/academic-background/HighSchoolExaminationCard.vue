@@ -24,12 +24,12 @@ const isPassed = computed(() => props.form.examinationStatus === 'Passed')
 <template>
   <section
     aria-labelledby="high-school-exam-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <!-- Card Header -->
     <div class="flex items-start gap-3.5 pb-5 mb-6 border-b border-[#EBECEF]">
       <div
-        class="w-10 h-10 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+        class="w-10 h-10 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
         aria-hidden="true"
       >
         <!-- Lucide Award / Certificate Icon -->
@@ -146,7 +146,7 @@ const isPassed = computed(() => props.form.examinationStatus === 'Passed')
     <!-- Info Notice when Status is Pending or Not Yet Taken -->
     <div
       v-if="!isPassed && form.examinationStatus"
-      class="mt-3 p-3.5 rounded-[4px] bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] text-[#555555] flex items-start gap-2.5"
+      class="mt-3 p-3.5 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] text-[#555555] flex items-start gap-2.5"
     >
       <svg
         width="16"

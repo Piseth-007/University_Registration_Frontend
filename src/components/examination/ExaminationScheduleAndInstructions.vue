@@ -19,7 +19,7 @@ const emit = defineEmits<{
     <section
       v-if="activeState === 'Not Yet Scheduled'"
       aria-labelledby="exam-empty-state-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-8 sm:p-10 shadow-[0_1px_3px_rgba(37,37,37,0.03)] text-center"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-8 sm:p-10 shadow-[0_1px_3px_rgba(37,37,37,0.03)] text-center"
     >
       <div
         class="w-14 h-14 mx-auto rounded-full bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center"
@@ -45,7 +45,7 @@ const emit = defineEmits<{
         </svg>
       </div>
 
-      <span class="inline-block mt-4 px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.08em] bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
+      <span class="inline-block mt-4 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]">
         Not Yet Scheduled
       </span>
 
@@ -60,7 +60,7 @@ const emit = defineEmits<{
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
-          class="px-4 py-2.25 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+          class="px-4 py-2.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
           @click="emit('select-state', 'Scheduled')"
         >
           <span>Preview Scheduled Assignment</span>
@@ -81,7 +81,7 @@ const emit = defineEmits<{
 
         <button
           type="button"
-          class="px-4 py-2.25 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
+          class="px-4 py-2.25 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
           @click="navigateTo('/my-application')"
         >
           Review My Application
@@ -93,14 +93,14 @@ const emit = defineEmits<{
     <section
       v-else
       aria-labelledby="examination-schedule-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide Building2 / MapPin Icon -->
@@ -134,7 +134,7 @@ const emit = defineEmits<{
         </div>
 
         <span
-          class="self-start sm:self-center px-2.5 py-1 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.06em]"
+          class="self-start sm:self-center px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-[0.06em]"
           :class="
             activeState === 'Cancelled'
               ? 'bg-[#FEE2E2] text-[#991B1B]'
@@ -147,7 +147,7 @@ const emit = defineEmits<{
 
       <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- 1. Examination Name (Full width) -->
-        <div class="sm:col-span-2 lg:col-span-3 p-4 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="sm:col-span-2 lg:col-span-3 p-4 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Examination Name
           </dt>
@@ -156,14 +156,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.examinationName"
               type="text"
-              class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13.5px]"
+              class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-xl text-[13.5px]"
             />
             <span v-else>{{ pageData.schedule.examinationName }}</span>
           </dd>
         </div>
 
         <!-- 2. Date -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Date
           </dt>
@@ -172,14 +172,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.date"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.date }}</span>
           </dd>
         </div>
 
         <!-- 3. Start Time -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Start Time
           </dt>
@@ -188,14 +188,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.startTime"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.startTime }}</span>
           </dd>
         </div>
 
         <!-- 4. End Time -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             End Time
           </dt>
@@ -204,14 +204,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.endTime"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.endTime }}</span>
           </dd>
         </div>
 
         <!-- 5. Examination Building -->
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Examination Building
           </dt>
@@ -220,14 +220,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.examinationBuilding"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.examinationBuilding }}</span>
           </dd>
         </div>
 
         <!-- 6. Room Number -->
-        <div class="p-3.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+        <div class="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
             Room Number
           </dt>
@@ -236,14 +236,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.roomNumber"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.roomNumber }}</span>
           </dd>
         </div>
 
         <!-- 7. Seat Number -->
-        <div class="p-3.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+        <div class="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
             Seat Number
           </dt>
@@ -252,14 +252,14 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.schedule.seatNumber"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ pageData.schedule.seatNumber }}</span>
           </dd>
         </div>
 
         <!-- 8. Examination Center Address (Full width) -->
-        <div class="sm:col-span-2 lg:col-span-3 p-4 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-start gap-3">
+        <div class="sm:col-span-2 lg:col-span-3 p-4 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-start gap-3">
           <!-- Lucide MapPin Icon -->
           <svg
             width="17"
@@ -285,7 +285,7 @@ const emit = defineEmits<{
                 v-if="inlineEditEnabled"
                 v-model="pageData.schedule.examinationCenterAddress"
                 type="text"
-                class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+                class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
               />
               <span v-else>{{ pageData.schedule.examinationCenterAddress }}</span>
             </dd>
@@ -297,11 +297,11 @@ const emit = defineEmits<{
     <!-- 6. Examination Instructions Card (Always displayed so candidates know the rules) -->
     <section
       aria-labelledby="examination-instructions-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div class="flex items-center gap-3 pb-4 mb-5 border-b border-[#EBECEF]">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+          class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide ShieldCheck / ClipboardList Icon -->
@@ -337,7 +337,7 @@ const emit = defineEmits<{
         <li
           v-for="rule in pageData.instructions"
           :key="rule.number"
-          class="p-4 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-start gap-3.5"
+          class="p-4 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-start gap-3.5"
         >
           <span
             class="w-7 h-7 rounded-full bg-[#781D2B] text-white text-[12.5px] font-bold flex items-center justify-center shrink-0 mt-0.5"
@@ -350,7 +350,7 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="rule.title"
               type="text"
-              class="w-full px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
             />
             <h3 v-else class="text-[14px] font-bold text-[#252525] leading-snug">
               {{ rule.title }}
@@ -360,7 +360,7 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="rule.description"
               rows="2"
-              class="w-full mt-1.5 px-2 py-1 text-[12.5px] text-[#555555] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1.5 px-2 py-1 text-[12.5px] text-[#555555] bg-white border border-[#781D2B] rounded-xl"
             ></textarea>
             <p v-else class="text-[13px] text-[#555555] mt-1 leading-relaxed">
               {{ rule.description }}

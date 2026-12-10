@@ -38,7 +38,7 @@ const selectedFacultyId = ref('')
 const selectedDegreeLevel = ref<PortalDegreeLevel | ''>('')
 const selectedStudyMode = ref<PortalStudyMode | ''>('')
 
-// Selected Academic Program state (starts empty to show clear empty state before selection)
+// Selected Academic Program state 
 const selectedProgram = ref<PortalMajorProgramItem | null>(null)
 const validationError = ref('')
 const previewValidation = ref(false)

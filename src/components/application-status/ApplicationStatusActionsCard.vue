@@ -23,7 +23,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="application-actions-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <div class="pb-4 border-b border-[#EBECEF]">
       <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
@@ -40,7 +40,7 @@ const emit = defineEmits<{
     <!-- Lock Notice for Approved or Rejected Applications -->
     <div
       v-if="activeScenario === 'Approved' || activeScenario === 'Rejected'"
-      class="p-3.5 rounded-[4px] border text-[12.5px] flex items-start gap-2.5"
+      class="p-3.5 rounded-xl border text-[12.5px] flex items-start gap-2.5"
       :class="
         activeScenario === 'Approved'
           ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
@@ -78,7 +78,7 @@ const emit = defineEmits<{
       <!-- 1. View Submitted Application (or Continue Application when Draft) -->
       <button
         type="button"
-        class="w-full py-2.75 px-4 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer shadow-xs"
+        class="w-full py-2.75 px-4 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer shadow-xs"
         @click="navigateTo('/my-application')"
       >
         <span class="flex items-center gap-2.5">
@@ -123,7 +123,7 @@ const emit = defineEmits<{
       <!-- 2. Download Application Summary -->
       <button
         type="button"
-        class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+        class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
         @click="emit('download-summary')"
       >
         <span class="flex items-center gap-2.5">
@@ -152,7 +152,7 @@ const emit = defineEmits<{
       <template v-if="activeScenario === 'Need Correction'">
         <button
           type="button"
-          class="w-full py-2.75 px-4 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+          class="w-full py-2.75 px-4 bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
           @click="emit('upload-corrected-documents')"
         >
           <span class="flex items-center gap-2.5">
@@ -179,7 +179,7 @@ const emit = defineEmits<{
 
         <button
           type="button"
-          class="w-full py-2.75 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer shadow-xs"
+          class="w-full py-2.75 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer shadow-xs"
           @click="emit('open-resubmit-modal')"
         >
           <span class="flex items-center gap-2.5">
@@ -219,7 +219,7 @@ const emit = defineEmits<{
       <!-- 5. Contact Admission Office -->
       <button
         type="button"
-        class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-[4px] transition-colors flex items-center justify-between cursor-pointer"
+        class="w-full py-2.75 px-4 bg-white hover:bg-[#F5F6F8] text-[#252525] hover:text-[#781D2B] border border-[#D1D5DB] hover:border-[#781D2B] text-[13.5px] font-semibold rounded-xl transition-colors flex items-center justify-between cursor-pointer"
         @click="navigateTo('/help-support')"
       >
         <span class="flex items-center gap-2.5">
@@ -266,7 +266,7 @@ const emit = defineEmits<{
       @click.self="emit('close-resubmit-modal')"
     >
       <div
-        class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[480px] w-full overflow-hidden"
+        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[480px] w-full overflow-hidden"
       >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="resubmit-confirm-modal-title" class="text-[16px] font-bold">
@@ -298,7 +298,7 @@ const emit = defineEmits<{
           <p class="text-[#555555]">
             Are you ready to resubmit your corrected application ({{ pageData.summary.applicationReference }}) to the Office of Admissions for verification?
           </p>
-          <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-1 text-[12.5px]">
+          <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1 text-[12.5px]">
             <p><strong>Applicant:</strong> {{ pageData.summary.applicantName }}</p>
             <p><strong>Program:</strong> {{ pageData.summary.selectedMajor }} ({{ pageData.summary.selectedFaculty }})</p>
             <p>
@@ -314,14 +314,14 @@ const emit = defineEmits<{
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2.5">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold cursor-pointer"
             @click="emit('close-resubmit-modal')"
           >
             Cancel
           </button>
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold cursor-pointer"
             @click="emit('confirm-resubmit')"
           >
             Confirm &amp; Resubmit

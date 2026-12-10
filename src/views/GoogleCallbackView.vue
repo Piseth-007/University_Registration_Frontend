@@ -52,9 +52,9 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main class="min-h-[calc(100vh-180px)] bg-[#F5F6F8] py-14 flex items-center justify-center px-4">
+  <main class="min-h-screen bg-[#F5F6FA] py-14 flex items-center justify-center px-4">
     <section
-      class="w-full max-w-[460px] bg-white border border-[#E0E2E7] border-t-4 border-t-[#781D2B] rounded-[2px] shadow-[0_6px_24px_rgba(37,37,37,0.06)] p-8 text-center"
+      class="w-full max-w-[440px] bg-white border border-[#E5E7EB] rounded-2xl shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-7 sm:p-8 text-center"
     >
       <div v-if="status === 'loading'" class="space-y-3">
         <div
@@ -77,7 +77,7 @@ onMounted(async () => {
         <p class="text-[13.5px] text-[#555555]">{{ errorMessage }}</p>
         <button
           type="button"
-          class="inline-flex items-center justify-center px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-[2px] transition-colors cursor-pointer"
+          class="inline-flex items-center justify-center px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-xl transition-colors cursor-pointer"
           @click="navigateTo('/login')"
         >
           Back to Login

@@ -37,7 +37,7 @@ function statusDotClasses(state: ExaminationPageState): string {
 <template>
   <section
     aria-labelledby="entrance-examination-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
   >
     <!-- 2. Page Header + 7. Page States Switcher -->
     <div
@@ -53,7 +53,7 @@ function statusDotClasses(state: ExaminationPageState): string {
           v-model="pageData.pageTitle"
           type="text"
           aria-label="Page Title"
-          class="w-full max-w-[460px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+          class="w-full max-w-[460px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
         />
         <h1
           v-else
@@ -68,7 +68,7 @@ function statusDotClasses(state: ExaminationPageState): string {
           v-model="pageData.pageSubtitle"
           type="text"
           aria-label="Page Subtitle"
-          class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+          class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
         />
         <p v-else class="text-[14px] text-[#555555] mt-1.5">
           {{ pageData.pageSubtitle }}
@@ -78,7 +78,7 @@ function statusDotClasses(state: ExaminationPageState): string {
 
     <!-- 3. Examination Status Card -->
     <div
-      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5"
+      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
@@ -112,7 +112,7 @@ function statusDotClasses(state: ExaminationPageState): string {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- 1. Examination Eligibility -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Eligibility
           </span>
@@ -120,7 +120,7 @@ function statusDotClasses(state: ExaminationPageState): string {
             v-if="inlineEditEnabled"
             v-model="pageData.statusCard.eligibility"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1 leading-snug">
             {{ pageData.statusCard.eligibility }}
@@ -128,13 +128,13 @@ function statusDotClasses(state: ExaminationPageState): string {
         </div>
 
         <!-- 2. Examination Status -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Status
           </span>
           <div class="mt-1">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[12px] font-bold border"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-bold border"
               :class="statusBadgeClasses(pageData.statusCard.status)"
             >
               <span
@@ -147,7 +147,7 @@ function statusDotClasses(state: ExaminationPageState): string {
         </div>
 
         <!-- 3. Examination Date -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Date
           </span>
@@ -155,7 +155,7 @@ function statusDotClasses(state: ExaminationPageState): string {
             v-if="inlineEditEnabled"
             v-model="pageData.statusCard.examinationDate"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#781D2B] mt-1 leading-snug">
             {{ pageData.statusCard.examinationDate }}
@@ -163,7 +163,7 @@ function statusDotClasses(state: ExaminationPageState): string {
         </div>
 
         <!-- 4. Examination Session -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Session
           </span>
@@ -171,7 +171,7 @@ function statusDotClasses(state: ExaminationPageState): string {
             v-if="inlineEditEnabled"
             v-model="pageData.statusCard.examinationSession"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1 leading-snug">
             {{ pageData.statusCard.examinationSession }}
@@ -179,7 +179,7 @@ function statusDotClasses(state: ExaminationPageState): string {
         </div>
 
         <!-- 5. Examination Center -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Center
           </span>
@@ -187,7 +187,7 @@ function statusDotClasses(state: ExaminationPageState): string {
             v-if="inlineEditEnabled"
             v-model="pageData.statusCard.examinationCenter"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1 leading-snug">
             {{ pageData.statusCard.examinationCenter }}
@@ -199,11 +199,11 @@ function statusDotClasses(state: ExaminationPageState): string {
     <!-- Contextual State Banner: Completed -->
     <div
       v-if="activeState === 'Completed'"
-      class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-[4px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      class="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
       <div class="flex items-start gap-3">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#1E40AF] text-white flex items-center justify-center shrink-0 mt-0.5"
+          class="w-9 h-9 rounded-xl bg-[#1E40AF] text-white flex items-center justify-center shrink-0 mt-0.5"
           aria-hidden="true"
         >
           <!-- Lucide CheckCircle2 Icon -->
@@ -233,7 +233,7 @@ function statusDotClasses(state: ExaminationPageState): string {
 
       <button
         type="button"
-        class="self-start sm:self-center shrink-0 px-4 py-2 rounded-[4px] bg-[#1E40AF] hover:bg-[#1E3A8A] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+        class="self-start sm:self-center shrink-0 px-4 py-2 rounded-xl bg-[#1E40AF] hover:bg-[#1E3A8A] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
         @click="navigateTo('/examination-results')"
       >
         Check Admission Results →
@@ -243,11 +243,11 @@ function statusDotClasses(state: ExaminationPageState): string {
     <!-- Contextual State Banner: Cancelled -->
     <div
       v-else-if="activeState === 'Cancelled'"
-      class="bg-[#FEF2F2] border border-[#FECACA] rounded-[4px] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+      class="bg-[#FEF2F2] border border-[#FECACA] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
     >
       <div class="flex items-start gap-3">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#991B1B] text-white flex items-center justify-center shrink-0 mt-0.5"
+          class="w-9 h-9 rounded-xl bg-[#991B1B] text-white flex items-center justify-center shrink-0 mt-0.5"
           aria-hidden="true"
         >
           <!-- Lucide AlertTriangle Icon -->
@@ -278,7 +278,7 @@ function statusDotClasses(state: ExaminationPageState): string {
 
       <button
         type="button"
-        class="self-start sm:self-center shrink-0 px-4 py-2 rounded-[4px] border border-[#991B1B] bg-white hover:bg-[#FEF2F2] text-[#991B1B] text-[12.5px] font-semibold transition-colors cursor-pointer"
+        class="self-start sm:self-center shrink-0 px-4 py-2 rounded-xl border border-[#991B1B] bg-white hover:bg-[#FEF2F2] text-[#991B1B] text-[12.5px] font-semibold transition-colors cursor-pointer"
         @click="emit('select-state', 'Scheduled')"
       >
         Restore Scheduled Preview

@@ -55,7 +55,7 @@ async function handleSubmit() {
 <template>
   <section
     aria-labelledby="forgot-password-heading"
-    class="w-full max-w-[460px] bg-white border border-[#E0E2E7] border-t-4 border-t-[#781D2B] rounded-[2px] shadow-[0_6px_24px_rgba(37,37,37,0.06)] p-7 sm:p-10"
+    class="w-full max-w-[460px] bg-white border border-[#E0E2E7] border-t-4 border-t-[#781D2B] rounded-2xl shadow-[0_6px_24px_rgba(37,37,37,0.06)] p-7 sm:p-10"
   >
     <!-- University Logo & System Name -->
     <div class="flex items-center gap-3.5 pb-6 mb-6 border-b border-[#EBECEF]">
@@ -99,7 +99,7 @@ async function handleSubmit() {
     <div
       v-if="resetLinkSent"
       role="status"
-      class="mb-5 p-3.5 rounded-[2px] bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] flex items-start gap-2.5"
+      class="mb-5 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] flex items-start gap-2.5"
     >
       <svg
         width="17"
@@ -158,7 +158,7 @@ async function handleSubmit() {
             placeholder="student.name@email.com"
             :aria-invalid="Boolean(emailError)"
             aria-describedby="forgot-email-feedback"
-            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-[2px] transition-colors focus:outline-none"
+            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none"
             :class="
               emailError
                 ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -200,7 +200,7 @@ async function handleSubmit() {
       <!-- Send Reset Link Button -->
       <button
         type="submit"
-        class="w-full py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14px] rounded-[2px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+        class="w-full py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[14px] rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
       >
         <!-- Lucide Send icon -->
         <svg

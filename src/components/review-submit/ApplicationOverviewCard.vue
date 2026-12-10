@@ -18,7 +18,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="review-application-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
   >
     <!-- Page Heading + Edit & Update Controls -->
     <div
@@ -43,7 +43,7 @@ const emit = defineEmits<{
       <div class="flex flex-col sm:items-end gap-2">
         <div class="flex flex-wrap items-center gap-2">
           <span
-            class="px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold"
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-bold"
             :class="
               overview.applicationStatus === 'Submitted'
                 ? 'bg-[#F3F4F6] text-[#6B7280] border border-[#E5E7EB]'
@@ -60,7 +60,7 @@ const emit = defineEmits<{
           <button
             v-if="overview.applicationStatus !== 'Submitted'"
             type="button"
-            class="px-3 py-1 rounded-[3px] text-[11.5px] font-semibold border transition-colors cursor-pointer"
+            class="px-3 py-1 rounded-xl text-[11.5px] font-semibold border transition-colors cursor-pointer"
             :class="
               inlineEditEnabled
                 ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -73,11 +73,11 @@ const emit = defineEmits<{
         </div>
 
         <div
-          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
+          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-lg border border-[#E2E4E9] gap-1"
         >
           <button
             type="button"
-            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activeDemoState === 'ready'
                 ? 'bg-[#781D2B] text-white'
@@ -89,7 +89,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
-            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activeDemoState === 'missing-docs'
                 ? 'bg-[#781D2B] text-white'
@@ -101,7 +101,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
-            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activeDemoState === 'confirm-modal'
                 ? 'bg-[#781D2B] text-white'
@@ -113,7 +113,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
-            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-2.5 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activeDemoState === 'success'
                 ? 'bg-[#781D2B] text-white'
@@ -129,7 +129,7 @@ const emit = defineEmits<{
 
     <!-- Application Reference Number & Submission Status Card -->
     <div
-      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5"
+      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
@@ -165,7 +165,7 @@ const emit = defineEmits<{
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- Application Reference Number -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Application Reference Number
           </span>
@@ -175,7 +175,7 @@ const emit = defineEmits<{
         </div>
 
         <!-- Applicant Name -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Applicant Name
           </span>
@@ -184,7 +184,7 @@ const emit = defineEmits<{
             :value="overview.applicantName"
             type="text"
             aria-label="Applicant Name"
-            class="w-full mt-1 px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update-applicant-name', ($event.target as HTMLInputElement).value)"
           />
           <p v-else class="text-[14px] font-bold text-[#252525] mt-1">
@@ -193,7 +193,7 @@ const emit = defineEmits<{
         </div>
 
         <!-- Academic Year -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Academic Year
           </span>
@@ -203,13 +203,13 @@ const emit = defineEmits<{
         </div>
 
         <!-- Submission Status -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Submission Status
           </span>
           <div class="mt-1">
             <span
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[12px] font-bold"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-bold"
               :class="
                 overview.applicationStatus === 'Submitted'
                   ? 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'
@@ -230,7 +230,7 @@ const emit = defineEmits<{
         </div>
 
         <!-- Submission Date -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Submission Date
           </span>

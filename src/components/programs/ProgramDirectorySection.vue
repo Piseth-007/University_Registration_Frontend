@@ -39,7 +39,7 @@ const emit = defineEmits<{
           <h2 class="section-title text-[#252525]">Search &amp; explore degree programs</h2>
         </div>
         <span
-          class="text-[11.5px] font-medium text-[#781D2B] bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-[2px]"
+          class="text-[11.5px] font-medium text-[#781D2B] bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-full"
         >
           Note: Sample data — unconfirmed details marked as [Placeholder]
         </span>
@@ -50,7 +50,7 @@ const emit = defineEmits<{
       </p>
 
       <!-- Search & Filter Bar -->
-      <div class="bg-[#F5F6F8] border border-border-warm p-5 rounded-[2px] mb-7">
+      <div class="bg-[#F5F6F8] border border-border-warm p-5 rounded-xl mb-7">
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <!-- Search Keyword -->
           <div class="flex flex-col gap-1.5">
@@ -65,7 +65,7 @@ const emit = defineEmits<{
               :value="searchQuery"
               type="search"
               placeholder="Program name or keyword..."
-              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-[2px] text-[#252525]"
+              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-xl text-[#252525]"
               @input="
                 emit('update:searchQuery', ($event.target as HTMLInputElement).value)
               "
@@ -83,7 +83,7 @@ const emit = defineEmits<{
             <select
               id="filter-faculty"
               :value="selectedFacultyId"
-              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-[2px] text-[#252525]"
+              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-xl text-[#252525]"
               @change="
                 emit(
                   'update:selectedFacultyId',
@@ -109,7 +109,7 @@ const emit = defineEmits<{
             <select
               id="filter-degree"
               :value="selectedDegreeLevel"
-              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-[2px] text-[#252525]"
+              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-xl text-[#252525]"
               @change="
                 emit(
                   'update:selectedDegreeLevel',
@@ -135,7 +135,7 @@ const emit = defineEmits<{
             <select
               id="filter-mode"
               :value="selectedStudyMode"
-              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-[2px] text-[#252525]"
+              class="bg-white border border-border-warm focus:border-[#781D2B] focus:outline-none px-3 py-2 text-[13px] rounded-xl text-[#252525]"
               @change="
                 emit(
                   'update:selectedStudyMode',
@@ -174,7 +174,7 @@ const emit = defineEmits<{
         <article
           v-for="prog in programs"
           :key="prog.id"
-          class="border rounded-[2px] p-6 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-6"
+          class="border rounded-2xl p-6 transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-6"
           :class="
             activeProgramId === prog.id
               ? 'bg-[#fcfaf8] border-[#781D2B] shadow-[0_4px_16px_rgba(120,29,43,0.08)]'
@@ -185,22 +185,22 @@ const emit = defineEmits<{
             <!-- Metadata Pills -->
             <div class="flex flex-wrap items-center gap-2 mb-2.5">
               <span
-                class="bg-[#781D2B]/10 text-[#781D2B] text-[10.5px] font-bold tracking-[0.06em] uppercase px-2.5 py-0.75 rounded-[2px]"
+                class="bg-[#781D2B]/10 text-[#781D2B] text-[10.5px] font-bold tracking-[0.06em] uppercase px-2.5 py-0.75 rounded-xl"
               >
                 {{ prog.facultyName }}
               </span>
               <span
-                class="bg-[#F5F6F8] border border-border-warm text-[#252525] text-[11px] font-medium px-2.5 py-0.75 rounded-[2px]"
+                class="bg-[#F5F6F8] border border-border-warm text-[#252525] text-[11px] font-medium px-2.5 py-0.75 rounded-xl"
               >
                 {{ prog.degreeLevel }}
               </span>
               <span
-                class="bg-[#F5F6F8] border border-border-warm text-ink-secondary text-[11px] px-2.5 py-0.75 rounded-[2px]"
+                class="bg-[#F5F6F8] border border-border-warm text-ink-secondary text-[11px] px-2.5 py-0.75 rounded-xl"
               >
                 Mode: {{ prog.studyMode }}
               </span>
               <span
-                class="bg-[#F5F6F8] border border-border-warm text-ink-muted text-[11px] px-2.5 py-0.75 rounded-[2px]"
+                class="bg-[#F5F6F8] border border-border-warm text-ink-muted text-[11px] px-2.5 py-0.75 rounded-xl"
               >
                 Duration: {{ prog.durationPlaceholder }}
               </span>
@@ -217,7 +217,7 @@ const emit = defineEmits<{
           <div class="shrink-0 flex items-center gap-3">
             <button
               type="button"
-              class="inline-flex items-center gap-2 px-4.5 py-2.5 text-[12.5px] font-semibold rounded-[2px] border transition-colors cursor-pointer"
+              class="inline-flex items-center gap-2 px-4.5 py-2.5 text-[12.5px] font-semibold rounded-xl border transition-colors cursor-pointer"
               :class="
                 activeProgramId === prog.id
                   ? 'bg-[#781D2B] border-[#781D2B] text-white'
@@ -235,7 +235,7 @@ const emit = defineEmits<{
       <!-- Empty Filter State -->
       <div
         v-else
-        class="bg-[#F5F6F8] border border-border-warm p-10 text-center rounded-[2px]"
+        class="bg-[#F5F6F8] border border-border-warm p-10 text-center rounded-xl"
       >
         <p class="text-[14px] font-semibold text-[#252525] mb-1">
           No sample programs match your current filter selection.

@@ -23,7 +23,7 @@ const emit = defineEmits<{
     <!-- 3. Page Header + 9. Interaction State Switcher -->
     <section
       aria-labelledby="my-profile-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
     >
       <div
         class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-6 border-b border-[#EBECEF]"
@@ -48,7 +48,7 @@ const emit = defineEmits<{
       <div
         v-if="savedSuccessMessage"
         role="status"
-        class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3.5 flex items-center justify-between gap-3"
+        class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3.5 flex items-center justify-between gap-3"
       >
         <div class="flex items-center gap-3 text-[13.5px] text-[#166534]">
           <!-- Lucide CheckCircle2 Icon -->
@@ -80,7 +80,7 @@ const emit = defineEmits<{
 
       <!-- 4. Profile Summary Card -->
       <div
-        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
       >
         <!-- Left: Avatar + Student Name + Student ID + Metadata -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
@@ -116,7 +116,7 @@ const emit = defineEmits<{
               </h2>
               <!-- Account Status: Active -->
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.06em] bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.06em] bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]"
               >
                 <span class="w-1.5 h-1.5 rounded-full bg-[#166534]"></span>
                 <span>Account Status: {{ profileData.summary.accountStatus }}</span>
@@ -176,7 +176,7 @@ const emit = defineEmits<{
         <div class="shrink-0">
           <button
             type="button"
-            class="px-4 py-2.5 rounded-[4px] text-[13.5px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
+            class="px-4 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
             :class="
               isEditingContact
                 ? 'bg-[#F5F6F8] text-[#252525] border border-[#D1D5DB]'

@@ -17,7 +17,7 @@ defineProps<{
           <h2 class="section-title text-[#252525]">Contact information</h2>
         </div>
         <span
-          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-[2px]"
+          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-full"
         >
           Editable Placeholder Contact Details
         </span>
@@ -27,11 +27,11 @@ defineProps<{
         <article
           v-for="item in blocks"
           :key="item.id"
-          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px] flex flex-col"
+          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-2xl flex flex-col"
         >
           <!-- Icon Box -->
           <div
-            class="w-10 h-10 bg-white border border-border-warm text-[#781D2B] flex items-center justify-center rounded-[2px] mb-4"
+            class="w-10 h-10 bg-white border border-border-warm text-[#781D2B] flex items-center justify-center rounded-xl mb-4"
             aria-hidden="true"
           >
             <!-- Address Pin Icon -->

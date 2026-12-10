@@ -22,7 +22,7 @@ defineProps<{
         <article
           v-for="item in strengths"
           :key="item.id"
-          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px] flex flex-col"
+          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-2xl flex flex-col"
         >
           <div
             class="flex items-center justify-between pb-3 mb-4 border-b border-border-warm"

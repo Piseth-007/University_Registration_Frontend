@@ -15,7 +15,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="document-upload-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
   >
     <!-- 3. Page Heading & Policy Note -->
     <div
@@ -42,11 +42,11 @@ const emit = defineEmits<{
           Sample State Presets
         </span>
         <div
-          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1"
+          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-lg border border-[#E2E4E9] gap-1"
         >
           <button
             type="button"
-            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activePreset === 'empty'
                 ? 'bg-[#781D2B] text-white'
@@ -58,7 +58,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activePreset === 'mixed'
                 ? 'bg-[#781D2B] text-white'
@@ -70,7 +70,7 @@ const emit = defineEmits<{
           </button>
           <button
             type="button"
-            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-3 py-1.5 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               activePreset === 'complete'
                 ? 'bg-[#781D2B] text-white'
@@ -85,7 +85,7 @@ const emit = defineEmits<{
     </div>
 
     <!-- 6. Upload Summary Card -->
-    <div class="bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px] p-5">
+    <div class="bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl p-5">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
           <!-- Lucide FileCheck2 Icon -->
@@ -110,7 +110,7 @@ const emit = defineEmits<{
         </div>
 
         <span
-          class="text-[12px] font-bold px-2.5 py-0.5 rounded-[3px]"
+          class="text-[12px] font-bold px-2.5 py-0.5 rounded-full"
           :class="
             remainingRequiredCount === 0
               ? 'bg-[#DCFCE7] text-[#166534]'
@@ -127,7 +127,7 @@ const emit = defineEmits<{
 
       <!-- Summary Metrics Grid -->
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4">
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Required Documents
           </span>
@@ -139,7 +139,7 @@ const emit = defineEmits<{
           </span>
         </div>
 
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4">
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Uploaded Documents
           </span>
@@ -151,7 +151,7 @@ const emit = defineEmits<{
           </span>
         </div>
 
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-4">
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4">
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Remaining Documents
           </span>
@@ -166,7 +166,7 @@ const emit = defineEmits<{
           </span>
         </div>
 
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-4 flex flex-col justify-between">
+        <div class="bg-white border border-[#E5E7EB] rounded-2xl p-4 flex flex-col justify-between">
           <div>
             <div class="flex items-center justify-between">
               <span class="text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">

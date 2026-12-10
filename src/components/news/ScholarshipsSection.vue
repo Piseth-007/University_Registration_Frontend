@@ -34,18 +34,18 @@ defineProps<{
         <article
           v-for="sch in scholarships"
           :key="sch.id"
-          class="bg-white border border-border-warm p-6.5 rounded-[2px] flex flex-col justify-between"
+          class="bg-white border border-border-warm p-6.5 rounded-2xl flex flex-col justify-between"
         >
           <div>
             <!-- Top Badges -->
             <div class="flex items-center justify-between gap-2 mb-3.5">
               <span
-                class="bg-[#781D2B]/10 text-[#781D2B] text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-1 rounded-[2px]"
+                class="bg-[#781D2B]/10 text-[#781D2B] text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-1 rounded-full"
               >
                 {{ sch.badge }}
               </span>
               <span
-                class="text-[10.5px] font-semibold px-2.5 py-0.75 rounded-[2px]"
+                class="text-[10.5px] font-semibold px-2.5 py-0.75 rounded-xl"
                 :class="
                   sch.status === 'Closing Soon'
                     ? 'bg-[#fceae8] text-[#9e281d]'
@@ -61,7 +61,7 @@ defineProps<{
             </h3>
 
             <div
-              class="bg-[#F5F6F8] border border-border-warm px-3 py-2 rounded-[2px] text-[12px] font-semibold text-[#781D2B] mb-3.5"
+              class="bg-[#F5F6F8] border border-border-warm px-3 py-2 rounded-xl text-[12px] font-semibold text-[#781D2B] mb-3.5"
             >
               {{ sch.coveragePlaceholder }}
             </div>
@@ -82,7 +82,7 @@ defineProps<{
             </div>
             <a
               href="/apply"
-              class="inline-flex items-center justify-center gap-2 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[12.5px] font-medium px-4 py-2.25 rounded-[2px] transition-colors"
+              class="inline-flex items-center justify-center gap-2 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[12.5px] font-medium px-4 py-2.25 rounded-xl transition-colors"
               @click.prevent="navigateTo('/apply')"
             >
               <span>Apply for Scholarship</span>

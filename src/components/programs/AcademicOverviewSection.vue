@@ -33,7 +33,7 @@ defineProps<{
         </div>
 
         <!-- Academic Structure Summary Box -->
-        <div class="bg-[#F5F6F8] border border-border-warm p-6.5 rounded-[2px]">
+        <div class="bg-[#F5F6F8] border border-border-warm p-6.5 rounded-xl">
           <span
             class="block text-[10px] font-bold tracking-[0.12em] text-[#781D2B] uppercase mb-2"
           >
@@ -49,7 +49,7 @@ defineProps<{
           </p>
 
           <div class="grid grid-cols-2 gap-3 pt-3 border-t border-border-warm">
-            <div class="bg-white border border-border-warm p-3.5 rounded-[2px]">
+            <div class="bg-white border border-border-warm p-3.5 rounded-xl">
               <span
                 class="block text-[9.5px] font-bold tracking-[0.09em] text-ink-muted uppercase"
               >
@@ -59,7 +59,7 @@ defineProps<{
                 6 Academic Divisions
               </span>
             </div>
-            <div class="bg-white border border-border-warm p-3.5 rounded-[2px]">
+            <div class="bg-white border border-border-warm p-3.5 rounded-xl">
               <span
                 class="block text-[9.5px] font-bold tracking-[0.09em] text-ink-muted uppercase"
               >
@@ -78,7 +78,7 @@ defineProps<{
         <div
           v-for="block in structureBlocks"
           :key="block.id"
-          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px] flex flex-col"
+          class="bg-[#F5F6F8] border border-border-warm p-6 rounded-xl flex flex-col"
         >
           <span
             class="text-[9.5px] font-bold tracking-[0.1em] text-[#781D2B] uppercase mb-1.5"
@@ -92,7 +92,7 @@ defineProps<{
             {{ block.description }}
           </p>
           <span
-            class="inline-block self-start text-[11px] font-medium text-ink-muted bg-white border border-border-warm px-2.5 py-1 rounded-[2px]"
+            class="inline-block self-start text-[11px] font-medium text-ink-muted bg-white border border-border-warm px-2.5 py-1 rounded-full"
           >
             {{ block.placeholderTag }}
           </span>

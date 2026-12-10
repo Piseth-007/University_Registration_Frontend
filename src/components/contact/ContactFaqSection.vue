@@ -41,7 +41,7 @@ function handleFaqAction(routeOrHash?: string) {
             applications, registration status checks, entrance examination schedules, and
             contacting the Admission Office.
           </p>
-          <div class="bg-white border border-border-warm p-5 rounded-[2px]">
+          <div class="bg-white border border-border-warm p-5 rounded-2xl">
             <span
               class="block text-[10px] font-bold tracking-[0.1em] text-[#781D2B] uppercase mb-1"
             >
@@ -59,7 +59,7 @@ function handleFaqAction(routeOrHash?: string) {
           <div
             v-for="item in faqs"
             :key="item.id"
-            class="bg-white border rounded-[2px] transition-colors overflow-hidden"
+            class="bg-white border rounded-2xl transition-colors overflow-hidden"
             :class="
               openFaqId === item.id ? 'border-[#781D2B]' : 'border-border-warm'
             "
@@ -74,7 +74,7 @@ function handleFaqAction(routeOrHash?: string) {
                 {{ item.question }}
               </span>
               <span
-                class="w-6 h-6 rounded-[2px] flex items-center justify-center text-[14px] font-bold shrink-0 transition-colors"
+                class="w-6 h-6 rounded-lg flex items-center justify-center text-[14px] font-bold shrink-0 transition-colors"
                 :class="
                   openFaqId === item.id
                     ? 'bg-[#781D2B] text-white'

@@ -28,7 +28,7 @@ const emit = defineEmits<{
             v-for="item in allPrograms"
             :key="item.id"
             type="button"
-            class="px-2.5 py-1 text-[11px] rounded-[2px] border cursor-pointer transition-colors"
+            class="px-2.5 py-1 text-[11px] rounded-xl border cursor-pointer transition-colors"
             :class="
               item.id === program.id
                 ? 'bg-[#781D2B] border-[#781D2B] text-white font-semibold'
@@ -42,7 +42,7 @@ const emit = defineEmits<{
       </div>
 
       <!-- Main Program Detail Card -->
-      <div class="bg-white border border-border-warm rounded-[2px] overflow-hidden">
+      <div class="bg-white border border-border-warm rounded-2xl overflow-hidden">
         <!-- Top Header Banner inside Card -->
         <div
           class="bg-[#781D2B] text-white px-7 py-6 flex flex-col lg:flex-row lg:items-center justify-between gap-5"
@@ -50,12 +50,12 @@ const emit = defineEmits<{
           <div>
             <div class="flex flex-wrap items-center gap-2 mb-2">
               <span
-                class="bg-white/18 text-white text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-0.75 rounded-[2px]"
+                class="bg-white/18 text-white text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-0.75 rounded-xl"
               >
                 {{ program.facultyName }}
               </span>
               <span
-                class="bg-white/12 text-white/90 text-[10px] font-medium px-2.5 py-0.75 rounded-[2px]"
+                class="bg-white/12 text-white/90 text-[10px] font-medium px-2.5 py-0.75 rounded-xl"
               >
                 Editable Sample Profile
               </span>
@@ -67,7 +67,7 @@ const emit = defineEmits<{
 
           <a
             href="/apply"
-            class="inline-flex items-center gap-2.5 bg-white hover:bg-[#f4f2ee] text-[#781D2B] text-[13px] font-semibold px-5 py-2.75 rounded-[2px] shrink-0 self-start lg:self-center transition-colors"
+            class="inline-flex items-center gap-2.5 bg-white hover:bg-[#f4f2ee] text-[#781D2B] text-[13px] font-semibold px-5 py-2.75 rounded-xl shrink-0 self-start lg:self-center transition-colors"
             @click.prevent="navigateTo('/apply')"
           >
             <span>Apply Now</span>
@@ -150,7 +150,7 @@ const emit = defineEmits<{
                 <li
                   v-for="(obj, idx) in program.learningObjectives"
                   :key="idx"
-                  class="flex items-start gap-2.5 text-[13px] text-ink-secondary leading-[1.58] bg-[#F5F6F8] p-3.5 rounded-[2px] border border-border-warm"
+                  class="flex items-start gap-2.5 text-[13px] text-ink-secondary leading-[1.58] bg-[#F5F6F8] p-3.5 rounded-xl border border-border-warm"
                 >
                   <span class="text-[#781D2B] font-bold" aria-hidden="true">✓</span>
                   <span>{{ obj }}</span>
@@ -187,7 +187,7 @@ const emit = defineEmits<{
           <!-- Right Column: Admission Requirements, Career Opportunities, Apply CTA -->
           <div class="flex flex-col gap-6">
             <!-- Admission Requirements Box -->
-            <div class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px]">
+            <div class="bg-[#F5F6F8] border border-border-warm p-6 rounded-xl">
               <h4
                 class="text-[13.5px] font-bold tracking-[0.06em] text-[#781D2B] uppercase mb-3"
               >
@@ -206,7 +206,7 @@ const emit = defineEmits<{
             </div>
 
             <!-- Career Opportunities Box -->
-            <div class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px]">
+            <div class="bg-[#F5F6F8] border border-border-warm p-6 rounded-xl">
               <h4
                 class="text-[13.5px] font-bold tracking-[0.06em] text-[#781D2B] uppercase mb-3"
               >
@@ -216,7 +216,7 @@ const emit = defineEmits<{
                 <li
                   v-for="(career, cIdx) in program.careerOpportunities"
                   :key="cIdx"
-                  class="flex items-center gap-2 text-[12.5px] font-medium text-[#252525] bg-white px-3 py-2 rounded-[2px] border border-border-warm"
+                  class="flex items-center gap-2 text-[12.5px] font-medium text-[#252525] bg-white px-3 py-2 rounded-xl border border-border-warm"
                 >
                   <span class="text-[#781D2B]" aria-hidden="true">→</span>
                   <span>{{ career }}</span>
@@ -225,7 +225,7 @@ const emit = defineEmits<{
             </div>
 
             <!-- Action Box -->
-            <div class="bg-[#fcfaf8] border border-[#e5d8d5] p-6 rounded-[2px]">
+            <div class="bg-[#fcfaf8] border border-[#e5d8d5] p-6 rounded-xl">
               <span
                 class="block text-[10px] font-bold tracking-[0.1em] text-[#781D2B] uppercase mb-1"
               >

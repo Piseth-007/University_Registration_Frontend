@@ -16,7 +16,7 @@ import HeroBackgroundSlideshow from '../layout/HeroBackgroundSlideshow.vue'
     <div class="container-layout relative z-2 py-16 lg:py-22 hero-content-enter">
       <div class="max-w-[540px]">
         <div
-          class="inline-block bg-white text-crimson text-[10.5px] font-bold tracking-[0.1em] px-3 py-1.25 rounded-[2px] mb-5 uppercase shadow-xs"
+          class="inline-block bg-white text-crimson text-[10.5px] font-bold tracking-[0.1em] px-3 py-1.25 rounded-xl mb-5 uppercase shadow-xs"
         >
           ADMISSIONS OPEN · 2026–2027
         </div>

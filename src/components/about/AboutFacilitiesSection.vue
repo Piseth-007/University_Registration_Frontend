@@ -25,7 +25,7 @@ defineProps<{
           class="flex flex-col"
         >
           <div
-            class="aspect-[16/8.5] overflow-hidden rounded-[2px] bg-[#e2ddd5] mb-3"
+            class="aspect-[16/8.5] overflow-hidden rounded-xl bg-[#e2ddd5] mb-3"
           >
             <img
               :src="item.image"
@@ -51,7 +51,7 @@ defineProps<{
           :key="item.id"
           class="flex flex-col"
         >
-          <div class="aspect-video overflow-hidden rounded-[2px] bg-[#e2ddd5] mb-3">
+          <div class="aspect-video overflow-hidden rounded-xl bg-[#e2ddd5] mb-3">
             <img
               :src="item.image"
               :alt="item.title"

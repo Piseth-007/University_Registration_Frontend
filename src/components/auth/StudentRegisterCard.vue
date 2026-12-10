@@ -123,7 +123,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
 <template>
   <section
     aria-labelledby="register-heading"
-    class="w-full max-w-[540px] bg-white border border-[#E0E2E7] border-t-4 border-t-[#781D2B] rounded-[2px] shadow-[0_6px_24px_rgba(37,37,37,0.06)] p-7 sm:p-10"
+    class="w-full max-w-[540px] bg-white border border-[#E0E2E7] border-t-4 border-t-[#781D2B] rounded-2xl shadow-[0_6px_24px_rgba(37,37,37,0.06)] p-7 sm:p-10"
   >
     <!-- University Logo & System Name -->
     <div class="flex items-center gap-3.5 pb-6 mb-6 border-b border-[#EBECEF]">
@@ -167,7 +167,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
     <div
       v-if="apiError"
       role="alert"
-      class="mb-5 p-3.5 rounded-[2px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] flex items-start gap-2.5"
+      class="mb-5 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] flex items-start gap-2.5"
     >
       <svg
         width="17"
@@ -194,7 +194,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
     <div
       v-if="registerSuccess"
       role="status"
-      class="mb-5 p-3.5 rounded-[2px] bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] flex items-start gap-2.5"
+      class="mb-5 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] flex items-start gap-2.5"
     >
       <svg
         width="17"
@@ -252,7 +252,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
             autocomplete="name"
             placeholder="e.g. Sokha Chan"
             :aria-invalid="Boolean(fieldErrors.fullName)"
-            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-[2px] transition-colors focus:outline-none"
+            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none"
             :class="
               fieldErrors.fullName
                 ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -319,7 +319,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
             autocomplete="email"
             placeholder="sokha.chan@email.com"
             :aria-invalid="Boolean(fieldErrors.email)"
-            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-[2px] transition-colors focus:outline-none"
+            class="w-full pl-10 pr-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none"
             :class="
               fieldErrors.email
                 ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -361,7 +361,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
         </label>
         <div class="flex items-stretch">
           <div
-            class="inline-flex items-center gap-2 px-3.5 bg-[#F5F6F8] border border-r-0 rounded-l-[2px] text-[13.5px] font-semibold text-[#252525] select-none shrink-0"
+            class="inline-flex items-center gap-2 px-3.5 bg-[#F5F6F8] border border-r-0 rounded-l-xl text-[13.5px] font-semibold text-[#252525] select-none shrink-0"
             :class="fieldErrors.phone ? 'border-[#B91C1C]' : 'border-[#D1D5DB]'"
             aria-label="Cambodia Country Code +855"
           >
@@ -390,7 +390,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
             autocomplete="tel-national"
             placeholder="12 345 678"
             :aria-invalid="Boolean(fieldErrors.phone)"
-            class="w-full px-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-r-[2px] transition-colors focus:outline-none"
+            class="w-full px-3.5 py-2.5 text-[14px] text-[#252525] bg-white border rounded-r-xl transition-colors focus:outline-none"
             :class="
               fieldErrors.phone
                 ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -440,7 +440,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
               autocomplete="new-password"
               placeholder="Create password"
               :aria-invalid="Boolean(fieldErrors.password)"
-              class="w-full pl-3.5 pr-9 py-2.5 text-[14px] text-[#252525] bg-white border rounded-[2px] transition-colors focus:outline-none"
+              class="w-full pl-3.5 pr-9 py-2.5 text-[14px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none"
               :class="
                 fieldErrors.password
                   ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -514,7 +514,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
               autocomplete="new-password"
               placeholder="Re-enter password"
               :aria-invalid="Boolean(fieldErrors.confirmPassword)"
-              class="w-full pl-3.5 pr-9 py-2.5 text-[14px] text-[#252525] bg-white border rounded-[2px] transition-colors focus:outline-none"
+              class="w-full pl-3.5 pr-9 py-2.5 text-[14px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none"
               :class="
                 fieldErrors.confirmPassword
                   ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -579,7 +579,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
           <input
             v-model="form.agreeTerms"
             type="checkbox"
-            class="w-4 h-4 mt-0.5 accent-[#781D2B] rounded-[2px] border-[#D1D5DB] cursor-pointer"
+            class="w-4 h-4 mt-0.5 accent-[#781D2B] rounded border-[#D1D5DB] cursor-pointer"
             @change="clearFieldError('agreeTerms')"
           />
           <span class="text-[13px] text-[#252525] leading-snug">
@@ -615,7 +615,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
       <button
         type="submit"
         :disabled="isSubmitting || isGoogleLoading"
-        class="w-full mt-1 py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-[14px] rounded-[2px] transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+        class="w-full mt-1 py-3 px-5 bg-[#781D2B] hover:bg-[#5E1520] disabled:opacity-60 disabled:cursor-not-allowed text-white font-semibold text-[14px] rounded-xl transition-colors flex items-center justify-center gap-2 cursor-pointer shadow-xs"
       >
         <!-- Lucide UserPlus icon -->
         <svg
@@ -649,7 +649,7 @@ function clearFieldError(field: keyof StudentRegisterPayload) {
       <button
         type="button"
         :disabled="isSubmitting || isGoogleLoading"
-        class="w-full py-2.5 px-4 bg-white hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed text-[#252525] font-semibold text-[13.5px] border border-[#D1D5DB] rounded-[2px] transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
+        class="w-full py-2.5 px-4 bg-white hover:bg-[#F9FAFB] disabled:opacity-60 disabled:cursor-not-allowed text-[#252525] font-semibold text-[13.5px] border border-[#D1D5DB] rounded-xl transition-colors flex items-center justify-center gap-2.5 cursor-pointer"
         @click="handleGoogleRegister"
       >
         <svg width="17" height="17" viewBox="0 0 24 24" aria-hidden="true">

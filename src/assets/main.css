@@ -39,11 +39,11 @@
   }
 
   .btn-primary {
-    @apply inline-flex items-center gap-2.5 bg-crimson hover:bg-crimson-hover text-white text-[13px] font-medium px-5 py-2.5 rounded-[2px] transition-colors cursor-pointer;
+    @apply inline-flex items-center gap-2.5 bg-crimson hover:bg-crimson-hover text-white text-[13px] font-medium px-5 py-2.5 rounded-xl transition-colors cursor-pointer;
   }
 
   .btn-outline-white {
-    @apply inline-flex items-center gap-2.5 bg-white border border-border-warm hover:border-crimson text-ink hover:text-crimson text-[12.5px] font-semibold px-4.5 py-2.5 rounded-[2px] transition-colors cursor-pointer;
+    @apply inline-flex items-center gap-2.5 bg-white border border-border-warm hover:border-crimson text-ink hover:text-crimson text-[12.5px] font-semibold px-4.5 py-2.5 rounded-xl transition-colors cursor-pointer;
   }
 
   .eyebrow {

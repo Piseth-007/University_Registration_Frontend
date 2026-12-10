@@ -26,7 +26,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="faculty-major-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <!-- 3. Page Heading & Subtitle -->
     <div
@@ -49,7 +49,7 @@ const emit = defineEmits<{
 
       <!-- Illustrative Configuration Disclaimer Badge -->
       <div
-        class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-[4px] px-4 py-3 max-w-[440px] flex items-start gap-2.5 text-[12px] text-[#555555]"
+        class="bg-[#F5F6F8] border border-[#E2E4E9] rounded-xl px-4 py-3 max-w-[440px] flex items-start gap-2.5 text-[12px] text-[#555555]"
       >
         <svg
           width="16"
@@ -105,7 +105,7 @@ const emit = defineEmits<{
             :value="searchQuery"
             type="search"
             placeholder="e.g. Computer Science, Information Technology, Biology..."
-            class="w-full pl-9.5 pr-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-[4px] focus:border-[#781D2B] focus:outline-none transition-colors placeholder:text-[#9CA3AF]"
+            class="w-full pl-9.5 pr-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-xl focus:border-[#781D2B] focus:outline-none transition-colors placeholder:text-[#9CA3AF]"
             @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
           />
         </div>
@@ -120,7 +120,7 @@ const emit = defineEmits<{
           <select
             id="portal-faculty-filter"
             :value="selectedFacultyId"
-            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-[4px] focus:border-[#781D2B] focus:outline-none cursor-pointer"
+            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-xl focus:border-[#781D2B] focus:outline-none cursor-pointer"
             @change="emit('update:selectedFacultyId', ($event.target as HTMLSelectElement).value)"
           >
             <option value="">All Faculties (6)</option>
@@ -161,7 +161,7 @@ const emit = defineEmits<{
           <select
             id="portal-degree-filter"
             :value="selectedDegreeLevel"
-            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-[4px] focus:border-[#781D2B] focus:outline-none cursor-pointer"
+            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-xl focus:border-[#781D2B] focus:outline-none cursor-pointer"
             @change="
               emit(
                 'update:selectedDegreeLevel',
@@ -207,7 +207,7 @@ const emit = defineEmits<{
           <select
             id="portal-mode-filter"
             :value="selectedStudyMode"
-            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-[4px] focus:border-[#781D2B] focus:outline-none cursor-pointer"
+            class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] text-[#252525] bg-white border border-[#D1D5DB] rounded-xl focus:border-[#781D2B] focus:outline-none cursor-pointer"
             @change="
               emit(
                 'update:selectedStudyMode',

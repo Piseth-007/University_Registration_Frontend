@@ -14,7 +14,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="faculty-directory-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
   >
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-5 mb-6 border-b border-[#EBECEF]">
       <div>
@@ -32,7 +32,7 @@ const emit = defineEmits<{
       <button
         v-if="activeFacultyId"
         type="button"
-        class="self-start sm:self-center px-3 py-1.5 text-[12px] font-semibold rounded-[4px] border border-[#781D2B] text-[#781D2B] hover:bg-[#FDF7F8] cursor-pointer"
+        class="self-start sm:self-center px-3 py-1.5 text-[12px] font-semibold rounded-xl border border-[#781D2B] text-[#781D2B] hover:bg-[#FDF7F8] cursor-pointer"
         @click="emit('select-faculty', '')"
       >
         Show All Faculties
@@ -44,7 +44,7 @@ const emit = defineEmits<{
       <article
         v-for="faculty in faculties"
         :key="faculty.id"
-        class="rounded-[4px] border transition-all flex flex-col justify-between overflow-hidden group"
+        class="rounded-2xl border transition-all flex flex-col justify-between overflow-hidden group"
         :class="
           activeFacultyId === faculty.id
             ? 'border-2 border-[#781D2B] bg-[#FDF7F8]/50 shadow-sm'
@@ -66,7 +66,7 @@ const emit = defineEmits<{
             <!-- Icon + Program Count Badge -->
             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
               <div
-                class="w-8 h-8 rounded-[4px] bg-white/95 text-[#781D2B] flex items-center justify-center shadow-xs"
+                class="w-8 h-8 rounded-lg bg-white/95 text-[#781D2B] flex items-center justify-center shadow-xs"
                 aria-hidden="true"
               >
                 <!-- Science Icon (Atom / FlaskConical) -->
@@ -178,7 +178,7 @@ const emit = defineEmits<{
               </div>
 
               <span
-                class="px-2.5 py-1 rounded-[3px] text-[11px] font-bold bg-[#781D2B] text-white shadow-xs"
+                class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#781D2B] text-white shadow-xs"
               >
                 {{ faculty.programCount }} Available Programs
               </span>
@@ -207,7 +207,7 @@ const emit = defineEmits<{
         <div class="px-4 pb-4 pt-1">
           <button
             type="button"
-            class="w-full py-2 px-3.5 rounded-[4px] text-[12.5px] font-semibold border transition-colors flex items-center justify-between cursor-pointer"
+            class="w-full py-2 px-3.5 rounded-xl text-[12.5px] font-semibold border transition-colors flex items-center justify-between cursor-pointer"
             :class="
               activeFacultyId === faculty.id
                 ? 'bg-[#781D2B] border-[#781D2B] text-white'

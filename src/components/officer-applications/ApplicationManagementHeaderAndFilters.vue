@@ -47,7 +47,7 @@ const emit = defineEmits<{
       <article
         v-for="card in officerManagementSummaryCards"
         :key="card.id"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
         <div>
           <span class="block text-[11px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
@@ -73,7 +73,7 @@ const emit = defineEmits<{
         </div>
 
         <div
-          class="w-10 h-10 rounded-[4px] border flex items-center justify-center shrink-0"
+          class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0"
           :class="
             card.accent === 'burgundy'
               ? 'bg-[#FDF7F8] border-[#EBCFD4] text-[#781D2B]'
@@ -156,7 +156,7 @@ const emit = defineEmits<{
     <!-- 5. Search and Filter Toolbar Section -->
     <section
       aria-label="Search and Filter Applications"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 sm:p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-4"
     >
       <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-6 gap-3.5">
         <!-- Search Input (2 cols on desktop) -->
@@ -188,7 +188,7 @@ const emit = defineEmits<{
               :value="searchQuery"
               type="search"
               placeholder="Application ID, Student Name, Email, Phone..."
-              class="w-full h-9.5 pl-9 pr-3 text-[12.5px] bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+              class="w-full h-9.5 pl-9 pr-3 text-[12.5px] bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:bg-white focus:border-[#781D2B] focus:outline-none"
               @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
             />
           </div>
@@ -205,7 +205,7 @@ const emit = defineEmits<{
           <select
             id="mgmt-status-filter"
             :value="statusFilter"
-            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="emit('update:statusFilter', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="st in officerStatusFilterOptions" :key="st" :value="st">
@@ -225,7 +225,7 @@ const emit = defineEmits<{
           <select
             id="mgmt-year-filter"
             :value="academicYearFilter"
-            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="
               emit('update:academicYearFilter', ($event.target as HTMLSelectElement).value)
             "
@@ -247,7 +247,7 @@ const emit = defineEmits<{
           <select
             id="mgmt-faculty-filter"
             :value="facultyFilter"
-            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="emit('update:facultyFilter', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="fac in officerFacultyOptions" :key="fac" :value="fac">
@@ -267,7 +267,7 @@ const emit = defineEmits<{
           <select
             id="mgmt-major-filter"
             :value="majorFilter"
-            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="w-full h-9.5 px-2.5 text-[12.5px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="emit('update:majorFilter', ($event.target as HTMLSelectElement).value)"
           >
             <option v-for="maj in officerMajorOptions" :key="maj" :value="maj">
@@ -291,7 +291,7 @@ const emit = defineEmits<{
           <select
             id="mgmt-date-range-filter"
             :value="dateRangeFilter"
-            class="h-8.5 px-2.5 text-[12px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-[4px] text-[#252525] focus:border-[#781D2B] focus:outline-none"
+            class="h-8.5 px-2.5 text-[12px] font-semibold bg-[#F5F6F8] border border-[#D1D5DB] rounded-xl text-[#252525] focus:border-[#781D2B] focus:outline-none"
             @change="
               emit('update:dateRangeFilter', ($event.target as HTMLSelectElement).value)
             "
@@ -305,7 +305,7 @@ const emit = defineEmits<{
         <div class="flex items-center gap-2.5">
           <button
             type="button"
-            class="px-3.5 py-1.75 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold transition-colors cursor-pointer"
+            class="px-3.5 py-1.75 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[12.5px] font-semibold transition-colors cursor-pointer"
             @click="emit('reset-filters')"
           >
             Reset Filters
@@ -313,7 +313,7 @@ const emit = defineEmits<{
 
           <button
             type="button"
-            class="px-4 py-1.75 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer shadow-2xs"
+            class="px-4 py-1.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer shadow-2xs"
             @click="emit('apply-filters')"
           >
             Apply Filters

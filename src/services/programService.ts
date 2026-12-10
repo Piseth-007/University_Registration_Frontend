@@ -52,22 +52,33 @@ export interface ApiItemResponse<T> {
   data: T
 }
 
+export interface FacultyFilterParams {
+  search?: string
+  include_inactive?: boolean
+}
+
 export interface MajorFilterParams {
   faculty_id?: string | number
   degree_level?: string
   study_mode?: string
   search?: string
+  include_inactive?: boolean
 }
 
 const facultiesCache = new Map<string, ApiCollectionResponse<ApiFaculty>>()
 const majorsCache = new Map<string, ApiCollectionResponse<ApiMajor>>()
 
 export async function fetchFacultiesApi(
-  search?: string,
+  searchOrFilters?: string | FacultyFilterParams,
   forceRefresh = false,
 ): Promise<ApiCollectionResponse<ApiFaculty>> {
   const params = new URLSearchParams()
-  if (search?.trim()) params.set('search', search.trim())
+  if (typeof searchOrFilters === 'string') {
+    if (searchOrFilters.trim()) params.set('search', searchOrFilters.trim())
+  } else if (searchOrFilters) {
+    if (searchOrFilters.search?.trim()) params.set('search', searchOrFilters.search.trim())
+    if (searchOrFilters.include_inactive) params.set('include_inactive', '1')
+  }
   const query = params.toString() ? `?${params.toString()}` : ''
 
   if (!forceRefresh && facultiesCache.has(query)) {
@@ -105,6 +116,9 @@ export async function fetchMajorsApi(
   }
   if (filters?.search?.trim()) {
     params.set('search', filters.search.trim())
+  }
+  if (filters?.include_inactive) {
+    params.set('include_inactive', '1')
   }
 
   const query = params.toString() ? `?${params.toString()}` : ''
@@ -147,6 +161,24 @@ export async function createFacultyApi(payload: {
   return res
 }
 
+export async function updateFacultyApi(
+  id: number,
+  payload: {
+    name?: string
+    short_name?: string
+    description?: string | null
+    image?: string | null
+    is_active?: boolean
+  },
+): Promise<ApiItemResponse<ApiFaculty>> {
+  const res = await apiRequest<ApiItemResponse<ApiFaculty>>(`/admin/faculties/${id}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+  clearProgramCatalogCache()
+  return res
+}
+
 export async function deleteFacultyApi(id: number): Promise<{ message: string }> {
   const res = await apiRequest<{ message: string }>(`/admin/faculties/${id}`, {
     method: 'DELETE',
@@ -162,9 +194,30 @@ export async function createMajorApi(payload: {
   study_mode: string
   duration?: string
   summary?: string
+  is_active?: boolean
 }): Promise<ApiItemResponse<ApiMajor>> {
   const res = await apiRequest<ApiItemResponse<ApiMajor>>('/admin/majors', {
     method: 'POST',
+    body: JSON.stringify(payload),
+  })
+  clearProgramCatalogCache()
+  return res
+}
+
+export async function updateMajorApi(
+  id: number,
+  payload: {
+    faculty_id?: number
+    name?: string
+    degree_level?: string
+    study_mode?: string
+    duration?: string | null
+    summary?: string | null
+    is_active?: boolean
+  },
+): Promise<ApiItemResponse<ApiMajor>> {
+  const res = await apiRequest<ApiItemResponse<ApiMajor>>(`/admin/majors/${id}`, {
+    method: 'PUT',
     body: JSON.stringify(payload),
   })
   clearProgramCatalogCache()

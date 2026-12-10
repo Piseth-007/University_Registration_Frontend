@@ -36,7 +36,7 @@ const emit = defineEmits<{
     <!-- 3. Page Header + 9. Interaction State Switcher -->
     <section
       aria-labelledby="help-support-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
     >
       <div
         class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-6 border-b border-[#EBECEF]"
@@ -51,7 +51,7 @@ const emit = defineEmits<{
             :value="pageTitle"
             type="text"
             aria-label="Page Title"
-            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update:pageTitle', ($event.target as HTMLInputElement).value)"
           />
           <h1
@@ -67,7 +67,7 @@ const emit = defineEmits<{
             :value="pageSubtitle"
             type="text"
             aria-label="Page Subtitle"
-            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update:pageSubtitle', ($event.target as HTMLInputElement).value)"
           />
           <p v-else class="text-[14px] text-[#555555] mt-1.5">
@@ -78,7 +78,7 @@ const emit = defineEmits<{
 
       <!-- 4. Search Help Center Section -->
       <div
-        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5 sm:p-6 space-y-4"
+        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5 sm:p-6 space-y-4"
       >
         <div>
           <h2 class="text-[19px] sm:text-[21px] font-bold text-[#252525]">
@@ -111,7 +111,7 @@ const emit = defineEmits<{
             type="search"
             placeholder="Search for help..."
             aria-label="Search for help"
-            class="w-full h-11 pl-10 pr-24 text-[14px] bg-white border border-[#D1D5DB] rounded-[4px] text-[#252525] placeholder:text-[#6B7280] focus:outline-none focus:border-[#781D2B]"
+            class="w-full h-11 pl-10 pr-24 text-[14px] bg-white border border-[#D1D5DB] rounded-xl text-[#252525] placeholder:text-[#6B7280] focus:outline-none focus:border-[#781D2B]"
             @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
           />
           <button
@@ -133,7 +133,7 @@ const emit = defineEmits<{
             v-for="keyword in helpSuggestedKeywords"
             :key="keyword"
             type="button"
-            class="px-2.5 py-1 rounded-[3px] text-[12px] font-semibold border transition-colors cursor-pointer"
+            class="px-2.5 py-1 rounded-xl text-[12px] font-semibold border transition-colors cursor-pointer"
             :class="
               searchQuery.toLowerCase() === keyword.toLowerCase()
                 ? 'bg-[#781D2B] text-white border-[#781D2B]'
@@ -153,7 +153,7 @@ const emit = defineEmits<{
     <!-- 5. Frequently Asked Questions (FAQ) Section -->
     <section
       aria-labelledby="faq-section-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-4 border-b border-[#EBECEF]"
@@ -179,7 +179,7 @@ const emit = defineEmits<{
             type="button"
             role="tab"
             :aria-selected="activeCategory === cat"
-            class="px-3 py-1.5 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer"
+            class="px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
             :class="
               activeCategory === cat
                 ? 'bg-[#781D2B] text-white shadow-2xs'
@@ -197,7 +197,7 @@ const emit = defineEmits<{
         <div
           v-for="n in 4"
           :key="n"
-          class="p-4 rounded-[4px] border border-[#E5E7EB] bg-[#FAFAFB] animate-pulse space-y-2"
+          class="p-4 rounded-xl border border-[#E5E7EB] bg-[#FAFAFB] animate-pulse space-y-2"
         >
           <div class="h-3.5 w-32 bg-[#E5E7EB] rounded"></div>
           <div class="h-4 w-3/4 bg-[#D1D5DB] rounded"></div>
@@ -207,7 +207,7 @@ const emit = defineEmits<{
       <!-- 9. No Matching FAQ Results Empty State -->
       <div
         v-else-if="filteredFaqs.length === 0"
-        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+        class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
       >
         <div
           class="w-12 h-12 mx-auto rounded-full bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center"
@@ -237,7 +237,7 @@ const emit = defineEmits<{
         </p>
         <button
           type="button"
-          class="mt-4 px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+          class="mt-4 px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
           @click="
             emit('update:activeCategory', 'All');
             emit('update:searchQuery', '')
@@ -248,7 +248,7 @@ const emit = defineEmits<{
       </div>
 
       <!-- Expandable FAQ Accordion Items -->
-      <div v-else class="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-[4px]">
+      <div v-else class="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-xl">
         <div
           v-for="faq in filteredFaqs"
           :key="faq.id"
@@ -262,7 +262,7 @@ const emit = defineEmits<{
           >
             <div class="min-w-0 flex-1">
               <span
-                class="inline-block px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase tracking-[0.07em] bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4] mb-1.5"
+                class="inline-block px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.07em] bg-[#FDF7F8] text-[#781D2B] border border-[#EBCFD4] mb-1.5"
               >
                 {{ faq.category }}
               </span>
@@ -270,7 +270,7 @@ const emit = defineEmits<{
                 v-if="inlineEditEnabled"
                 v-model="faq.question"
                 type="text"
-                class="w-full px-2.5 py-1 text-[14px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+                class="w-full px-2.5 py-1 text-[14px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
                 @click.stop
               />
               <h3 v-else class="text-[14.5px] font-bold text-[#252525] leading-snug">
@@ -280,7 +280,7 @@ const emit = defineEmits<{
 
             <!-- Accordion Chevron Icon -->
             <span
-              class="w-7 h-7 rounded-[3px] bg-[#F5F6F8] border border-[#E2E4E9] flex items-center justify-center text-[#781D2B] shrink-0 transition-transform"
+              class="w-7 h-7 rounded-lg bg-[#F5F6F8] border border-[#E2E4E9] flex items-center justify-center text-[#781D2B] shrink-0 transition-transform"
               :class="expandedFaqIds.includes(faq.id) ? 'rotate-180 bg-[#FDF7F8]' : ''"
               aria-hidden="true"
             >
@@ -308,7 +308,7 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="faq.answer"
               rows="3"
-              class="w-full px-2.5 py-1.5 text-[13px] text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+              class="w-full px-2.5 py-1.5 text-[13px] text-[#252525] bg-white border border-[#781D2B] rounded-xl"
             ></textarea>
             <p v-else class="text-[13.5px] text-[#374151] leading-relaxed">
               {{ faq.answer }}

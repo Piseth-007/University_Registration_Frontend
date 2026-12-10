@@ -136,7 +136,7 @@ function handleSelect(id: DashboardNavId) {
         <!-- Close button on mobile -->
         <button
           type="button"
-          class="lg:hidden p-1.5 text-[#6B7280] hover:text-[#252525] rounded-[3px] cursor-pointer"
+          class="lg:hidden p-1.5 text-[#6B7280] hover:text-[#252525] rounded-lg cursor-pointer"
           aria-label="Close sidebar"
           @click="emit('close-mobile')"
         >
@@ -168,7 +168,7 @@ function handleSelect(id: DashboardNavId) {
         <div v-for="item in items" :key="item.id">
           <button
             type="button"
-            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] transition-colors cursor-pointer text-left"
+            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
             :class="
               isItemHighlighted(item.id)
                 ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
@@ -312,7 +312,7 @@ function handleSelect(id: DashboardNavId) {
             <!-- Optional Item Badge -->
             <span
               v-if="item.badge"
-              class="text-[11px] font-semibold px-2 py-0.5 rounded-[3px]"
+              class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
               :class="
                 isItemHighlighted(item.id)
                   ? 'bg-white/20 text-white'
@@ -332,7 +332,7 @@ function handleSelect(id: DashboardNavId) {
               v-for="sub in applicationSubRoutes"
               :key="sub.id"
               type="button"
-              class="w-full text-left px-2.5 py-1.5 rounded-[3px] text-[12px] transition-colors cursor-pointer block truncate"
+              class="w-full text-left px-2.5 py-1.5 rounded-xl text-[12px] transition-colors cursor-pointer block truncate"
               :class="
                 path === sub.path
                   ? 'bg-[#FDF7F8] text-[#781D2B] font-bold'
@@ -352,7 +352,7 @@ function handleSelect(id: DashboardNavId) {
 
     <!-- Bottom Section: Reference Info & 8. Logout Button -->
     <div class="p-3 border-t border-[#E8EAEF] bg-[#FAFAFB] shrink-0">
-      <div class="px-3 py-2.5 mb-2 rounded-[4px] bg-white border border-[#E5E7EB]">
+      <div class="px-3 py-2.5 mb-2 rounded-xl bg-white border border-[#E5E7EB]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#781D2B]">
           Application Reference
         </span>
@@ -363,7 +363,7 @@ function handleSelect(id: DashboardNavId) {
 
       <button
         type="button"
-        class="w-full mb-1.5 px-3 py-1.75 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer text-left flex items-center justify-between"
+        class="w-full mb-1.5 px-3 py-1.75 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer text-left flex items-center justify-between"
         @click="navigateTo('/officer-dashboard')"
       >
         <span>Admission Officer Dashboard</span>
@@ -373,7 +373,7 @@ function handleSelect(id: DashboardNavId) {
       <!-- 8. Logout -->
       <button
         type="button"
-        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-[4px] text-[13.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] transition-colors cursor-pointer"
+        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] transition-colors cursor-pointer"
         @click="logoutStudentSession()"
       >
         <svg

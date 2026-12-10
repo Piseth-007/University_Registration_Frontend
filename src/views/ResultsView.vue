@@ -62,12 +62,12 @@ async function handleLookup() {
         Check your entrance examination result by Candidate ID or browse the upcoming exam schedule.
       </p>
 
-      <div class="bg-white border border-border-warm p-7 rounded-[2px] mb-6">
+      <div class="bg-white border border-border-warm p-7 rounded-2xl mb-6">
         <form class="flex flex-col sm:flex-row gap-3 max-w-[560px]" @submit.prevent="handleLookup">
           <input
             v-model="candidateQuery"
             type="text"
-            class="flex-1 px-3.5 py-2.5 border border-border-warm rounded-[2px] text-[13.5px]"
+            class="flex-1 px-3.5 py-2.5 border border-border-warm rounded-xl text-[13.5px]"
             placeholder="Enter Candidate ID (e.g. RUPP-2026-0142)"
           />
           <button type="submit" class="btn-primary">
@@ -142,7 +142,7 @@ async function handleLookup() {
         </p>
       </div>
 
-      <div class="bg-white border border-border-warm p-7 rounded-[2px]">
+      <div class="bg-white border border-border-warm p-7 rounded-2xl">
         <div
           class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4.5"
         >
@@ -152,7 +152,7 @@ async function handleLookup() {
           <input
             v-model="scheduleFilter"
             type="search"
-            class="px-3 py-2 border border-border-warm rounded-[2px] text-[12.5px]"
+            class="px-3 py-2 border border-border-warm rounded-xl text-[12.5px]"
             placeholder="Filter by faculty..."
           />
         </div>

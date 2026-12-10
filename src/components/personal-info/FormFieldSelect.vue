@@ -33,7 +33,7 @@ const emit = defineEmits<{
         :disabled="disabled"
         :aria-invalid="Boolean(errorMessage)"
         :aria-describedby="`${id}-feedback`"
-        class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] bg-white border rounded-[4px] transition-colors focus:outline-none disabled:bg-[#F5F6F8] disabled:text-[#9CA3AF] cursor-pointer"
+        class="w-full appearance-none pl-3.5 pr-9 py-2.5 text-[13.5px] bg-white border rounded-xl transition-colors focus:outline-none disabled:bg-[#F5F6F8] disabled:text-[#9CA3AF] cursor-pointer"
         :class="[
           modelValue ? 'text-[#252525]' : 'text-[#6B7280]',
           errorMessage

@@ -86,7 +86,7 @@ function handleResetForm() {
       class="container-layout grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-10 items-start"
     >
       <!-- 4. Contact Form Card -->
-      <div class="bg-white border border-border-warm p-7 sm:p-9 rounded-[2px]">
+      <div class="bg-white border border-border-warm p-7 sm:p-9 rounded-2xl">
         <span class="eyebrow text-[#781D2B]">SEND AN INQUIRY</span>
         <h2 class="section-title text-[#252525] mb-2">Contact form</h2>
         <p class="text-[13px] text-ink-secondary mb-6">
@@ -98,7 +98,7 @@ function handleResetForm() {
         <!-- Success Alert Banner -->
         <div
           v-if="isSubmittedSuccess"
-          class="bg-[#ebf3ed] border-l-4 border-[#2c5e3b] p-4 mb-6 rounded-[2px] flex items-start justify-between gap-4"
+          class="bg-[#ebf3ed] border-l-4 border-[#2c5e3b] p-4 mb-6 rounded-xl flex items-start justify-between gap-4"
           role="status"
         >
           <div>
@@ -133,7 +133,7 @@ function handleResetForm() {
               v-model="form.fullName"
               type="text"
               placeholder="Enter your full name"
-              class="px-3.5 py-2.5 border rounded-[2px] text-[13.5px] text-[#252525] focus:outline-none transition-colors"
+              class="px-3.5 py-2.5 border rounded-xl text-[13.5px] text-[#252525] focus:outline-none transition-colors"
               :class="
                 errors.fullName
                   ? 'border-[#b91c1c] bg-[#fef2f2]'
@@ -160,7 +160,7 @@ function handleResetForm() {
                 v-model="form.email"
                 type="email"
                 placeholder="name@example.com"
-                class="px-3.5 py-2.5 border rounded-[2px] text-[13.5px] text-[#252525] focus:outline-none transition-colors"
+                class="px-3.5 py-2.5 border rounded-xl text-[13.5px] text-[#252525] focus:outline-none transition-colors"
                 :class="
                   errors.email
                     ? 'border-[#b91c1c] bg-[#fef2f2]'
@@ -185,7 +185,7 @@ function handleResetForm() {
                 v-model="form.phone"
                 type="tel"
                 placeholder="+855 (0) XX XXX XXX"
-                class="px-3.5 py-2.5 border rounded-[2px] text-[13.5px] text-[#252525] focus:outline-none transition-colors"
+                class="px-3.5 py-2.5 border rounded-xl text-[13.5px] text-[#252525] focus:outline-none transition-colors"
                 :class="
                   errors.phone
                     ? 'border-[#b91c1c] bg-[#fef2f2]'
@@ -210,7 +210,7 @@ function handleResetForm() {
             <select
               id="contact-subject"
               v-model="form.subject"
-              class="px-3.5 py-2.5 border rounded-[2px] text-[13.5px] text-[#252525] focus:outline-none transition-colors"
+              class="px-3.5 py-2.5 border rounded-xl text-[13.5px] text-[#252525] focus:outline-none transition-colors"
               :class="
                 errors.subject
                   ? 'border-[#b91c1c] bg-[#fef2f2]'
@@ -241,7 +241,7 @@ function handleResetForm() {
               v-model="form.message"
               rows="4"
               placeholder="Write your question or inquiry details here..."
-              class="px-3.5 py-2.5 border rounded-[2px] text-[13.5px] text-[#252525] focus:outline-none transition-colors resize-y"
+              class="px-3.5 py-2.5 border rounded-xl text-[13.5px] text-[#252525] focus:outline-none transition-colors resize-y"
               :class="
                 errors.message
                   ? 'border-[#b91c1c] bg-[#fef2f2]'
@@ -257,7 +257,7 @@ function handleResetForm() {
           <div class="pt-1 flex items-center justify-between gap-4">
             <button
               type="submit"
-              class="inline-flex items-center gap-2.5 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[13.5px] font-medium px-6 py-3 rounded-[2px] transition-colors cursor-pointer"
+              class="inline-flex items-center gap-2.5 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[13.5px] font-medium px-6 py-3 rounded-xl transition-colors cursor-pointer"
             >
               <span>Send Message</span>
               <span aria-hidden="true">→</span>
@@ -270,7 +270,7 @@ function handleResetForm() {
       </div>
 
       <!-- 6. University Location Card -->
-      <aside class="bg-white border border-border-warm p-7 sm:p-8 rounded-[2px] flex flex-col">
+      <aside class="bg-white border border-border-warm p-7 sm:p-8 rounded-xl flex flex-col">
         <span class="eyebrow text-[#781D2B]">CAMPUS MAP &amp; ACCESS</span>
         <h2 class="section-title text-[#252525] mb-2">University location</h2>
         <p class="text-[13px] text-ink-secondary mb-5">
@@ -280,7 +280,7 @@ function handleResetForm() {
 
         <!-- Embedded Google Map -->
         <div
-          class="border border-border-warm rounded-[2px] overflow-hidden mb-5 bg-[#e9eaee]"
+          class="border border-border-warm rounded-xl overflow-hidden mb-5 bg-[#e9eaee]"
         >
           <iframe
             src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3908.7652965627676!2d104.88816677505392!3d11.568675988632677!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3109519fe4077d69%3A0x20138e822e434660!2sRoyal%20University%20of%20Phnom%20Penh!5e0!3m2!1sen!2skh!4v1794738095891!5m2!1sen!2skh"
@@ -296,7 +296,7 @@ function handleResetForm() {
         </div>
 
         <!-- Address & Directions Button -->
-        <div class="bg-[#F5F6F8] border border-border-warm p-4.5 rounded-[2px] mb-5">
+        <div class="bg-[#F5F6F8] border border-border-warm p-4.5 rounded-xl mb-5">
           <span
             class="block text-[9.5px] font-bold tracking-[0.1em] text-ink-muted uppercase mb-1"
           >
@@ -314,7 +314,7 @@ function handleResetForm() {
           href="https://maps.google.com/?q=Royal+University+of+Phnom+Penh"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center justify-center gap-2 bg-white border border-[#781D2B] text-[#781D2B] hover:bg-[#781D2B] hover:text-white text-[13px] font-semibold px-5 py-2.75 rounded-[2px] transition-colors"
+          class="inline-flex items-center justify-center gap-2 bg-white border border-[#781D2B] text-[#781D2B] hover:bg-[#781D2B] hover:text-white text-[13px] font-semibold px-5 py-2.75 rounded-xl transition-colors"
         >
           <span>Get Directions</span>
           <span aria-hidden="true">→</span>

@@ -19,7 +19,7 @@ const emit = defineEmits<{
     <div
       v-if="draftSavedAt"
       role="status"
-      class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3.5 text-[#166534] text-[13px] flex items-center justify-between gap-3"
+      class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3.5 text-[#166534] text-[13px] flex items-center justify-between gap-3"
     >
       <div class="flex items-center gap-2.5">
         <svg
@@ -50,7 +50,7 @@ const emit = defineEmits<{
     <div
       v-if="stepCompleted"
       role="status"
-      class="bg-[#FDF7F8] border border-[#781D2B] rounded-[4px] px-4 py-3.5 text-[#781D2B] text-[13px] flex items-center gap-2.5"
+      class="bg-[#FDF7F8] border border-[#781D2B] rounded-xl px-4 py-3.5 text-[#781D2B] text-[13px] flex items-center gap-2.5"
     >
       <svg
         width="18"
@@ -79,7 +79,7 @@ const emit = defineEmits<{
     <div
       v-if="!allRequiredUploaded"
       role="status"
-      class="bg-[#FFFBEB] border border-[#FDE68A] rounded-[4px] px-4 py-3.5 text-[#92400E] text-[13px] flex items-start gap-2.5"
+      class="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3.5 text-[#92400E] text-[13px] flex items-start gap-2.5"
     >
       <svg
         width="17"
@@ -110,12 +110,12 @@ const emit = defineEmits<{
 
     <!-- 7. Form Actions Bar -->
     <div
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 sm:px-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-5 sm:px-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
     >
       <!-- Previous Button -->
       <button
         type="button"
-        class="px-4 py-2.5 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+        class="px-4 py-2.5 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
         @click="emit('previous')"
       >
         <svg
@@ -139,7 +139,7 @@ const emit = defineEmits<{
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <button
           type="button"
-          class="px-5 py-2.5 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+          class="px-5 py-2.5 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
           @click="emit('save-draft')"
         >
           <svg
@@ -165,7 +165,7 @@ const emit = defineEmits<{
         <button
           type="button"
           :disabled="!allRequiredUploaded"
-          class="px-6 py-2.5 rounded-[4px] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
+          class="px-6 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
           :class="
             allRequiredUploaded
               ? 'bg-[#781D2B] hover:bg-[#5E1520] text-white cursor-pointer shadow-xs'

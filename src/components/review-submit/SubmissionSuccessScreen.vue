@@ -18,7 +18,7 @@ const emit = defineEmits<{
 <template>
   <section
     aria-labelledby="submission-success-heading"
-    class="bg-white border border-[#E2E4E9] border-t-4 border-t-[#166534] rounded-[4px] p-8 sm:p-12 shadow-[0_6px_24px_rgba(37,37,37,0.05)] max-w-[760px] mx-auto text-center"
+    class="bg-white border border-[#E2E4E9] border-t-4 border-t-[#166534] rounded-2xl p-8 sm:p-12 shadow-[0_6px_24px_rgba(37,37,37,0.05)] max-w-[760px] mx-auto text-center"
   >
     <!-- 12. Success Icon -->
     <div
@@ -41,7 +41,7 @@ const emit = defineEmits<{
     </div>
 
     <span
-      class="inline-block text-[11px] font-bold uppercase tracking-[0.12em] text-[#166534] bg-[#F0FDF4] border border-[#BBF7D0] px-3 py-1 rounded-[3px]"
+      class="inline-block text-[11px] font-bold uppercase tracking-[0.12em] text-[#166534] bg-[#F0FDF4] border border-[#BBF7D0] px-3 py-1 rounded-full"
     >
       OFFICIAL SUBMISSION RECEIPT
     </span>
@@ -62,9 +62,9 @@ const emit = defineEmits<{
 
     <!-- Application Reference Number & Receipt Details Card -->
     <div
-      class="mt-7 p-5 rounded-[4px] bg-[#FAFAFB] border border-[#E2E4E9] text-left grid grid-cols-1 sm:grid-cols-2 gap-4"
+      class="mt-7 p-5 rounded-xl bg-[#FAFAFB] border border-[#E2E4E9] text-left grid grid-cols-1 sm:grid-cols-2 gap-4"
     >
-      <div class="p-3.5 bg-white rounded-[4px] border border-[#E5E7EB]">
+      <div class="p-3.5 bg-white rounded-xl border border-[#E5E7EB]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Application Reference Number
         </span>
@@ -73,7 +73,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="p-3.5 bg-white rounded-[4px] border border-[#E5E7EB]">
+      <div class="p-3.5 bg-white rounded-xl border border-[#E5E7EB]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Submission Date &amp; Status
         </span>
@@ -82,7 +82,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="p-3.5 bg-white rounded-[4px] border border-[#E5E7EB]">
+      <div class="p-3.5 bg-white rounded-xl border border-[#E5E7EB]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Applicant Name &amp; Intake
         </span>
@@ -91,7 +91,7 @@ const emit = defineEmits<{
         </p>
       </div>
 
-      <div class="p-3.5 bg-white rounded-[4px] border border-[#E5E7EB]">
+      <div class="p-3.5 bg-white rounded-xl border border-[#E5E7EB]">
         <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
           Selected Program
         </span>
@@ -105,7 +105,7 @@ const emit = defineEmits<{
     <div class="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3.5">
       <button
         type="button"
-        class="w-full sm:w-auto px-6 py-2.75 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
+        class="w-full sm:w-auto px-6 py-2.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer shadow-xs"
         @click="emit('view-application-status')"
       >
         <svg
@@ -128,7 +128,7 @@ const emit = defineEmits<{
 
       <button
         type="button"
-        class="w-full sm:w-auto px-6 py-2.75 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+        class="w-full sm:w-auto px-6 py-2.75 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
         @click="emit('return-dashboard')"
       >
         <svg

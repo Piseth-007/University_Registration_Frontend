@@ -26,11 +26,11 @@ const showTermsModal = ref(false)
     <!-- 9. Declaration Section Card -->
     <section
       aria-labelledby="declaration-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div class="flex items-start gap-3 pb-4 mb-5 border-b border-[#EBECEF]">
         <div
-          class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+          class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide ShieldCheck Icon -->
@@ -66,7 +66,7 @@ const showTermsModal = ref(false)
       <div class="space-y-3.5">
         <!-- Required Checkbox 1 -->
         <label
-          class="flex items-start gap-3 p-3.5 rounded-[4px] border transition-colors cursor-pointer select-none"
+          class="flex items-start gap-3 p-3.5 rounded-xl border transition-colors cursor-pointer select-none"
           :class="
             confirmAccurate
               ? 'bg-[#FDF7F8] border-[#781D2B]'
@@ -76,7 +76,7 @@ const showTermsModal = ref(false)
           <input
             :checked="confirmAccurate"
             type="checkbox"
-            class="mt-0.5 w-4.5 h-4.5 accent-[#781D2B] rounded-[2px] cursor-pointer shrink-0"
+            class="mt-0.5 w-4.5 h-4.5 accent-[#781D2B] rounded cursor-pointer shrink-0"
             @change="emit('update:confirmAccurate', ($event.target as HTMLInputElement).checked)"
           />
           <span class="text-[13.5px] text-[#252525] leading-relaxed">
@@ -87,7 +87,7 @@ const showTermsModal = ref(false)
 
         <!-- Required Checkbox 2 -->
         <label
-          class="flex items-start gap-3 p-3.5 rounded-[4px] border transition-colors cursor-pointer select-none"
+          class="flex items-start gap-3 p-3.5 rounded-xl border transition-colors cursor-pointer select-none"
           :class="
             agreeTerms
               ? 'bg-[#FDF7F8] border-[#781D2B]'
@@ -97,7 +97,7 @@ const showTermsModal = ref(false)
           <input
             :checked="agreeTerms"
             type="checkbox"
-            class="mt-0.5 w-4.5 h-4.5 accent-[#781D2B] rounded-[2px] cursor-pointer shrink-0"
+            class="mt-0.5 w-4.5 h-4.5 accent-[#781D2B] rounded cursor-pointer shrink-0"
             @change="emit('update:agreeTerms', ($event.target as HTMLInputElement).checked)"
           />
           <span class="text-[13.5px] text-[#252525] leading-relaxed">
@@ -119,7 +119,7 @@ const showTermsModal = ref(false)
     <div
       v-if="draftSavedAt"
       role="status"
-      class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3.5 text-[#166534] text-[13px] flex items-center gap-2.5"
+      class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3.5 text-[#166534] text-[13px] flex items-center gap-2.5"
     >
       <svg
         width="18"
@@ -148,7 +148,7 @@ const showTermsModal = ref(false)
     <div
       v-if="!canSubmit"
       role="status"
-      class="bg-[#FFFBEB] border border-[#FDE68A] rounded-[4px] px-4 py-3.5 text-[#92400E] text-[13px] flex items-start gap-2.5"
+      class="bg-[#FFFBEB] border border-[#FDE68A] rounded-xl px-4 py-3.5 text-[#92400E] text-[13px] flex items-start gap-2.5"
     >
       <svg
         width="17"
@@ -185,12 +185,12 @@ const showTermsModal = ref(false)
 
     <!-- 10. Submission Actions Card -->
     <div
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 sm:px-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-5 sm:px-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3"
     >
       <!-- Previous Button -->
       <button
         type="button"
-        class="px-4 py-2.5 rounded-[4px] border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+        class="px-4 py-2.5 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F5F6F8] text-[#252525] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
         @click="emit('previous')"
       >
         <svg
@@ -214,7 +214,7 @@ const showTermsModal = ref(false)
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
         <button
           type="button"
-          class="px-5 py-2.5 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+          class="px-5 py-2.5 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
           @click="emit('save-draft')"
         >
           <svg
@@ -240,7 +240,7 @@ const showTermsModal = ref(false)
         <button
           type="button"
           :disabled="!canSubmit"
-          class="px-6 py-2.5 rounded-[4px] text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
+          class="px-6 py-2.5 rounded-xl text-[13.5px] font-semibold transition-colors inline-flex items-center justify-center gap-2"
           :class="
             canSubmit
               ? 'bg-[#781D2B] hover:bg-[#5E1520] text-white cursor-pointer shadow-xs'
@@ -277,7 +277,7 @@ const showTermsModal = ref(false)
       class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
       @click.self="showTermsModal = false"
     >
-      <div class="bg-white border border-[#E2E4E9] rounded-[4px] shadow-xl max-w-[600px] w-full overflow-hidden">
+      <div class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[600px] w-full overflow-hidden">
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="terms-modal-heading" class="text-[16px] font-bold">
             University Application Terms &amp; Conditions
@@ -326,7 +326,7 @@ const showTermsModal = ref(false)
         <div class="px-6 py-3.5 bg-[#FAFAFB] border-t border-[#E2E4E9] flex justify-end gap-2">
           <button
             type="button"
-            class="px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold cursor-pointer"
+            class="px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold cursor-pointer"
             @click="
               emit('update:agreeTerms', true);
               showTermsModal = false

@@ -49,7 +49,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
 <template>
   <section
     aria-labelledby="notification-list-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
   >
     <!-- 4. Category Filters & Search Input -->
     <div class="space-y-4 pb-5 border-b border-[#EBECEF]">
@@ -85,7 +85,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
             type="search"
             placeholder="Search notifications..."
             aria-label="Search notifications"
-            class="w-full h-9 pl-9 pr-3 text-[13px] bg-[#F5F6F8] border border-[#E2E4E9] rounded-[4px] text-[#252525] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:border-[#781D2B]"
+            class="w-full h-9 pl-9 pr-3 text-[13px] bg-[#F5F6F8] border border-[#E2E4E9] rounded-xl text-[#252525] placeholder:text-[#6B7280] focus:outline-none focus:bg-white focus:border-[#781D2B]"
             @input="emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
           />
         </div>
@@ -103,7 +103,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
           type="button"
           role="tab"
           :aria-selected="activeCategory === tab"
-          class="px-3 py-1.5 rounded-[4px] text-[12px] font-semibold transition-colors cursor-pointer"
+          class="px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
           :class="
             activeCategory === tab
               ? 'bg-[#781D2B] text-white shadow-2xs'
@@ -119,7 +119,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
     <!-- 8. Empty State ("No Notifications Yet") -->
     <div
       v-if="isEmptyDemo || notifications.length === 0"
-      class="py-12 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+      class="py-12 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
     >
       <div
         class="w-14 h-14 mx-auto rounded-full bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center"
@@ -146,7 +146,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
           v-if="inlineEditEnabled"
           :value="emptyHeading"
           type="text"
-          class="w-full text-center px-2.5 py-1 text-[19px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+          class="w-full text-center px-2.5 py-1 text-[19px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
           @input="emit('update:emptyHeading', ($event.target as HTMLInputElement).value)"
         />
         <h3 v-else class="text-[20px] font-bold text-[#252525]">
@@ -157,7 +157,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
           v-if="inlineEditEnabled"
           :value="emptyMessage"
           type="text"
-          class="w-full mt-2 text-center px-2.5 py-1 text-[13.5px] text-[#555555] bg-white border border-[#781D2B] rounded-[3px]"
+          class="w-full mt-2 text-center px-2.5 py-1 text-[13.5px] text-[#555555] bg-white border border-[#781D2B] rounded-xl"
           @input="emit('update:emptyMessage', ($event.target as HTMLInputElement).value)"
         />
         <p v-else class="text-[14px] text-[#555555] mt-1.5">
@@ -167,7 +167,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
 
       <button
         type="button"
-        class="mt-5 px-4 py-2 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
+        class="mt-5 px-4 py-2 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer"
         @click="emit('restore-samples')"
       >
         Restore Sample Notifications
@@ -177,7 +177,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
     <!-- Filtered Search Empty State -->
     <div
       v-else-if="filteredNotifications.length === 0"
-      class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px]"
+      class="py-10 px-6 text-center bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl"
     >
       <p class="text-[14px] font-semibold text-[#252525]">
         No notifications match your current category or search filter.
@@ -199,7 +199,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
       <li
         v-for="item in filteredNotifications"
         :key="item.id"
-        class="rounded-[4px] border p-4 sm:p-5 transition-all"
+        class="rounded-xl border p-4 sm:p-5 transition-all"
         :class="[
           item.unread
             ? 'bg-[#FDFBFC] border-[#EBCFD4] border-l-4 border-l-[#781D2B] shadow-2xs'
@@ -212,7 +212,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
           <div class="flex items-start gap-3.5 min-w-0 flex-1">
             <!-- Category Icon Box -->
             <div
-              class="w-10 h-10 rounded-[4px] border flex items-center justify-center shrink-0 mt-0.5"
+              class="w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 mt-0.5"
               :class="
                 item.unread
                   ? 'bg-[#781D2B] border-[#781D2B] text-white'
@@ -310,7 +310,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="flex flex-wrap items-center gap-2">
                   <span
-                    class="px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.06em] border"
+                    class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em] border"
                     :class="categoryBadgeClass(item.category)"
                   >
                     {{ item.category }}
@@ -319,14 +319,14 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                   <!-- Read or Unread Indicator -->
                   <span
                     v-if="item.unread"
-                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-[3px] text-[10.5px] font-bold bg-[#781D2B] text-white"
+                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#781D2B] text-white"
                   >
                     <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
                     Unread
                   </span>
                   <span
                     v-else
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-[3px] text-[10.5px] font-semibold bg-[#F3F4F6] text-[#6B7280]"
+                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F3F4F6] text-[#6B7280]"
                   >
                     Read
                   </span>
@@ -342,7 +342,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                 v-if="inlineEditEnabled"
                 v-model="item.title"
                 type="text"
-                class="w-full mt-2 px-2 py-1 text-[14px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+                class="w-full mt-2 px-2 py-1 text-[14px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
               />
               <h3
                 v-else
@@ -357,7 +357,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                 v-if="inlineEditEnabled"
                 v-model="item.shortDescription"
                 rows="2"
-                class="w-full mt-1.5 px-2 py-1 text-[12.5px] text-[#555555] bg-white border border-[#781D2B] rounded-[3px]"
+                class="w-full mt-1.5 px-2 py-1 text-[12.5px] text-[#555555] bg-white border border-[#781D2B] rounded-xl"
               ></textarea>
               <p v-else class="text-[13px] text-[#555555] mt-1 leading-relaxed">
                 {{ item.shortDescription }}
@@ -369,7 +369,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                   <!-- View Details Button -->
                   <button
                     type="button"
-                    class="px-3 py-1.5 rounded-[3px] text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
+                    class="px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer"
                     :class="
                       selectedNotificationId === item.id
                         ? 'bg-[#781D2B] text-white'
@@ -396,7 +396,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                   <!-- Mark as Read / Unread Button -->
                   <button
                     type="button"
-                    class="px-3 py-1.5 rounded-[3px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
+                    class="px-3 py-1.5 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[12px] font-semibold transition-colors cursor-pointer"
                     @click="emit('toggle-read', item.id)"
                   >
                     {{ item.unread ? 'Mark as Read' : 'Mark as Unread' }}
@@ -406,7 +406,7 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                 <!-- Delete Button -->
                 <button
                   type="button"
-                  class="px-2.5 py-1.5 rounded-[3px] text-[12px] font-semibold text-[#991B1B] hover:bg-[#FEF2F2] transition-colors inline-flex items-center gap-1 cursor-pointer"
+                  class="px-2.5 py-1.5 rounded-xl text-[12px] font-semibold text-[#991B1B] hover:bg-[#FEF2F2] transition-colors inline-flex items-center gap-1 cursor-pointer"
                   @click="emit('request-delete', item)"
                 >
                   <!-- Lucide Trash2 Icon -->

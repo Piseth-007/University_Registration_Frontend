@@ -34,7 +34,7 @@ const emit = defineEmits<{
         <article
           v-for="fac in faculties"
           :key="fac.id"
-          class="bg-white border transition-all flex flex-col overflow-hidden rounded-[2px]"
+          class="bg-white border transition-all flex flex-col overflow-hidden rounded-2xl"
           :class="
             selectedFacultyId === fac.id
               ? 'border-[#781D2B] shadow-[0_8px_24px_rgba(120,29,43,0.1)]'
@@ -51,7 +51,7 @@ const emit = defineEmits<{
               class="w-full h-full object-cover block"
             />
             <span
-              class="absolute top-3 right-3 bg-white/95 text-[#781D2B] text-[10px] font-bold tracking-[0.06em] px-2.5 py-1 rounded-[2px] shadow-xs"
+              class="absolute top-3 right-3 bg-white/95 text-[#781D2B] text-[10px] font-bold tracking-[0.06em] px-2.5 py-1 rounded-full shadow-xs"
             >
               {{ fac.programCountPlaceholder }}
             </span>
@@ -69,7 +69,7 @@ const emit = defineEmits<{
             <div class="pt-3 border-t border-border-warm flex items-center justify-between">
               <button
                 type="button"
-                class="inline-flex items-center gap-2 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[12px] font-medium px-4 py-2 rounded-[2px] transition-colors cursor-pointer"
+                class="inline-flex items-center gap-2 bg-[#781D2B] hover:bg-[#5c121d] text-white text-[12px] font-medium px-4 py-2 rounded-xl transition-colors cursor-pointer"
                 @click="emit('selectFaculty', fac.id)"
               >
                 <span>View Programs</span>

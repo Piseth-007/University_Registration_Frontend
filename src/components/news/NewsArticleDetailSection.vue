@@ -28,7 +28,7 @@ const emit = defineEmits<{
         </button>
 
         <span
-          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-[2px]"
+          class="text-[11px] font-medium text-ink-muted bg-[#F5F6F8] border border-border-warm px-3 py-1 rounded-full"
         >
           News Article Details View
         </span>
@@ -41,7 +41,7 @@ const emit = defineEmits<{
           <!-- Meta & Category -->
           <div class="flex flex-wrap items-center gap-3 mb-3.5">
             <span
-              class="bg-[#781D2B] text-white text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-1 rounded-[2px]"
+              class="bg-[#781D2B] text-white text-[10px] font-bold tracking-[0.09em] uppercase px-2.5 py-1 rounded-full"
             >
               {{ article.category }}
             </span>
@@ -72,7 +72,7 @@ const emit = defineEmits<{
 
           <!-- Main Article Photograph -->
           <figure class="mb-8">
-            <div class="aspect-video overflow-hidden rounded-[2px] border border-border-warm bg-[#e5e0d8]">
+            <div class="aspect-video overflow-hidden rounded-xl border border-border-warm bg-[#e5e0d8]">
               <img
                 :src="article.image"
                 :alt="article.title"
@@ -102,7 +102,7 @@ const emit = defineEmits<{
           <!-- Optional Key Points Box -->
           <div
             v-if="article.keyPoints && article.keyPoints.length > 0"
-            class="mt-7 bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px]"
+            class="mt-7 bg-[#F5F6F8] border border-border-warm p-6 rounded-xl"
           >
             <h3
               class="text-[12px] font-bold tracking-[0.09em] text-[#781D2B] uppercase mb-3"
@@ -146,7 +146,7 @@ const emit = defineEmits<{
         </article>
 
         <!-- Right Sidebar: Related Articles -->
-        <aside class="bg-[#F5F6F8] border border-border-warm p-6 rounded-[2px]">
+        <aside class="bg-[#F5F6F8] border border-border-warm p-6 rounded-xl">
           <span
             class="block text-[10px] font-bold tracking-[0.12em] text-[#781D2B] uppercase mb-1"
           >
@@ -160,7 +160,7 @@ const emit = defineEmits<{
             <article
               v-for="rel in relatedArticles"
               :key="rel.id"
-              class="bg-white border border-border-warm rounded-[2px] overflow-hidden hover:border-[#781D2B] transition-colors"
+              class="bg-white border border-border-warm rounded-2xl overflow-hidden hover:border-[#781D2B] transition-colors"
             >
               <div class="aspect-video overflow-hidden bg-[#e5e0d8]">
                 <img

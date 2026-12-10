@@ -262,7 +262,7 @@ async function handleRestoreSampleTickets() {
 
 <template>
   <div class="bg-[#F5F6F8] text-[#252525] py-8">
-    <main class="container-layout space-y-6">
+    <main class="max-w-5xl mx-auto px-4 sm:px-6 space-y-5">
         <!-- 3, 4 & 5. Page Header + Search Help Center + FAQ Section -->
         <HelpSearchAndFaqSection
           v-model:page-title="pageTitle"

@@ -94,9 +94,9 @@ defineProps<{
         </div>
 
         <!-- Right: Results Portal Card -->
-        <aside class="bg-card-warm border border-border-warm p-7 rounded-[2px]">
+        <aside class="bg-card-warm border border-border-warm p-7 rounded-xl">
           <span
-            class="inline-block bg-[#ebe4da] text-crimson text-[9.5px] font-bold tracking-[0.1em] px-2.25 py-1 rounded-[2px] mb-3.5"
+            class="inline-block bg-[#ebe4da] text-crimson text-[9.5px] font-bold tracking-[0.1em] px-2.25 py-1 rounded-xl mb-3.5"
           >
             RESULTS PORTAL
           </span>

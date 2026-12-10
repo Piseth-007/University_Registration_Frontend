@@ -38,7 +38,7 @@ defineProps<{
             @click.prevent
           >
             <div
-              class="w-[46px] h-[48px] bg-warm border border-border-warm flex flex-col items-center justify-center shrink-0 rounded-[2px]"
+              class="w-[46px] h-[48px] bg-warm border border-border-warm flex flex-col items-center justify-center shrink-0 rounded-xl"
             >
               <span class="font-serif text-[16px] font-bold text-crimson leading-none">
                 {{ item.day }}
@@ -67,7 +67,7 @@ defineProps<{
         </div>
 
         <!-- Key Dates Sidebar Card -->
-        <aside class="bg-card-warm border border-border-warm p-6 rounded-[2px]">
+        <aside class="bg-card-warm border border-border-warm p-6 rounded-xl">
           <h3 class="font-serif text-[17px] font-semibold text-crimson mb-4.5">
             2026–2027 Key Dates
           </h3>

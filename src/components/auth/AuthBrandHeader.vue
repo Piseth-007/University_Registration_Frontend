@@ -21,12 +21,12 @@ const screenTabs: Array<{ mode: AuthScreenMode; step: string; label: string }> =
 <template>
   <div class="w-full mb-8">
     <div
-      class="bg-white border border-[#E2E4E9] rounded-[2px] px-5 py-3.5 shadow-[0_1px_3px_rgba(37,37,37,0.04)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+      class="bg-white border border-[#E2E4E9] rounded-2xl px-5 py-3.5 shadow-[0_1px_3px_rgba(37,37,37,0.04)] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
     >
       <!-- Institutional Identity Summary -->
       <div class="flex items-center gap-3">
         <div
-          class="w-9 h-9 rounded-[2px] bg-[#781D2B] text-white flex items-center justify-center shrink-0"
+          class="w-9 h-9 rounded-xl bg-[#781D2B] text-white flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
           <!-- Lucide GraduationCap icon -->
@@ -58,7 +58,7 @@ const screenTabs: Array<{ mode: AuthScreenMode; step: string; label: string }> =
       <!-- Screen Switcher Pills + Validation Preview Toggle -->
       <div class="flex flex-wrap items-center gap-2">
         <div
-          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[2px] border border-[#E2E4E9]"
+          class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-lg border border-[#E2E4E9]"
           role="tablist"
           aria-label="Authentication Screens"
         >
@@ -68,7 +68,7 @@ const screenTabs: Array<{ mode: AuthScreenMode; step: string; label: string }> =
             type="button"
             role="tab"
             :aria-selected="activeScreen === tab.mode"
-            class="px-3 py-1.5 text-[12px] font-medium rounded-[2px] transition-colors cursor-pointer flex items-center gap-1.5"
+            class="px-3 py-1.5 text-[12px] font-medium rounded-xl transition-colors cursor-pointer flex items-center gap-1.5"
             :class="
               activeScreen === tab.mode
                 ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
@@ -77,7 +77,7 @@ const screenTabs: Array<{ mode: AuthScreenMode; step: string; label: string }> =
             @click="emit('select-screen', tab.mode)"
           >
             <span
-              class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-[2px]"
+              class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded-full"
               :class="
                 activeScreen === tab.mode
                   ? 'bg-white/20 text-white'

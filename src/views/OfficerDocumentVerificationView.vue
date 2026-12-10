@@ -273,48 +273,48 @@ function handleSelectNav(id: OfficerNavId) {
         <div
           v-if="actionToast"
           role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3 text-[13px] text-[#166534] font-semibold"
+          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 text-[13px] text-[#166534] font-semibold"
         >
           {{ actionToast }}
         </div>
 
         <!-- 4 Summary Cards -->
         <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Faculty Documents</span>
             <p class="text-[26px] font-bold text-[#781D2B] mt-1">{{ summaryStats.total }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Pending Verification</span>
             <p class="text-[26px] font-bold text-[#B45309] mt-1">{{ summaryStats.pending }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Verified</span>
             <p class="text-[26px] font-bold text-[#166534] mt-1">{{ summaryStats.verified }}</p>
           </div>
-          <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4">
+          <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4">
             <span class="text-[11px] font-bold uppercase text-[#6B7280]">Rejected / Replacement</span>
             <p class="text-[26px] font-bold text-[#B91C1C] mt-1">{{ summaryStats.flagged }}</p>
           </div>
         </div>
 
         <!-- Filters -->
-        <div class="bg-white border border-[#E2E4E9] rounded-[4px] p-4 flex flex-wrap items-center gap-3">
+        <div class="bg-white border border-[#E2E4E9] rounded-2xl p-4 flex flex-wrap items-center gap-3">
           <input
             v-model="searchQuery"
             type="search"
             placeholder="Search application ID, student, or filename..."
-            class="flex-1 min-w-[220px] px-3 py-2 text-[13px] bg-[#F9FAFB] border border-[#D1D5DB] rounded-[3px]"
+            class="flex-1 min-w-[220px] px-3 py-2 text-[13px] bg-[#F9FAFB] border border-[#D1D5DB] rounded-xl"
           />
           <select
             v-model="statusFilter"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-[3px]"
+            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
           >
             <option v-for="st in docStatusFilterOptions" :key="st" :value="st">{{ st }}</option>
           </select>
           <select
             v-model="typeFilter"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-[3px]"
+            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
           >
             <option v-for="tp in docTypeFilterOptions" :key="tp" :value="tp">{{ tp }}</option>
           </select>
@@ -323,7 +323,7 @@ function handleSelectNav(id: OfficerNavId) {
         <!-- Split Workspace: Document List + Verification Panel -->
         <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
           <!-- Left: Document Table -->
-          <div class="xl:col-span-7 bg-white border border-[#E2E4E9] rounded-[4px] overflow-hidden">
+          <div class="xl:col-span-7 bg-white border border-[#E2E4E9] rounded-2xl overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left text-[13px]">
                 <thead class="bg-[#F5F6F8] text-[#555555] text-[11.5px] uppercase border-b border-[#E2E4E9]">
@@ -357,7 +357,7 @@ function handleSelectNav(id: OfficerNavId) {
                     <td class="px-4 py-3 text-[#6B7280] whitespace-nowrap">{{ doc.uploadDate }}</td>
                     <td class="px-4 py-3">
                       <span
-                        class="px-2 py-0.5 rounded-[3px] text-[11px] font-semibold whitespace-nowrap"
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap"
                         :class="
                           doc.status === 'Verified'
                             ? 'bg-[#F0FDF4] text-[#166534]'
@@ -381,7 +381,7 @@ function handleSelectNav(id: OfficerNavId) {
           </div>
 
           <!-- Right: Inspection & Action Panel -->
-          <div class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-[4px] p-5 space-y-4">
+          <div class="xl:col-span-5 bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-4">
             <template v-if="selectedDoc">
               <div class="pb-3 border-b border-[#EBECEF]">
                 <span class="text-[10.5px] font-bold uppercase tracking-wider text-[#781D2B]">
@@ -396,8 +396,8 @@ function handleSelectNav(id: OfficerNavId) {
               </div>
 
               <!-- Document Preview Box -->
-              <div class="bg-[#F9FAFB] border border-dashed border-[#D1D5DB] rounded-[4px] p-6 text-center space-y-2">
-                <span class="inline-block px-2.5 py-1 rounded-[3px] bg-[#781D2B] text-white text-[11px] font-bold">
+              <div class="bg-[#F9FAFB] border border-dashed border-[#D1D5DB] rounded-xl p-6 text-center space-y-2">
+                <span class="inline-block px-2.5 py-1 rounded-full bg-[#781D2B] text-white text-[11px] font-bold">
                   {{ selectedDoc.fileType }}
                 </span>
                 <p class="text-[13px] font-semibold text-[#252525]">{{ selectedDoc.fileName }}</p>
@@ -416,7 +416,7 @@ function handleSelectNav(id: OfficerNavId) {
                     v-for="tpl in quickRemarks"
                     :key="tpl"
                     type="button"
-                    class="text-[11px] px-2 py-1 rounded-[3px] bg-[#F5F6F8] hover:bg-[#FDF2F4] text-[#555555] hover:text-[#781D2B] border border-[#E2E4E9] cursor-pointer"
+                    class="text-[11px] px-2 py-1 rounded-xl bg-[#F5F6F8] hover:bg-[#FDF2F4] text-[#555555] hover:text-[#781D2B] border border-[#E2E4E9] cursor-pointer"
                     @click="reviewNote = tpl"
                   >
                     + {{ tpl.slice(0, 34) }}...
@@ -426,7 +426,7 @@ function handleSelectNav(id: OfficerNavId) {
                   v-model="reviewNote"
                   rows="3"
                   placeholder="Enter feedback visible to the student if replacement or rejection is needed..."
-                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-[3px] focus:outline-none focus:border-[#781D2B]"
+                  class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl focus:outline-none focus:border-[#781D2B]"
                 ></textarea>
               </div>
 
@@ -434,21 +434,21 @@ function handleSelectNav(id: OfficerNavId) {
               <div class="grid grid-cols-3 gap-2 pt-1">
                 <button
                   type="button"
-                  class="py-2 px-3 bg-[#166534] hover:bg-[#14532D] text-white text-[12.5px] font-semibold rounded-[3px] cursor-pointer"
+                  class="py-2 px-3 bg-[#166534] hover:bg-[#14532D] text-white text-[12.5px] font-semibold rounded-xl cursor-pointer"
                   @click="applyDocDecision('Verified')"
                 >
                   Verify
                 </button>
                 <button
                   type="button"
-                  class="py-2 px-3 bg-[#D97706] hover:bg-[#B45309] text-white text-[12.5px] font-semibold rounded-[3px] cursor-pointer"
+                  class="py-2 px-3 bg-[#D97706] hover:bg-[#B45309] text-white text-[12.5px] font-semibold rounded-xl cursor-pointer"
                   @click="applyDocDecision('Needs Replacement')"
                 >
                   Re-upload
                 </button>
                 <button
                   type="button"
-                  class="py-2 px-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[12.5px] font-semibold rounded-[3px] cursor-pointer"
+                  class="py-2 px-3 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[12.5px] font-semibold rounded-xl cursor-pointer"
                   @click="applyDocDecision('Rejected')"
                 >
                   Reject
@@ -461,7 +461,7 @@ function handleSelectNav(id: OfficerNavId) {
                   Verification Trail
                 </span>
                 <ul class="space-y-2 text-[12px]">
-                  <li v-for="h in selectedDoc.history" :key="h.id" class="p-2.5 bg-[#FAFAFB] border border-[#EBECEF] rounded-[3px]">
+                  <li v-for="h in selectedDoc.history" :key="h.id" class="p-2.5 bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
                     <p class="font-semibold text-[#252525]">{{ h.action }}</p>
                     <p class="text-[#6B7280]">{{ h.officerName }} • {{ h.dateTime }}</p>
                     <p v-if="h.comment" class="text-[#555555] mt-1">{{ h.comment }}</p>

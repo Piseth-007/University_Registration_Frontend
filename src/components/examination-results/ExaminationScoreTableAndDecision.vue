@@ -40,14 +40,14 @@ function gradePillClass(grade: string): string {
     <!-- 4. Examination Score Table Card -->
     <section
       aria-labelledby="examination-score-table-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-4 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide Table / BarChart3 Icon -->
@@ -78,7 +78,7 @@ function gradePillClass(grade: string): string {
         </div>
 
         <span
-          class="self-start sm:self-center px-2.5 py-1 rounded-[3px] text-[11px] font-semibold bg-[#F5F6F8] text-[#555555] border border-[#E2E4E9]"
+          class="self-start sm:self-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-[#F5F6F8] text-[#555555] border border-[#E2E4E9]"
         >
           Sample Examination Scores
         </span>
@@ -110,7 +110,7 @@ function gradePillClass(grade: string): string {
                   v-if="inlineEditEnabled"
                   v-model="row.subjectName"
                   type="text"
-                  class="w-full max-w-[240px] px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+                  class="w-full max-w-[240px] px-2 py-1 text-[13.5px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
                 />
                 <div v-else>
                   <span class="font-bold text-[#252525]">{{ row.subjectName }}</span>
@@ -128,7 +128,7 @@ function gradePillClass(grade: string): string {
                   type="number"
                   min="0"
                   :max="row.maximumScore"
-                  class="w-20 mx-auto text-center px-2 py-1 text-[13.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-[3px]"
+                  class="w-20 mx-auto text-center px-2 py-1 text-[13.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-xl"
                 />
                 <span v-else class="font-bold text-[#252525] text-[14.5px]">
                   {{ pageData.decision.state === 'Pending' ? 'Pending' : row.obtainedScore }}
@@ -142,7 +142,7 @@ function gradePillClass(grade: string): string {
                   v-model.number="row.maximumScore"
                   type="number"
                   min="1"
-                  class="w-20 mx-auto text-center px-2 py-1 text-[13.5px] font-semibold text-[#555555] bg-white border border-[#781D2B] rounded-[3px]"
+                  class="w-20 mx-auto text-center px-2 py-1 text-[13.5px] font-semibold text-[#555555] bg-white border border-[#781D2B] rounded-xl"
                 />
                 <span v-else>{{ row.maximumScore }}</span>
               </td>
@@ -153,11 +153,11 @@ function gradePillClass(grade: string): string {
                   v-if="inlineEditEnabled"
                   v-model="row.grade"
                   type="text"
-                  class="w-16 ml-auto text-center px-2 py-1 text-[13px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+                  class="w-16 ml-auto text-center px-2 py-1 text-[13px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
                 />
                 <span
                   v-else
-                  class="inline-flex items-center justify-center min-w-[38px] px-2.5 py-0.5 rounded-[3px] text-[12px] font-bold border"
+                  class="inline-flex items-center justify-center min-w-[38px] px-2.5 py-0.5 rounded-full text-[12px] font-bold border"
                   :class="
                     pageData.decision.state === 'Pending'
                       ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
@@ -195,11 +195,11 @@ function gradePillClass(grade: string): string {
                   v-if="inlineEditEnabled"
                   v-model="pageData.overallGradeLabel"
                   type="text"
-                  class="w-full max-w-[220px] ml-auto px-2 py-1 text-[12.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-[3px]"
+                  class="w-full max-w-[220px] ml-auto px-2 py-1 text-[12.5px] font-bold text-[#781D2B] bg-white border border-[#781D2B] rounded-xl"
                 />
                 <span
                   v-else
-                  class="inline-block px-3 py-1 rounded-[3px] bg-[#781D2B] text-white text-[12px] font-bold"
+                  class="inline-block px-3 py-1 rounded-full bg-[#781D2B] text-white text-[12px] font-bold"
                 >
                   {{ pageData.overallGradeLabel }}
                 </span>
@@ -213,7 +213,7 @@ function gradePillClass(grade: string): string {
     <!-- 5. Prominent Admission Decision Card -->
     <section
       aria-labelledby="admission-decision-heading"
-      class="bg-white border rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
       :class="
         pageData.decision.state === 'Accepted'
           ? 'border-[#BBF7D0] border-l-4 border-l-[#166534]'
@@ -237,13 +237,13 @@ function gradePillClass(grade: string): string {
 
         <!-- Separate Visual State Switcher for Admission Decision -->
         <div
-          class="inline-flex bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] self-start sm:self-center gap-1"
+          class="inline-flex bg-[#F5F6F8] p-1 rounded-lg border border-[#E2E4E9] self-start sm:self-center gap-1"
         >
           <button
             v-for="stateOption in (['Accepted', 'Pending', 'Not Accepted'] as AdmissionDecisionState[])"
             :key="stateOption"
             type="button"
-            class="px-2.5 py-1 text-[11.5px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+            class="px-2.5 py-1 text-[11.5px] font-semibold rounded-xl transition-colors cursor-pointer"
             :class="
               pageData.decision.state === stateOption
                 ? 'bg-[#781D2B] text-white'
@@ -258,7 +258,7 @@ function gradePillClass(grade: string): string {
 
       <!-- STATE A: ACCEPTED -->
       <div v-if="pageData.decision.state === 'Accepted'" class="space-y-5">
-        <div class="p-5 rounded-[4px] bg-[#F0FDF4] border border-[#BBF7D0] flex items-start gap-4">
+        <div class="p-5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-start gap-4">
           <div
             class="w-11 h-11 rounded-full bg-[#166534] text-white flex items-center justify-center shrink-0 mt-0.5"
             aria-hidden="true"
@@ -281,7 +281,7 @@ function gradePillClass(grade: string): string {
 
           <div class="min-w-0 flex-1">
             <span
-              class="inline-block px-2.5 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#166534] text-white"
+              class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#166534] text-white"
             >
               Accepted for Admission
             </span>
@@ -290,7 +290,7 @@ function gradePillClass(grade: string): string {
               v-if="inlineEditEnabled"
               v-model="pageData.decision.acceptedHeading"
               type="text"
-              class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#14532D] bg-white border border-[#166534] rounded-[3px]"
+              class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#14532D] bg-white border border-[#166534] rounded-xl"
             />
             <h3 v-else class="text-[17px] font-bold text-[#14532D] mt-2 leading-snug">
               {{ pageData.decision.acceptedHeading }}
@@ -300,7 +300,7 @@ function gradePillClass(grade: string): string {
               v-if="inlineEditEnabled"
               v-model="pageData.decision.acceptedMessage"
               rows="3"
-              class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#166534] bg-white border border-[#166534] rounded-[3px]"
+              class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#166534] bg-white border border-[#166534] rounded-xl"
             ></textarea>
             <p v-else class="text-[13.5px] text-[#166534] mt-1.5 leading-relaxed">
               {{ pageData.decision.acceptedMessage }}
@@ -309,7 +309,7 @@ function gradePillClass(grade: string): string {
         </div>
 
         <!-- Next-Step Instructions for Accepted Students -->
-        <div class="p-5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <h4 class="text-[13.5px] font-bold uppercase tracking-[0.06em] text-[#252525] mb-3">
             Required Next Steps for Enrollment Confirmation
           </h4>
@@ -328,7 +328,7 @@ function gradePillClass(grade: string): string {
                 v-if="inlineEditEnabled"
                 v-model="pageData.decision.acceptedNextSteps[idx]"
                 type="text"
-                class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+                class="w-full px-2.5 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
               />
               <span v-else class="leading-relaxed">{{ stepText }}</span>
             </li>
@@ -339,7 +339,7 @@ function gradePillClass(grade: string): string {
       <!-- STATE B: PENDING -->
       <div
         v-else-if="pageData.decision.state === 'Pending'"
-        class="p-5 rounded-[4px] bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-4"
+        class="p-5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex items-start gap-4"
       >
         <div
           class="w-11 h-11 rounded-full bg-[#D97706] text-white flex items-center justify-center shrink-0 mt-0.5"
@@ -363,7 +363,7 @@ function gradePillClass(grade: string): string {
 
         <div class="min-w-0 flex-1">
           <span
-            class="inline-block px-2.5 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#D97706] text-white"
+            class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#D97706] text-white"
           >
             Decision Pending
           </span>
@@ -372,7 +372,7 @@ function gradePillClass(grade: string): string {
             v-if="inlineEditEnabled"
             v-model="pageData.decision.pendingHeading"
             type="text"
-            class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#92400E] bg-white border border-[#D97706] rounded-[3px]"
+            class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#92400E] bg-white border border-[#D97706] rounded-xl"
           />
           <h3 v-else class="text-[17px] font-bold text-[#92400E] mt-2 leading-snug">
             {{ pageData.decision.pendingHeading }}
@@ -382,7 +382,7 @@ function gradePillClass(grade: string): string {
             v-if="inlineEditEnabled"
             v-model="pageData.decision.pendingMessage"
             rows="3"
-            class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#78350F] bg-white border border-[#D97706] rounded-[3px]"
+            class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#78350F] bg-white border border-[#D97706] rounded-xl"
           ></textarea>
           <p v-else class="text-[13.5px] text-[#78350F] mt-1.5 leading-relaxed">
             {{ pageData.decision.pendingMessage }}
@@ -392,7 +392,7 @@ function gradePillClass(grade: string): string {
 
       <!-- STATE C: NOT ACCEPTED -->
       <div v-else class="space-y-4">
-        <div class="p-5 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-4">
+        <div class="p-5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] flex items-start gap-4">
           <div
             class="w-11 h-11 rounded-full bg-[#991B1B] text-white flex items-center justify-center shrink-0 mt-0.5"
             aria-hidden="true"
@@ -416,7 +416,7 @@ function gradePillClass(grade: string): string {
 
           <div class="min-w-0 flex-1">
             <span
-              class="inline-block px-2.5 py-0.5 rounded-[3px] text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#991B1B] text-white"
+              class="inline-block px-2.5 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.08em] bg-[#991B1B] text-white"
             >
               Not Accepted
             </span>
@@ -425,7 +425,7 @@ function gradePillClass(grade: string): string {
               v-if="inlineEditEnabled"
               v-model="pageData.decision.notAcceptedHeading"
               type="text"
-              class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#7F1D1D] bg-white border border-[#991B1B] rounded-[3px]"
+              class="w-full mt-2 px-2.5 py-1 text-[16px] font-bold text-[#7F1D1D] bg-white border border-[#991B1B] rounded-xl"
             />
             <h3 v-else class="text-[17px] font-bold text-[#7F1D1D] mt-2 leading-snug">
               {{ pageData.decision.notAcceptedHeading }}
@@ -435,7 +435,7 @@ function gradePillClass(grade: string): string {
               v-if="inlineEditEnabled"
               v-model="pageData.decision.notAcceptedMessage"
               rows="3"
-              class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#7F1D1D] bg-white border border-[#991B1B] rounded-[3px]"
+              class="w-full mt-2 px-2.5 py-1.5 text-[13px] text-[#7F1D1D] bg-white border border-[#991B1B] rounded-xl"
             ></textarea>
             <p v-else class="text-[13.5px] text-[#7F1D1D] mt-1.5 leading-relaxed">
               {{ pageData.decision.notAcceptedMessage }}
@@ -444,7 +444,7 @@ function gradePillClass(grade: string): string {
         </div>
 
         <!-- Official Contact Information for Not Accepted State -->
-        <div class="p-5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] space-y-3">
+        <div class="p-5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <h4 class="text-[13.5px] font-bold uppercase tracking-[0.06em] text-[#781D2B]">
               Official Admissions Counseling &amp; Inquiry Contact
@@ -459,7 +459,7 @@ function gradePillClass(grade: string): string {
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[13px]">
-            <div class="p-3 bg-white border border-[#E5E7EB] rounded-[3px]">
+            <div class="p-3 bg-white border border-[#E5E7EB] rounded-xl">
               <span class="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
                 Admissions Office
               </span>
@@ -471,7 +471,7 @@ function gradePillClass(grade: string): string {
               </p>
             </div>
 
-            <div class="p-3 bg-white border border-[#E5E7EB] rounded-[3px]">
+            <div class="p-3 bg-white border border-[#E5E7EB] rounded-xl">
               <span class="block text-[10.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
                 Official Email &amp; Telephone
               </span>

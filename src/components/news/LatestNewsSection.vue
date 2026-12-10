@@ -37,7 +37,7 @@ const emit = defineEmits<{
 
       <!-- Category Tabs + Search Control Bar -->
       <div
-        class="bg-white border border-border-warm p-4 rounded-[2px] mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
+        class="bg-white border border-border-warm p-4 rounded-2xl mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
       >
         <!-- 6. News Categories Filter Pills -->
         <div class="flex flex-wrap items-center gap-1.5" role="tablist">
@@ -45,7 +45,7 @@ const emit = defineEmits<{
             v-for="cat in categories"
             :key="cat"
             type="button"
-            class="px-3.5 py-1.75 text-[12px] rounded-[2px] border transition-colors cursor-pointer"
+            class="px-3.5 py-1.75 text-[12px] rounded-xl border transition-colors cursor-pointer"
             :class="
               selectedCategory === cat
                 ? 'bg-[#781D2B] border-[#781D2B] text-white font-semibold'
@@ -63,7 +63,7 @@ const emit = defineEmits<{
             :value="searchQuery"
             type="search"
             placeholder="Search news articles..."
-            class="w-full bg-[#F5F6F8] border border-border-warm focus:border-[#781D2B] focus:bg-white focus:outline-none px-3.5 py-2 text-[12.5px] rounded-[2px] text-[#252525]"
+            class="w-full bg-[#F5F6F8] border border-border-warm focus:border-[#781D2B] focus:bg-white focus:outline-none px-3.5 py-2 text-[12.5px] rounded-xl text-[#252525]"
             @input="
               emit('update:searchQuery', ($event.target as HTMLInputElement).value)
             "
@@ -79,7 +79,7 @@ const emit = defineEmits<{
         <article
           v-for="item in articles"
           :key="item.id"
-          class="bg-white border border-border-warm hover:border-[#cbbab8] hover:shadow-[0_8px_24px_rgba(37,37,37,0.06)] rounded-[2px] overflow-hidden flex flex-col transition-all"
+          class="bg-white border border-border-warm hover:border-[#cbbab8] hover:shadow-[0_8px_24px_rgba(37,37,37,0.06)] rounded-2xl overflow-hidden flex flex-col transition-all"
         >
           <!-- Thumbnail -->
           <div class="relative aspect-video overflow-hidden bg-[#e5e0d8]">
@@ -91,7 +91,7 @@ const emit = defineEmits<{
               class="w-full h-full object-cover block"
             />
             <span
-              class="absolute top-3 left-3 bg-white/95 text-[#781D2B] text-[10px] font-bold tracking-[0.08em] uppercase px-2.5 py-0.75 rounded-[2px]"
+              class="absolute top-3 left-3 bg-white/95 text-[#781D2B] text-[10px] font-bold tracking-[0.08em] uppercase px-2.5 py-0.75 rounded-xl"
             >
               {{ item.category }}
             </span>
@@ -130,7 +130,7 @@ const emit = defineEmits<{
       <!-- Empty Search State -->
       <div
         v-else
-        class="bg-white border border-border-warm p-10 text-center rounded-[2px]"
+        class="bg-white border border-border-warm p-10 text-center rounded-2xl"
       >
         <p class="text-[14px] font-semibold text-[#252525] mb-1">
           No news articles found matching your criteria.
@@ -166,7 +166,7 @@ const emit = defineEmits<{
           <button
             type="button"
             :disabled="currentPage <= 1"
-            class="px-3 py-1.5 text-[12px] font-medium rounded-[2px] border border-border-warm bg-white text-[#252525] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed hover:border-[#781D2B]"
+            class="px-3 py-1.5 text-[12px] font-medium rounded-xl border border-border-warm bg-white text-[#252525] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed hover:border-[#781D2B]"
             @click="emit('update:currentPage', currentPage - 1)"
           >
             ← Previous
@@ -176,7 +176,7 @@ const emit = defineEmits<{
             v-for="p in totalPages"
             :key="p"
             type="button"
-            class="w-8 h-8 text-[12px] rounded-[2px] border cursor-pointer transition-colors"
+            class="w-8 h-8 text-[12px] rounded-lg border cursor-pointer transition-colors"
             :class="
               p === currentPage
                 ? 'bg-[#781D2B] border-[#781D2B] text-white font-semibold'
@@ -190,7 +190,7 @@ const emit = defineEmits<{
           <button
             type="button"
             :disabled="currentPage >= totalPages"
-            class="px-3 py-1.5 text-[12px] font-medium rounded-[2px] border border-border-warm bg-white text-[#252525] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed hover:border-[#781D2B]"
+            class="px-3 py-1.5 text-[12px] font-medium rounded-xl border border-border-warm bg-white text-[#252525] disabled:opacity-45 cursor-pointer disabled:cursor-not-allowed hover:border-[#781D2B]"
             @click="emit('update:currentPage', currentPage + 1)"
           >
             Next →

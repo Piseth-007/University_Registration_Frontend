@@ -21,7 +21,7 @@ const emit = defineEmits<{
     <!-- 6. Officer Feedback Section -->
     <section
       aria-labelledby="officer-feedback-heading"
-      class="bg-white border rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
       :class="
         activeScenario === 'Need Correction'
           ? 'border-[#FDE68A] border-l-4 border-l-[#D97706]'
@@ -33,7 +33,7 @@ const emit = defineEmits<{
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] flex items-center justify-center shrink-0 border"
+            class="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 border"
             :class="
               activeScenario === 'Need Correction'
                 ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#D97706]'
@@ -68,7 +68,7 @@ const emit = defineEmits<{
         </div>
 
         <span
-          class="self-start sm:self-center px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.06em]"
+          class="self-start sm:self-center px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.06em]"
           :class="
             activeScenario === 'Need Correction'
               ? 'bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]'
@@ -85,7 +85,7 @@ const emit = defineEmits<{
 
       <!-- STATE A: When Application Needs Correction -->
       <div v-if="activeScenario === 'Need Correction'" class="space-y-4">
-        <div class="p-4 sm:p-5 rounded-[4px] bg-[#FFFBEB] border border-[#FDE68A] space-y-3">
+        <div class="p-4 sm:p-5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-3">
           <div>
             <span class="block text-[10.5px] font-bold uppercase tracking-[0.07em] text-[#92400E]">
               Feedback from Admission Officer
@@ -94,7 +94,7 @@ const emit = defineEmits<{
               v-if="inlineEditEnabled"
               v-model="pageData.officerFeedback.feedbackMessage"
               type="text"
-              class="w-full mt-1 px-2.5 py-1 text-[14.5px] font-bold text-[#78350F] bg-white border border-[#D97706] rounded-[3px]"
+              class="w-full mt-1 px-2.5 py-1 text-[14.5px] font-bold text-[#78350F] bg-white border border-[#D97706] rounded-xl"
             />
             <p v-else class="text-[15.5px] font-bold text-[#78350F] mt-1">
               "{{ pageData.officerFeedback.feedbackMessage }}"
@@ -103,7 +103,7 @@ const emit = defineEmits<{
 
           <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-[#FDE68A]/70 text-[12.5px]">
             <!-- Correction Reason -->
-            <div class="p-3 rounded-[3px] bg-white border border-[#FDE68A]">
+            <div class="p-3 rounded-xl bg-white border border-[#FDE68A]">
               <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#92400E]">
                 Correction Reason
               </span>
@@ -111,7 +111,7 @@ const emit = defineEmits<{
                 v-if="inlineEditEnabled"
                 v-model="pageData.officerFeedback.correctionReason"
                 rows="2"
-                class="w-full mt-1 px-2 py-1 text-[12px] text-[#252525] bg-[#FAFAFB] border border-[#D97706] rounded-[3px]"
+                class="w-full mt-1 px-2 py-1 text-[12px] text-[#252525] bg-[#FAFAFB] border border-[#D97706] rounded-xl"
               ></textarea>
               <p v-else class="text-[#252525] font-medium mt-1 leading-relaxed">
                 {{ pageData.officerFeedback.correctionReason }}
@@ -119,7 +119,7 @@ const emit = defineEmits<{
             </div>
 
             <!-- Required Document or Information -->
-            <div class="p-3 rounded-[3px] bg-white border border-[#FDE68A]">
+            <div class="p-3 rounded-xl bg-white border border-[#FDE68A]">
               <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#92400E]">
                 Required Document or Information
               </span>
@@ -127,7 +127,7 @@ const emit = defineEmits<{
                 v-if="inlineEditEnabled"
                 v-model="pageData.officerFeedback.requiredDocumentOrInfo"
                 rows="2"
-                class="w-full mt-1 px-2 py-1 text-[12px] text-[#252525] bg-[#FAFAFB] border border-[#D97706] rounded-[3px]"
+                class="w-full mt-1 px-2 py-1 text-[12px] text-[#252525] bg-[#FAFAFB] border border-[#D97706] rounded-xl"
               ></textarea>
               <p v-else class="text-[#252525] font-semibold mt-1 leading-relaxed">
                 {{ pageData.officerFeedback.requiredDocumentOrInfo }}
@@ -135,7 +135,7 @@ const emit = defineEmits<{
             </div>
 
             <!-- Correction Deadline -->
-            <div class="p-3 rounded-[3px] bg-white border border-[#FDE68A]">
+            <div class="p-3 rounded-xl bg-white border border-[#FDE68A]">
               <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#92400E]">
                 Correction Deadline
               </span>
@@ -143,7 +143,7 @@ const emit = defineEmits<{
                 v-if="inlineEditEnabled"
                 v-model="pageData.officerFeedback.correctionDeadline"
                 type="text"
-                class="w-full mt-1 px-2 py-1 text-[12.5px] font-bold text-[#781D2B] bg-[#FAFAFB] border border-[#D97706] rounded-[3px]"
+                class="w-full mt-1 px-2 py-1 text-[12.5px] font-bold text-[#781D2B] bg-[#FAFAFB] border border-[#D97706] rounded-xl"
               />
               <p v-else class="text-[13.5px] font-bold text-[#781D2B] mt-1">
                 {{ pageData.officerFeedback.correctionDeadline }}
@@ -155,7 +155,7 @@ const emit = defineEmits<{
         <!-- Uploaded Replacement File Indicator (when student attaches updated document) -->
         <div
           v-if="pageData.officerFeedback.uploadedReplacementFileName"
-          class="p-3.5 rounded-[4px] bg-[#F0FDF4] border border-[#BBF7D0] flex items-center justify-between gap-3 text-[13px] text-[#166534]"
+          class="p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center justify-between gap-3 text-[13px] text-[#166534]"
         >
           <span class="font-semibold">
             Updated file ready for resubmission:
@@ -170,7 +170,7 @@ const emit = defineEmits<{
         <div class="flex flex-wrap items-center gap-3 pt-1">
           <button
             type="button"
-            class="px-4 py-2.25 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
+            class="px-4 py-2.25 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[13px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer"
             @click="emit('upload-updated-document')"
           >
             <!-- Lucide Upload Icon -->
@@ -194,7 +194,7 @@ const emit = defineEmits<{
 
           <button
             type="button"
-            class="px-5 py-2.25 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
+            class="px-5 py-2.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors inline-flex items-center gap-2 cursor-pointer shadow-xs"
             @click="emit('request-resubmit')"
           >
             <span>Resubmit Application</span>
@@ -219,7 +219,7 @@ const emit = defineEmits<{
       <!-- STATE B: When No Correction Is Required -->
       <div
         v-else
-        class="p-4 sm:p-5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF] flex items-center gap-3.5"
+        class="p-4 sm:p-5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] flex items-center gap-3.5"
       >
         <div
           class="w-9 h-9 rounded-full bg-[#DCFCE7] text-[#166534] flex items-center justify-center shrink-0"
@@ -243,7 +243,7 @@ const emit = defineEmits<{
             v-if="inlineEditEnabled"
             v-model="pageData.officerFeedback.noFeedbackMessage"
             type="text"
-            class="w-full px-2.5 py-1 text-[13.5px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+            class="w-full px-2.5 py-1 text-[13.5px] font-semibold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[14px] font-semibold text-[#252525]">
             {{ pageData.officerFeedback.noFeedbackMessage }}
@@ -255,7 +255,7 @@ const emit = defineEmits<{
     <!-- 7. Application History Table Section -->
     <section
       aria-labelledby="application-history-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-[#EBECEF]"

@@ -46,7 +46,7 @@ const emit = defineEmits<{
     <div class="flex items-center gap-3 min-w-0">
       <button
         type="button"
-        class="lg:hidden p-2 rounded-[4px] border border-[#E2E4E9] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
+        class="lg:hidden p-2 rounded-xl border border-[#E2E4E9] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
         aria-label="Open staff navigation menu"
         @click="emit('open-mobile-sidebar')"
       >
@@ -68,7 +68,7 @@ const emit = defineEmits<{
 
       <!-- Current Academic Year Badge -->
       <div
-        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[12.5px] text-[#252525] shrink-0"
+        class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[12.5px] text-[#252525] shrink-0"
       >
         <svg
           width="14"
@@ -115,7 +115,7 @@ const emit = defineEmits<{
           type="search"
           placeholder="Global search (Application ID, Student, Major)..."
           aria-label="Global search applications"
-          class="w-full h-9 pl-9 pr-3 text-[12.5px] bg-[#F5F6F8] border border-[#E0E2E7] rounded-[4px] text-[#252525] placeholder:text-[#6B7280] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+          class="w-full h-9 pl-9 pr-3 text-[12.5px] bg-[#F5F6F8] border border-[#E0E2E7] rounded-xl text-[#252525] placeholder:text-[#6B7280] focus:bg-white focus:border-[#781D2B] focus:outline-none"
           @input="
             emit('update:globalSearchQuery', ($event.target as HTMLInputElement).value)
           "
@@ -129,7 +129,7 @@ const emit = defineEmits<{
       <div class="relative">
         <button
           type="button"
-          class="relative p-2 rounded-[4px] border border-[#E2E4E9] bg-white text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] transition-colors cursor-pointer"
+          class="relative p-2 rounded-xl border border-[#E2E4E9] bg-white text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] transition-colors cursor-pointer"
           aria-label="Staff notifications"
           :aria-expanded="notificationDropdownOpen"
           @click="emit('toggle-notification-dropdown')"
@@ -158,7 +158,7 @@ const emit = defineEmits<{
         <!-- Notification Dropdown Panel -->
         <div
           v-if="notificationDropdownOpen"
-          class="absolute right-0 mt-2 w-[340px] bg-white border border-[#E2E4E9] rounded-[4px] shadow-lg z-50 overflow-hidden"
+          class="absolute right-0 mt-2 w-[340px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg z-50 overflow-hidden"
         >
           <div
             class="px-4 py-3 bg-[#FAFAFB] border-b border-[#EBECEF] flex items-center justify-between"
@@ -216,7 +216,7 @@ const emit = defineEmits<{
       <div class="relative">
         <button
           type="button"
-          class="flex items-center gap-2.5 pl-2 pr-2.5 py-1.5 rounded-[4px] border border-[#E2E4E9] bg-white hover:border-[#781D2B] transition-colors cursor-pointer"
+          class="flex items-center gap-2.5 pl-2 pr-2.5 py-1.5 rounded-xl border border-[#E2E4E9] bg-white hover:border-[#781D2B] transition-colors cursor-pointer"
           :aria-expanded="profileDropdownOpen"
           @click="emit('toggle-profile-dropdown')"
         >
@@ -252,7 +252,7 @@ const emit = defineEmits<{
         <!-- Officer Profile Dropdown Menu -->
         <div
           v-if="profileDropdownOpen"
-          class="absolute right-0 mt-2 w-[250px] bg-white border border-[#E2E4E9] rounded-[4px] shadow-lg py-1.5 z-50"
+          class="absolute right-0 mt-2 w-[250px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg py-1.5 z-50"
         >
           <div class="px-3.5 py-2.5 border-b border-[#EBECEF]">
             <p class="text-[13px] font-bold text-[#252525]">{{ officerName }}</p>

@@ -49,7 +49,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
 
 <template>
   <article
-    class="bg-white border rounded-[4px] p-5 sm:p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] transition-colors flex flex-col justify-between gap-4"
+    class="bg-white border rounded-2xl p-5 sm:p-6 shadow-[0_1px_3px_rgba(37,37,37,0.03)] transition-colors flex flex-col justify-between gap-4"
     :class="
       slotItem.status === 'Uploaded'
         ? 'border-[#BBF7D0]'
@@ -66,7 +66,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
         <div class="flex items-start gap-3 min-w-0">
           <!-- Icon Box -->
           <div
-            class="w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0 border"
+            class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
             :class="
               slotItem.status === 'Uploaded'
                 ? 'bg-[#DCFCE7] border-[#BBF7D0] text-[#166534]'
@@ -154,7 +154,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
               </h3>
               <!-- Required or Optional Label -->
               <span
-                class="text-[10.5px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-[3px]"
+                class="text-[10.5px] font-bold uppercase tracking-[0.07em] px-2 py-0.5 rounded-full"
                 :class="
                   slotItem.required
                     ? 'bg-[#FDF2F4] text-[#781D2B] border border-[#F2D0D6]'
@@ -172,7 +172,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
 
         <!-- 5. Document Status Badge -->
         <span
-          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-[3px] text-[11.5px] font-bold uppercase tracking-[0.06em] shrink-0"
+          class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11.5px] font-bold uppercase tracking-[0.06em] shrink-0"
           :class="
             slotItem.status === 'Uploaded'
               ? 'bg-[#DCFCE7] text-[#166534] border border-[#BBF7D0]'
@@ -215,7 +215,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
 
       <!-- Drag-and-Drop Upload Area -->
       <div
-        class="mt-4 rounded-[4px] border-2 border-dashed p-5 text-center transition-colors"
+        class="mt-4 rounded-2xl border-2 border-dashed p-5 text-center transition-colors"
         :class="
           isDraggingOver
             ? 'border-[#781D2B] bg-[#FDF7F8]'
@@ -263,7 +263,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
             <!-- Browse Files Button (Primary Burgundy) -->
             <button
               type="button"
-              class="px-4 py-1.75 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
+              class="px-4 py-1.75 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shadow-2xs"
               @click="triggerFileBrowser"
             >
               <svg
@@ -288,7 +288,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
             <button
               v-if="slotItem.status !== 'Uploaded'"
               type="button"
-              class="px-3 py-1.75 rounded-[4px] bg-white border border-[#D1D5DB] hover:border-[#781D2B] text-[#252525] hover:text-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer"
+              class="px-3 py-1.75 rounded-xl bg-white border border-[#D1D5DB] hover:border-[#781D2B] text-[#252525] hover:text-[#781D2B] text-[12px] font-semibold transition-colors cursor-pointer"
               @click="emit('upload-file', slotItem.id)"
             >
               Use Sample File
@@ -301,7 +301,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
       <div
         v-if="slotItem.status === 'Rejected' && slotItem.rejectionReason"
         role="alert"
-        class="mt-3.5 p-3 rounded-[4px] bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[12px] flex items-start gap-2"
+        class="mt-3.5 p-3 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[12px] flex items-start gap-2"
       >
         <svg
           width="15"
@@ -327,7 +327,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
 
       <!-- Upload Progress Bar & Uploaded File Metadata Row -->
       <div
-        class="mt-4 p-3.5 rounded-[4px] border"
+        class="mt-4 p-3.5 rounded-xl border"
         :class="
           slotItem.status === 'Uploaded'
             ? 'bg-[#F0FDF4]/60 border-[#BBF7D0]'
@@ -417,7 +417,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
             <button
               type="button"
               :disabled="!slotItem.uploadedFileName"
-              class="px-3 py-1 rounded-[3px] text-[12px] font-semibold border transition-colors inline-flex items-center gap-1.5"
+              class="px-3 py-1 rounded-xl text-[12px] font-semibold border transition-colors inline-flex items-center gap-1.5"
               :class="
                 slotItem.uploadedFileName
                   ? 'bg-white border-[#D1D5DB] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer'
@@ -446,7 +446,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
             <button
               type="button"
               :disabled="!slotItem.uploadedFileName"
-              class="px-3 py-1 rounded-[3px] text-[12px] font-semibold border transition-colors inline-flex items-center gap-1.5"
+              class="px-3 py-1 rounded-xl text-[12px] font-semibold border transition-colors inline-flex items-center gap-1.5"
               :class="
                 slotItem.uploadedFileName
                   ? 'bg-white border-[#FECACA] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer'
@@ -481,7 +481,7 @@ const allStatuses: DocumentUploadStatus[] = ['Missing', 'Uploading', 'Uploaded',
               v-for="st in allStatuses"
               :key="st"
               type="button"
-              class="px-1.75 py-0.5 rounded-[2px] border cursor-pointer transition-colors"
+              class="px-1.75 py-0.5 rounded-xl border cursor-pointer transition-colors"
               :class="
                 slotItem.status === st
                   ? 'bg-[#252525] text-white border-[#252525] font-semibold'

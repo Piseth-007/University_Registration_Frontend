@@ -89,7 +89,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
     <!-- 3. Page Header + 9. Status Scenario Switcher + 4. Application Summary Card -->
     <section
       aria-labelledby="application-status-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
     >
       <div
         class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4 pb-6 border-b border-[#EBECEF]"
@@ -104,7 +104,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
             v-model="pageData.pageTitle"
             type="text"
             aria-label="Page Title"
-            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[420px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <h1
             v-else
@@ -119,7 +119,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
             v-model="pageData.pageSubtitle"
             type="text"
             aria-label="Page Subtitle"
-            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[14px] text-[#555555] mt-1.5">
             {{ pageData.pageSubtitle }}
@@ -142,7 +142,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <div
-            class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-[4px] border border-[#E2E4E9] gap-1 max-w-[680px] justify-end"
+            class="inline-flex flex-wrap bg-[#F5F6F8] p-1 rounded-lg border border-[#E2E4E9] gap-1 max-w-[680px] justify-end"
             role="group"
             aria-label="Switch Application Status Scenario"
           >
@@ -150,7 +150,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-for="scen in applicationStatusScenarios"
               :key="scen.id"
               type="button"
-              class="px-2.5 py-1.5 text-[11px] font-semibold rounded-[3px] transition-colors cursor-pointer"
+              class="px-2.5 py-1.5 text-[11px] font-semibold rounded-xl transition-colors cursor-pointer"
               :class="
                 activeScenario === scen.id
                   ? 'bg-[#781D2B] text-white shadow-2xs'
@@ -168,7 +168,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
       <div
         v-if="actionSuccessBanner"
         role="status"
-        class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-[4px] px-4 py-3.5 flex items-center justify-between gap-3"
+        class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3.5 flex items-center justify-between gap-3"
       >
         <div class="flex items-center gap-3 text-[13.5px] text-[#166534]">
           <svg
@@ -199,7 +199,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
 
       <!-- 4. Application Summary Card -->
       <div
-        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5"
+        class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5"
       >
         <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div class="flex items-center gap-2">
@@ -231,7 +231,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
 
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7 gap-3.5">
           <!-- 1. Application Reference -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Application Reference
             </span>
@@ -239,7 +239,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.applicationReference"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#781D2B] mt-1">
               {{ pageData.summary.applicationReference }}
@@ -247,7 +247,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 2. Applicant Name -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Applicant Name
             </span>
@@ -255,7 +255,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.applicantName"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1">
               {{ pageData.summary.applicantName }}
@@ -263,7 +263,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 3. Academic Year -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Academic Year
             </span>
@@ -271,7 +271,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.academicYear"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1">
               {{ pageData.summary.academicYear }}
@@ -279,7 +279,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 4. Selected Faculty -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Selected Faculty
             </span>
@@ -287,7 +287,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.selectedFaculty"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13px] font-bold text-[#252525] mt-1 leading-snug">
               {{ pageData.summary.selectedFaculty }}
@@ -295,7 +295,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 5. Selected Major -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Selected Major
             </span>
@@ -303,7 +303,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.selectedMajor"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1">
               {{ pageData.summary.selectedMajor }}
@@ -311,7 +311,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 6. Submission Date -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Submission Date
             </span>
@@ -319,7 +319,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               v-if="inlineEditEnabled"
               v-model="pageData.summary.submissionDate"
               type="text"
-              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full mt-1 px-2 py-0.5 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <p v-else class="text-[13px] font-bold text-[#252525] mt-1 leading-snug">
               {{ pageData.summary.submissionDate }}
@@ -327,13 +327,13 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
           </div>
 
           <!-- 7. Current Status -->
-          <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+          <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
             <span class="block text-[10px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
               Current Status
             </span>
             <div class="mt-1">
               <span
-                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[11.5px] font-bold border"
+                class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[11.5px] font-bold border"
                 :class="statusBadgeClasses(pageData.summary.currentStatus)"
               >
                 <span>{{ pageData.summary.currentStatus }}</span>
@@ -347,7 +347,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
     <!-- 5. Application Progress Timeline -->
     <section
       aria-labelledby="application-timeline-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EBECEF]">
         <div>
@@ -384,7 +384,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
         <li
           v-for="step in pageData.timelineSteps"
           :key="step.stepNumber"
-          class="rounded-[4px] border p-4 flex flex-col justify-between gap-3 transition-all"
+          class="rounded-xl border p-4 flex flex-col justify-between gap-3 transition-all"
           :class="timelineCardClasses(step.visualState)"
         >
           <div class="space-y-2.5">
@@ -445,7 +445,7 @@ function timelinePillClasses(visualState: ApplicationTimelineVisualState): strin
               </span>
 
               <span
-                class="px-2 py-0.5 rounded-[3px] text-[10px] font-bold uppercase tracking-[0.06em]"
+                class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-[0.06em]"
                 :class="timelinePillClasses(step.visualState)"
               >
                 {{ step.statusLabel }}

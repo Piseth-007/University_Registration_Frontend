@@ -11,7 +11,7 @@ defineProps<{
     <article
       v-for="card in cards"
       :key="card.id"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
     >
       <div class="min-w-0">
         <span class="block text-[11.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
@@ -34,7 +34,7 @@ defineProps<{
 
       <!-- Icon Box -->
       <div
-        class="w-10 h-10 rounded-[4px] flex items-center justify-center shrink-0 border"
+        class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border"
         :class="
           card.accentTone === 'burgundy'
             ? 'bg-[#FDF7F8] border-[#EBCFD4] text-[#781D2B]'

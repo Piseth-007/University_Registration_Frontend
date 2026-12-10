@@ -23,7 +23,7 @@ import { navigateTo } from '../../router'
 
       <a
         href="/apply"
-        class="inline-flex items-center gap-2.5 bg-white hover:bg-[#F5F6F8] text-[#781D2B] text-[13.5px] font-semibold px-6 py-3 rounded-[2px] shrink-0 transition-colors"
+        class="inline-flex items-center gap-2.5 bg-white hover:bg-[#F5F6F8] text-[#781D2B] text-[13.5px] font-semibold px-6 py-3 rounded-xl shrink-0 transition-colors"
         @click.prevent="navigateTo('/apply')"
       >
         <span>Apply Now</span>

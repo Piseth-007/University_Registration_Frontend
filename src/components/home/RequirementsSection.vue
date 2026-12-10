@@ -30,7 +30,7 @@ defineProps<{
         </a>
       </div>
 
-      <div class="bg-white border border-border-warm px-7 py-6.5 rounded-[2px]">
+      <div class="bg-white border border-border-warm px-7 py-6.5 rounded-2xl">
         <div
           v-for="req in requirements"
           :key="req.id"

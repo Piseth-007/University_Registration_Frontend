@@ -13,14 +13,14 @@ defineProps<{
     <!-- 5. Personal Information Summary Card -->
     <section
       aria-labelledby="review-personal-heading"
-      class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
+      class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
     >
       <div
         class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 mb-5 border-b border-[#EBECEF]"
       >
         <div class="flex items-center gap-3">
           <div
-            class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+            class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
             aria-hidden="true"
           >
             <!-- Lucide User Icon -->
@@ -51,7 +51,7 @@ defineProps<{
         <!-- Edit Information Button -->
         <button
           type="button"
-          class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+          class="self-start sm:self-center px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
           @click="navigateTo('/personal-information')"
         >
           <!-- Lucide Pencil Icon -->
@@ -73,7 +73,7 @@ defineProps<{
       </div>
 
       <dl class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Full Name (Khmer)
           </dt>
@@ -82,13 +82,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.fullNameKhmer"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.fullNameKhmer }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Full Name (English)
           </dt>
@@ -97,13 +97,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.fullNameEnglish"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.fullNameEnglish }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Gender
           </dt>
@@ -112,13 +112,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.gender"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.gender }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Date of Birth
           </dt>
@@ -127,13 +127,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.dateOfBirth"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.dateOfBirth }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Nationality
           </dt>
@@ -142,13 +142,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.nationality"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.nationality }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Phone Number
           </dt>
@@ -157,13 +157,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.phoneNumber"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.phoneNumber }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Email Address
           </dt>
@@ -172,13 +172,13 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.emailAddress"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.emailAddress }}</span>
           </dd>
         </div>
 
-        <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+        <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
           <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
             Current Address
           </dt>
@@ -187,7 +187,7 @@ defineProps<{
               v-if="inlineEditEnabled"
               v-model="summaryData.personalInfo.currentAddress"
               type="text"
-              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+              class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
             />
             <span v-else>{{ summaryData.personalInfo.currentAddress }}</span>
           </dd>
@@ -200,7 +200,7 @@ defineProps<{
       <!-- 6. Academic Background Summary Card -->
       <section
         aria-labelledby="review-academic-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
       >
         <div>
           <div
@@ -208,7 +208,7 @@ defineProps<{
           >
             <div class="flex items-center gap-3">
               <div
-                class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+                class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
                 <!-- Lucide GraduationCap Icon -->
@@ -241,7 +241,7 @@ defineProps<{
 
             <button
               type="button"
-              class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              class="self-start sm:self-center px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               @click="navigateTo('/academic-background')"
             >
               <svg
@@ -262,7 +262,7 @@ defineProps<{
           </div>
 
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="sm:col-span-2 p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 High School Name
               </dt>
@@ -271,13 +271,13 @@ defineProps<{
                   v-if="inlineEditEnabled"
                   v-model="summaryData.academicBackground.highSchoolName"
                   type="text"
-                  class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-[3px] text-[13px]"
+                  class="w-full px-2 py-1 bg-white border border-[#781D2B] rounded-xl text-[13px]"
                 />
                 <span v-else>{{ summaryData.academicBackground.highSchoolName }}</span>
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 School Province
               </dt>
@@ -286,7 +286,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Graduation Year
               </dt>
@@ -295,7 +295,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Examination Year
               </dt>
@@ -304,7 +304,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Examination Result
               </dt>
@@ -319,7 +319,7 @@ defineProps<{
       <!-- 7. Faculty and Major Summary Card -->
       <section
         aria-labelledby="review-faculty-heading"
-        class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
+        class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex flex-col justify-between"
       >
         <div>
           <div
@@ -327,7 +327,7 @@ defineProps<{
           >
             <div class="flex items-center gap-3">
               <div
-                class="w-9 h-9 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
+                class="w-9 h-9 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
                 aria-hidden="true"
               >
                 <!-- Lucide BookOpen Icon -->
@@ -357,7 +357,7 @@ defineProps<{
 
             <button
               type="button"
-              class="self-start sm:self-center px-3.5 py-1.75 rounded-[4px] border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
+              class="self-start sm:self-center px-3.5 py-1.75 rounded-xl border border-[#781D2B] bg-white hover:bg-[#FDF7F8] text-[#781D2B] text-[12.5px] font-semibold transition-colors inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               @click="navigateTo('/faculty-major')"
             >
               <svg
@@ -378,7 +378,7 @@ defineProps<{
           </div>
 
           <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Selected Faculty
               </dt>
@@ -387,7 +387,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FDF7F8] border border-[#EBCFD4]">
+            <div class="p-3.5 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#781D2B]">
                 Selected Major
               </dt>
@@ -396,7 +396,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Degree Level
               </dt>
@@ -405,7 +405,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Study Duration
               </dt>
@@ -414,7 +414,7 @@ defineProps<{
               </dd>
             </div>
 
-            <div class="sm:col-span-2 p-3.5 rounded-[4px] bg-[#FAFAFB] border border-[#EBECEF]">
+            <div class="sm:col-span-2 p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF]">
               <dt class="text-[11px] font-bold uppercase tracking-[0.07em] text-[#6B7280]">
                 Study Mode
               </dt>

@@ -29,7 +29,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
         Complete the steps below to submit your undergraduate or postgraduate application to RUPP.
       </p>
 
-      <div class="bg-white border border-border-warm p-8 rounded-[2px]">
+      <div class="bg-white border border-border-warm p-8 rounded-2xl">
         <div
           class="flex flex-wrap gap-2 mb-7 pb-4.5 border-b border-border-warm"
         >
@@ -37,7 +37,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
             v-for="(step, idx) in applicationSteps"
             :key="step.num"
             type="button"
-            class="px-3 py-1.75 text-[12px] rounded-[2px] border cursor-pointer transition-colors"
+            class="px-3 py-1.75 text-[12px] rounded-xl border cursor-pointer transition-colors"
             :class="
               currentStep === idx + 1
                 ? 'bg-crimson border-crimson text-white font-semibold'
@@ -57,7 +57,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
             <input
               v-model="fullName"
               type="text"
-              class="px-3 py-2.5 border border-border-warm rounded-[2px] font-sans text-[13.5px]"
+              class="px-3 py-2.5 border border-border-warm rounded-xl font-sans text-[13.5px]"
               placeholder="e.g. Sokha Chan"
             />
           </div>
@@ -68,7 +68,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
               <input
                 v-model="email"
                 type="email"
-                class="px-3 py-2.5 border border-border-warm rounded-[2px] font-sans text-[13.5px]"
+                class="px-3 py-2.5 border border-border-warm rounded-xl font-sans text-[13.5px]"
                 placeholder="applicant@example.com"
               />
             </div>
@@ -77,7 +77,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
               <input
                 v-model="phone"
                 type="tel"
-                class="px-3 py-2.5 border border-border-warm rounded-[2px] font-sans text-[13.5px]"
+                class="px-3 py-2.5 border border-border-warm rounded-xl font-sans text-[13.5px]"
                 placeholder="+855 12 345 678"
               />
             </div>
@@ -89,7 +89,7 @@ const selectedFaculty = ref(faculties[0]?.id ?? '')
             </label>
             <select
               v-model="selectedFaculty"
-              class="px-3 py-2.5 border border-border-warm rounded-[2px] font-sans text-[13.5px] bg-white"
+              class="px-3 py-2.5 border border-border-warm rounded-xl font-sans text-[13.5px] bg-white"
             >
               <option v-for="fac in faculties" :key="fac.id" :value="fac.id">
                 {{ fac.title }} ({{ fac.badge }})

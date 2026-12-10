@@ -72,7 +72,7 @@ onBeforeUnmount(() => {
   <div ref="dropdownRef" class="relative inline-block text-left" data-no-i18n="true">
     <button
       type="button"
-      class="inline-flex items-center gap-1.5 rounded-[4px] border transition-colors cursor-pointer select-none"
+      class="inline-flex items-center gap-1.5 rounded-xl border transition-colors cursor-pointer select-none"
       :class="
         compact
           ? 'px-2 py-0.5 text-[11.5px] bg-white/80 border-[#DFD8CE] text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B]'
@@ -86,7 +86,7 @@ onBeforeUnmount(() => {
       <!-- Cambodia Flag SVG -->
       <svg
         v-if="currentLang === 'KH'"
-        class="w-4 h-3 rounded-[1px] shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+        class="w-4 h-3 rounded-full shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
         viewBox="0 0 24 16"
         aria-hidden="true"
       >
@@ -101,7 +101,7 @@ onBeforeUnmount(() => {
       <!-- UK / English Flag SVG -->
       <svg
         v-else
-        class="w-4 h-3 rounded-[1px] shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+        class="w-4 h-3 rounded-full shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
         viewBox="0 0 24 16"
         aria-hidden="true"
       >
@@ -139,7 +139,7 @@ onBeforeUnmount(() => {
       v-if="isOpen"
       role="listbox"
       aria-label="Language options"
-      class="absolute right-0 mt-1.5 w-36 bg-white border border-[#E2E4E9] rounded-[4px] shadow-[0_8px_24px_rgba(37,37,37,0.12)] py-1 z-50"
+      class="absolute right-0 mt-1.5 w-36 bg-white border border-[#E2E4E9] rounded-2xl shadow-[0_8px_24px_rgba(37,37,37,0.12)] py-1 z-50"
     >
       <button
         v-for="item in languages"
@@ -159,7 +159,7 @@ onBeforeUnmount(() => {
           <!-- Cambodia Flag SVG -->
           <svg
             v-if="item.code === 'KH'"
-            class="w-4 h-3 rounded-[1px] shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+            class="w-4 h-3 rounded-full shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
             viewBox="0 0 24 16"
             aria-hidden="true"
           >
@@ -174,7 +174,7 @@ onBeforeUnmount(() => {
           <!-- UK / English Flag SVG -->
           <svg
             v-else
-            class="w-4 h-3 rounded-[1px] shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
+            class="w-4 h-3 rounded-full shrink-0 shadow-[0_0_0_1px_rgba(0,0,0,0.08)]"
             viewBox="0 0 24 16"
             aria-hidden="true"
           >

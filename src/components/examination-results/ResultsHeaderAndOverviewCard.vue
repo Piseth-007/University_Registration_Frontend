@@ -36,7 +36,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
 <template>
   <section
     aria-labelledby="examination-results-heading"
-    class="bg-white border border-[#E2E4E9] rounded-[4px] p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
+    class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)] space-y-6"
   >
     <!-- 2. Page Header + State Switcher -->
     <div
@@ -52,7 +52,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
           v-model="pageData.pageTitle"
           type="text"
           aria-label="Page Title"
-          class="w-full max-w-[460px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+          class="w-full max-w-[460px] mt-1 px-2.5 py-1 text-[23px] sm:text-[26px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
         />
         <h1
           v-else
@@ -67,7 +67,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
           v-model="pageData.pageSubtitle"
           type="text"
           aria-label="Page Subtitle"
-          class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+          class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
         />
         <p v-else class="text-[14px] text-[#555555] mt-1.5">
           {{ pageData.pageSubtitle }}
@@ -78,7 +78,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
     <!-- 7. Empty State ("Results Not Available Yet") -->
     <div
       v-if="viewMode === 'Empty'"
-      class="bg-[#FAFAFB] border border-[#E2E4E9] rounded-[4px] py-12 px-6 sm:px-10 text-center"
+      class="bg-[#FAFAFB] border border-[#E2E4E9] rounded-xl py-12 px-6 sm:px-10 text-center"
     >
       <div
         class="w-16 h-16 mx-auto rounded-full bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center"
@@ -101,7 +101,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
       </div>
 
       <span
-        class="inline-block mt-4 px-2.5 py-0.5 rounded-[3px] text-[11px] font-bold uppercase tracking-[0.08em] bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
+        class="inline-block mt-4 px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-[0.08em] bg-[#FEF3C7] text-[#92400E] border border-[#FDE68A]"
       >
         Unpublished Result State
       </span>
@@ -111,7 +111,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
           v-if="inlineEditEnabled"
           v-model="pageData.emptyState.heading"
           type="text"
-          class="w-full text-center px-3 py-1 text-[20px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-[3px]"
+          class="w-full text-center px-3 py-1 text-[20px] font-bold text-[#252525] bg-white border border-[#781D2B] rounded-xl"
         />
         <h2 v-else class="text-[22px] font-bold text-[#252525]">
           {{ pageData.emptyState.heading }}
@@ -121,7 +121,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
           v-if="inlineEditEnabled"
           v-model="pageData.emptyState.message"
           rows="2"
-          class="w-full mt-2 text-center px-3 py-1.5 text-[13.5px] text-[#555555] bg-white border border-[#781D2B] rounded-[3px]"
+          class="w-full mt-2 text-center px-3 py-1.5 text-[13.5px] text-[#555555] bg-white border border-[#781D2B] rounded-xl"
         ></textarea>
         <p v-else class="text-[14.5px] font-medium text-[#252525] mt-2">
           {{ pageData.emptyState.message }}
@@ -135,7 +135,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
       <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
         <button
           type="button"
-          class="px-4 py-2.25 rounded-[4px] bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
+          class="px-4 py-2.25 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-2"
           @click="emit('select-mode', 'Accepted')"
         >
           <span>Preview Published Results (Sample)</span>
@@ -156,7 +156,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
 
         <button
           type="button"
-          class="px-4 py-2.25 rounded-[4px] border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
+          class="px-4 py-2.25 rounded-xl border border-[#D1D5DB] bg-white hover:border-[#781D2B] hover:text-[#781D2B] text-[#252525] text-[13px] font-semibold transition-colors cursor-pointer"
           @click="navigateTo('/examination')"
         >
           View Examination Schedule
@@ -167,7 +167,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
     <!-- 3. Result Overview Card (Displayed when viewMode !== 'Empty') -->
     <div
       v-else
-      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-[4px] p-5"
+      class="bg-[#FAFAFB] border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-xl p-5"
     >
       <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
         <div class="flex items-center gap-2">
@@ -198,7 +198,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
 
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
         <!-- 1. Application Reference Number -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Application Reference Number
           </span>
@@ -206,7 +206,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
             v-if="inlineEditEnabled"
             v-model="pageData.overview.applicationReferenceNumber"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#781D2B] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[14px] font-bold text-[#781D2B] mt-1">
             {{ pageData.overview.applicationReferenceNumber }}
@@ -214,7 +214,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
         </div>
 
         <!-- 2. Examination Name -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Examination Name
           </span>
@@ -222,7 +222,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
             v-if="inlineEditEnabled"
             v-model="pageData.overview.examinationName"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1 leading-snug">
             {{ pageData.overview.examinationName }}
@@ -230,7 +230,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
         </div>
 
         <!-- 3. Academic Year -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Academic Year
           </span>
@@ -238,7 +238,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
             v-if="inlineEditEnabled"
             v-model="pageData.overview.academicYear"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[14px] font-bold text-[#252525] mt-1">
             {{ pageData.overview.academicYear }}
@@ -246,7 +246,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
         </div>
 
         <!-- 4. Result Publication Date -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Result Publication Date
           </span>
@@ -254,7 +254,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
             v-if="inlineEditEnabled"
             v-model="pageData.overview.resultPublicationDate"
             type="text"
-            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+            class="w-full mt-1 px-2 py-1 text-[13px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
           />
           <p v-else class="text-[13.5px] font-bold text-[#252525] mt-1 leading-snug">
             {{ pageData.overview.resultPublicationDate }}
@@ -262,7 +262,7 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
         </div>
 
         <!-- 5. Overall Result Status -->
-        <div class="bg-white border border-[#E5E7EB] rounded-[4px] p-3.5">
+        <div class="bg-white border border-[#E5E7EB] rounded-xl p-3.5">
           <span class="block text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#6B7280]">
             Overall Result Status
           </span>
@@ -271,11 +271,11 @@ function statusDotClasses(mode: ExaminationResultsViewMode): string {
               v-if="inlineEditEnabled"
               v-model="pageData.overview.overallResultStatus"
               type="text"
-              class="w-full px-2 py-1 text-[12.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-[3px]"
+              class="w-full px-2 py-1 text-[12.5px] font-bold text-[#252525] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             />
             <span
               v-else
-              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-[3px] text-[12px] font-bold border"
+              class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[12px] font-bold border"
               :class="statusBadgeClasses(viewMode)"
             >
               <span

@@ -28,7 +28,7 @@ const emit = defineEmits<{
     <!-- Phone Input with +855 Country Code Prefix -->
     <div v-if="phonePrefix" class="flex items-stretch">
       <div
-        class="inline-flex items-center gap-1.5 px-3.5 bg-[#F5F6F8] border border-r-0 rounded-l-[4px] text-[13px] font-semibold text-[#252525] select-none shrink-0"
+        class="inline-flex items-center gap-1.5 px-3.5 bg-[#F5F6F8] border border-r-0 rounded-l-xl text-[13px] font-semibold text-[#252525] select-none shrink-0"
         :class="errorMessage ? 'border-[#B91C1C]' : 'border-[#D1D5DB]'"
       >
         <!-- Lucide Phone Icon -->
@@ -56,7 +56,7 @@ const emit = defineEmits<{
         :placeholder="placeholder"
         :aria-invalid="Boolean(errorMessage)"
         :aria-describedby="`${id}-feedback`"
-        class="w-full px-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border rounded-r-[4px] transition-colors focus:outline-none placeholder:text-[#9CA3AF]"
+        class="w-full px-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border rounded-r-xl transition-colors focus:outline-none placeholder:text-[#9CA3AF]"
         :class="
           errorMessage
             ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
@@ -75,7 +75,7 @@ const emit = defineEmits<{
         :placeholder="placeholder"
         :aria-invalid="Boolean(errorMessage)"
         :aria-describedby="`${id}-feedback`"
-        class="w-full px-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border rounded-[4px] transition-colors focus:outline-none placeholder:text-[#9CA3AF]"
+        class="w-full px-3.5 py-2.5 text-[13.5px] text-[#252525] bg-white border rounded-xl transition-colors focus:outline-none placeholder:text-[#9CA3AF]"
         :class="
           errorMessage
             ? 'border-[#B91C1C] bg-[#FEF2F2]/40 focus:border-[#781D2B]'
