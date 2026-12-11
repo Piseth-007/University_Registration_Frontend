@@ -302,7 +302,7 @@ const kpiCards = computed(() => [
           class="h-10 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[13px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
         >
           <option value="ALL">All Payments</option>
-          <option value="pending">Pending Payment</option>
+          <option value="unpaid">Unpaid</option>
           <option value="submitted">Receipt Submitted</option>
           <option value="verified">Payment Verified</option>
           <option value="rejected">Payment Rejected</option>
