@@ -23,6 +23,7 @@ import {
 import {
   fetchFacultiesApi,
   fetchMajorsApi,
+  getMajorStudyModes,
   type ApiFaculty,
   type ApiMajor,
 } from '../services/programService'
@@ -123,8 +124,8 @@ const currentStep = ref<WizardStep>(1)
 const programForm = reactive({
   faculty_id: 0,
   major_id: 0,
-  degree_level: "Bachelor's",
-  study_mode: 'Full-time',
+  degree_level: "Bachelor's Degree",
+  study_mode: '',
 })
 
 // Step 2: Personal + Academic Form
@@ -135,25 +136,36 @@ const infoForm = reactive({
   date_of_birth: '',
   nationality: 'Cambodian',
   place_of_birth: 'Phnom Penh Capital',
-  national_id_or_passport: '',
   email: '',
   phone: '',
   province_city: 'Phnom Penh Capital',
   district_khan: '',
+  commune_sangkat: '',
+  village: '',
   current_address: '',
-  emergency_contact_name: '',
+  father_full_name: '',
+  father_occupation: '',
+  mother_full_name: '',
+  mother_occupation: '',
   emergency_contact_phone: '',
-  high_school_name_english: '',
+  // High School
   high_school_name_khmer: '',
-  school_province: 'Phnom Penh Capital',
-  school_type: 'Public' as 'Public' | 'Private',
-  graduation_year: '2026',
-  examination_status: 'Passed' as 'Passed' | 'Pending' | 'Not Yet Taken',
-  examination_year: '2026',
-  grade_result: 'Grade C',
-  candidate_number: '',
-  total_examination_score: '',
-  highest_education_level: 'High School Diploma (BacII)',
+  high_school_graduation_year: '2026',
+  high_school_province_city: 'Phnom Penh Capital',
+  // Secondary School
+  secondary_school_name: '',
+  secondary_school_graduation_year: '',
+  secondary_school_province_city: '',
+  // Primary School
+  primary_school_name: '',
+  primary_school_graduation_year: '',
+  primary_school_province_city: '',
+  // BacII
+  bacll_grade: 'Grade C',
+  bacll_year: '2026',
+  examination_place: '',
+  examination_date: '',
+  certificate_number: '',
 })
 
 // Step 4: Payment Form
@@ -184,6 +196,10 @@ const filteredMajors = computed(() => {
 
 const selectedMajorObj = computed(() =>
   majors.value.find((m) => m.id === programForm.major_id) || null,
+)
+
+const availableStudyModesForSelectedMajor = computed(() =>
+  getMajorStudyModes(selectedMajorObj.value),
 )
 
 const selectedFacultyObj = computed(() =>
@@ -238,7 +254,17 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
 
   if (app.major_id) programForm.major_id = app.major_id
   if (app.degree_level) programForm.degree_level = app.degree_level
-  if (app.study_mode) programForm.study_mode = app.study_mode
+
+  const matchedMajor = majors.value.find((m) => m.id === programForm.major_id)
+  const majorModes = getMajorStudyModes(matchedMajor)
+  if (app.study_mode) {
+    const matchedMode = majorModes.find(
+      (mode) => mode.toLowerCase() === app.study_mode!.trim().toLowerCase(),
+    )
+    programForm.study_mode = matchedMode || majorModes[0] || app.study_mode
+  } else if (majorModes[0]) {
+    programForm.study_mode = majorModes[0]
+  }
 
   const p = app.personal_info
   infoForm.full_name_khmer = p?.full_name_khmer || ''
@@ -247,32 +273,35 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   infoForm.date_of_birth = p?.date_of_birth ? p.date_of_birth.slice(0, 10) : ''
   infoForm.nationality = p?.nationality || 'Cambodian'
   infoForm.place_of_birth = p?.place_of_birth || 'Phnom Penh Capital'
-  infoForm.national_id_or_passport = p?.national_id_or_passport || ''
   infoForm.email = p?.email || authUser.value?.email || ''
   infoForm.phone = p?.phone || ''
   infoForm.province_city = p?.province_city || 'Phnom Penh Capital'
   infoForm.district_khan = p?.district_khan || ''
+  infoForm.commune_sangkat = p?.commune_sangkat || ''
+  infoForm.village = p?.village || ''
   infoForm.current_address = p?.current_address || ''
-  infoForm.emergency_contact_name = p?.emergency_contact_name || ''
+  infoForm.father_full_name = p?.father_full_name || ''
+  infoForm.father_occupation = p?.father_occupation || ''
+  infoForm.mother_full_name = p?.mother_full_name || ''
+  infoForm.mother_occupation = p?.mother_occupation || ''
   infoForm.emergency_contact_phone = p?.emergency_contact_phone || ''
 
   const a = app.academic_background
-  infoForm.high_school_name_english = a?.high_school_name_english || ''
   infoForm.high_school_name_khmer = a?.high_school_name_khmer || ''
-  infoForm.school_province = a?.province_city || infoForm.province_city || 'Phnom Penh Capital'
-  infoForm.school_type = (a?.school_type as 'Public' | 'Private') || 'Public'
-  infoForm.graduation_year = a?.graduation_year || '2026'
-  infoForm.examination_status =
-    (a?.examination_status as 'Passed' | 'Pending' | 'Not Yet Taken') || 'Passed'
-  infoForm.examination_year = a?.examination_year || infoForm.graduation_year || '2026'
-  infoForm.grade_result = a?.grade_result || 'Grade C'
-  infoForm.candidate_number = a?.candidate_number || ''
-  infoForm.total_examination_score =
-    a?.total_examination_score !== null && a?.total_examination_score !== undefined
-      ? String(a.total_examination_score)
-      : ''
-  infoForm.highest_education_level =
-    a?.highest_education_level || 'High School Diploma (BacII)'
+  infoForm.high_school_graduation_year = a?.high_school_graduation_year || '2026'
+  infoForm.high_school_province_city =
+    a?.high_school_province_city || infoForm.province_city || 'Phnom Penh Capital'
+  infoForm.secondary_school_name = a?.secondary_school_name || ''
+  infoForm.secondary_school_graduation_year = a?.secondary_school_graduation_year || ''
+  infoForm.secondary_school_province_city = a?.secondary_school_province_city || ''
+  infoForm.primary_school_name = a?.primary_school_name || ''
+  infoForm.primary_school_graduation_year = a?.primary_school_graduation_year || ''
+  infoForm.primary_school_province_city = a?.primary_school_province_city || ''
+  infoForm.bacll_grade = a?.bacll_grade || 'Grade C'
+  infoForm.bacll_year = a?.bacll_year || infoForm.high_school_graduation_year || '2026'
+  infoForm.examination_place = a?.examination_place || ''
+  infoForm.examination_date = a?.examination_date || ''
+  infoForm.certificate_number = a?.certificate_number || ''
 
   if (app.payment_method) {
     paymentForm.payment_method = app.payment_method as PaymentMethodCode
@@ -360,8 +389,12 @@ function selectFaculty(facultyId: number) {
 function selectMajor(major: ApiMajor) {
   programForm.faculty_id = major.faculty_id
   programForm.major_id = major.id
-  programForm.degree_level = major.degree_level || "Bachelor's"
-  programForm.study_mode = major.study_mode || 'Full-time'
+  programForm.degree_level = major.degree_level || "Bachelor's Degree"
+  const modes = getMajorStudyModes(major)
+  const existingMatch = modes.find(
+    (mode) => mode.toLowerCase() === programForm.study_mode.trim().toLowerCase(),
+  )
+  programForm.study_mode = existingMatch || modes[0] || ''
 }
 
 function clearBanners() {
@@ -381,6 +414,14 @@ async function saveStep1Program(advance = true) {
 
   if (!programForm.faculty_id || !programForm.major_id) {
     errorBanner.value = 'Please select a faculty and major to continue.'
+    return
+  }
+
+  if (
+    availableStudyModesForSelectedMajor.value.length > 0 &&
+    !availableStudyModesForSelectedMajor.value.includes(programForm.study_mode)
+  ) {
+    errorBanner.value = 'Please select one of the available study modes for this major.'
     return
   }
 
@@ -420,10 +461,6 @@ async function saveStep2Info(asDraft = false) {
       errorBanner.value = 'Please select your date of birth.'
       return
     }
-    if (!infoForm.national_id_or_passport.trim()) {
-      errorBanner.value = 'Please enter your National ID or Passport number.'
-      return
-    }
     if (!infoForm.phone.trim()) {
       errorBanner.value = 'Please enter your phone number.'
       return
@@ -432,12 +469,16 @@ async function saveStep2Info(asDraft = false) {
       errorBanner.value = 'Please enter your district/khan and current address.'
       return
     }
-    if (!infoForm.emergency_contact_name.trim() || !infoForm.emergency_contact_phone.trim()) {
-      errorBanner.value = 'Please enter an emergency contact name and phone number.'
+    if (!infoForm.emergency_contact_phone.trim()) {
+      errorBanner.value = 'Please enter an emergency contact phone number.'
       return
     }
-    if (!infoForm.high_school_name_english.trim()) {
+    if (!infoForm.high_school_name_khmer.trim()) {
       errorBanner.value = 'Please enter your high school name.'
+      return
+    }
+    if (!infoForm.examination_place.trim()) {
+      errorBanner.value = 'Please enter your BacII examination place.'
       return
     }
   }
@@ -452,32 +493,36 @@ async function saveStep2Info(asDraft = false) {
       date_of_birth: infoForm.date_of_birth || null,
       nationality: infoForm.nationality.trim() || 'Cambodian',
       place_of_birth: infoForm.place_of_birth || infoForm.province_city,
-      national_id_or_passport: infoForm.national_id_or_passport.trim() || null,
       email: infoForm.email.trim() || authUser.value?.email || null,
       phone: infoForm.phone.trim() || null,
       province_city: infoForm.province_city,
       district_khan: infoForm.district_khan.trim() || null,
+      commune_sangkat: infoForm.commune_sangkat.trim() || null,
+      village: infoForm.village.trim() || null,
       current_address: infoForm.current_address.trim() || null,
-      emergency_contact_name: infoForm.emergency_contact_name.trim() || null,
+      father_full_name: infoForm.father_full_name.trim() || null,
+      father_occupation: infoForm.father_occupation.trim() || null,
+      mother_full_name: infoForm.mother_full_name.trim() || null,
+      mother_occupation: infoForm.mother_occupation.trim() || null,
       emergency_contact_phone: infoForm.emergency_contact_phone.trim() || null,
     })
 
     const acadRes = await updateAcademicBackgroundApi(application.value.id, {
       save_as_draft: asDraft,
-      high_school_name_english: infoForm.high_school_name_english.trim() || null,
       high_school_name_khmer: infoForm.high_school_name_khmer.trim() || null,
-      province_city: infoForm.school_province || infoForm.province_city,
-      school_type: infoForm.school_type,
-      graduation_year: infoForm.graduation_year,
-      examination_status: infoForm.examination_status,
-      examination_year:
-        infoForm.examination_status === 'Passed' ? infoForm.examination_year : null,
-      grade_result: infoForm.examination_status === 'Passed' ? infoForm.grade_result : null,
-      candidate_number: infoForm.candidate_number.trim() || null,
-      total_examination_score: infoForm.total_examination_score
-        ? Number(infoForm.total_examination_score)
-        : null,
-      highest_education_level: infoForm.highest_education_level,
+      high_school_graduation_year: infoForm.high_school_graduation_year || null,
+      high_school_province_city: infoForm.high_school_province_city || infoForm.province_city,
+      secondary_school_name: infoForm.secondary_school_name.trim() || null,
+      secondary_school_graduation_year: infoForm.secondary_school_graduation_year.trim() || null,
+      secondary_school_province_city: infoForm.secondary_school_province_city.trim() || null,
+      primary_school_name: infoForm.primary_school_name.trim() || null,
+      primary_school_graduation_year: infoForm.primary_school_graduation_year.trim() || null,
+      primary_school_province_city: infoForm.primary_school_province_city.trim() || null,
+      bacll_grade: infoForm.bacll_grade || null,
+      bacll_year: infoForm.bacll_year || null,
+      examination_place: infoForm.examination_place.trim() || null,
+      examination_date: infoForm.examination_date.trim() || null,
+      certificate_number: infoForm.certificate_number.trim() || null,
     })
 
     application.value = acadRes.data
@@ -871,15 +916,11 @@ function paymentMethodLabel(code?: string | null): string {
                     {{ maj.degree_level || "Bachelor's" }}
                   </span>
                   <span
-                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
+                    v-for="mode in getMajorStudyModes(maj)"
+                    :key="mode"
+                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#FDF2F4] text-[#781D2B] border border-[#EBCFD4]"
                   >
-                    {{ maj.study_mode || 'Full-time' }}
-                  </span>
-                  <span
-                    v-if="maj.duration"
-                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
-                  >
-                    {{ maj.duration }}
+                    {{ mode }}
                   </span>
                 </div>
               </div>
@@ -900,16 +941,36 @@ function paymentMethodLabel(code?: string | null): string {
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-1">
           <div>
             <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-              Study Shift / Mode
+              Study Shift / Mode <span class="text-[#781D2B]">*</span>
             </label>
             <select
               v-model="programForm.study_mode"
-              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+              :disabled="availableStudyModesForSelectedMajor.length === 0"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white disabled:bg-[#F3F4F6] disabled:text-[#6B7280] focus:outline-none focus:border-[#781D2B]"
             >
-              <option value="Full-time">Full-time (Morning / Afternoon)</option>
-              <option value="Evening">Evening Shift</option>
-              <option value="Weekend">Weekend Shift</option>
+              <option
+                v-if="availableStudyModesForSelectedMajor.length === 0"
+                value=""
+                disabled
+              >
+                Select a major first
+              </option>
+              <option
+                v-for="mode in availableStudyModesForSelectedMajor"
+                :key="mode"
+                :value="mode"
+              >
+                {{ mode }}
+              </option>
             </select>
+            <p
+              v-if="availableStudyModesForSelectedMajor.length > 0"
+              class="text-[11.5px] text-[#6B7280] mt-1"
+            >
+              {{ availableStudyModesForSelectedMajor.length }} study
+              {{ availableStudyModesForSelectedMajor.length === 1 ? 'mode' : 'modes' }}
+              available for this major
+            </p>
           </div>
 
           <div>
@@ -920,9 +981,22 @@ function paymentMethodLabel(code?: string | null): string {
               v-model="programForm.degree_level"
               class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
             >
-              <option value="Bachelor's">Bachelor's Degree</option>
-              <option value="Master's">Master's Degree</option>
-              <option value="Associate">Associate Degree</option>
+              <option value="Bachelor's Degree">Bachelor's Degree</option>
+              <option value="Master's Degree">Master's Degree</option>
+              <option value="Diploma / Foundation">Diploma / Foundation</option>
+              <option
+                v-if="
+                  programForm.degree_level &&
+                  ![
+                    `Bachelor's Degree`,
+                    `Master's Degree`,
+                    'Diploma / Foundation',
+                  ].includes(programForm.degree_level)
+                "
+                :value="programForm.degree_level"
+              >
+                {{ programForm.degree_level }}
+              </option>
             </select>
           </div>
         </div>
@@ -1000,13 +1074,12 @@ function paymentMethodLabel(code?: string | null): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                National ID / Passport No. <span class="text-[#781D2B]">*</span>
+                Nationality <span class="text-[#781D2B]">*</span>
               </label>
               <input
-                v-model="infoForm.national_id_or_passport"
+                v-model="infoForm.nationality"
                 type="text"
-                inputmode="numeric"
-                placeholder="e.g. 0102030405"
+                placeholder="e.g. Cambodian"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
               />
             </div>
@@ -1104,144 +1177,255 @@ function paymentMethodLabel(code?: string | null): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Parent / Guardian Name <span class="text-[#781D2B]">*</span>
+                Father's Full Name
               </label>
               <input
-                v-model="infoForm.emergency_contact_name"
-                type="text"
-                placeholder="Parent or guardian name"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Parent / Guardian Phone <span class="text-[#781D2B]">*</span>
-              </label>
-              <input
-                v-model="infoForm.emergency_contact_phone"
-                type="tel"
-                inputmode="tel"
-                placeholder="e.g. 012 999 888"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-          </div>
-        </div>
-
-        <!-- Card C: High School & BacII -->
-        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
-          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
-            High School &amp; BacII Result
-          </h2>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                High School Name <span class="text-[#781D2B]">*</span>
-              </label>
-              <input
-                v-model="infoForm.high_school_name_english"
-                type="text"
-                placeholder="e.g. Preah Sisowath High School"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                School Province / City <span class="text-[#781D2B]">*</span>
-              </label>
-              <select
-                v-model="infoForm.school_province"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
-                  {{ prov }}
-                </option>
-              </select>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                School Type
-              </label>
-              <select
-                v-model="infoForm.school_type"
-                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option value="Public">Public</option>
-                <option value="Private">Private</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Graduation Year
-              </label>
-              <select
-                v-model="infoForm.graduation_year"
-                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
-              </select>
-            </div>
-
-            <div class="col-span-2 sm:col-span-1">
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                BacII Status
-              </label>
-              <select
-                v-model="infoForm.examination_status"
-                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option value="Passed">Passed</option>
-                <option value="Pending">Waiting Result</option>
-                <option value="Not Yet Taken">Not Yet Taken</option>
-              </select>
-            </div>
-          </div>
-
-          <div
-            v-if="infoForm.examination_status === 'Passed'"
-            class="grid grid-cols-2 sm:grid-cols-3 gap-3.5 pt-1"
-          >
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                BacII Grade <span class="text-[#781D2B]">*</span>
-              </label>
-              <select
-                v-model="infoForm.grade_result"
-                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option v-for="gr in BACII_GRADES" :key="gr" :value="gr">{{ gr }}</option>
-              </select>
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Exam Year <span class="text-[#781D2B]">*</span>
-              </label>
-              <select
-                v-model="infoForm.examination_year"
-                class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
-              >
-                <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
-              </select>
-            </div>
-
-            <div class="col-span-2 sm:col-span-1">
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Seat / Candidate No.
-              </label>
-              <input
-                v-model="infoForm.candidate_number"
+                v-model="infoForm.father_full_name"
                 type="text"
                 placeholder="Optional"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
               />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Mother's Full Name
+              </label>
+              <input
+                v-model="infoForm.mother_full_name"
+                type="text"
+                placeholder="Optional"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+              Emergency Contact Phone <span class="text-[#781D2B]">*</span>
+            </label>
+            <input
+              v-model="infoForm.emergency_contact_phone"
+              type="tel"
+              inputmode="tel"
+              placeholder="e.g. 012 999 888"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+            />
+          </div>
+        </div>
+
+        <!-- Card C: School History & BacII -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5">
+          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
+            Education History &amp; BacII Information
+          </h2>
+
+          <!-- High School -->
+          <div class="space-y-3">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#781D2B]">
+              High School Information
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  High School Name (Khmer) <span class="text-[#781D2B]">*</span>
+                </label>
+                <input
+                  v-model="infoForm.high_school_name_khmer"
+                  type="text"
+                  placeholder="ឧ. វិទ្យាល័យព្រះស៊ីសុវត្ថិ"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Graduation Year <span class="text-[#781D2B]">*</span>
+                </label>
+                <select
+                  v-model="infoForm.high_school_graduation_year"
+                  class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Province / City <span class="text-[#781D2B]">*</span>
+                </label>
+                <select
+                  v-model="infoForm.high_school_province_city"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                    {{ prov }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Secondary School -->
+          <div class="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+              Secondary School Information (Optional)
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Secondary School Name
+                </label>
+                <input
+                  v-model="infoForm.secondary_school_name"
+                  type="text"
+                  placeholder="Optional"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Graduation Year
+                </label>
+                <input
+                  v-model="infoForm.secondary_school_graduation_year"
+                  type="text"
+                  placeholder="e.g. 2023"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Province / City
+                </label>
+                <select
+                  v-model="infoForm.secondary_school_province_city"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option value="">Select province</option>
+                  <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                    {{ prov }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Primary School -->
+          <div class="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+              Primary School Information (Optional)
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Primary School Name
+                </label>
+                <input
+                  v-model="infoForm.primary_school_name"
+                  type="text"
+                  placeholder="Optional"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Graduation Year
+                </label>
+                <input
+                  v-model="infoForm.primary_school_graduation_year"
+                  type="text"
+                  placeholder="e.g. 2020"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Province / City
+                </label>
+                <select
+                  v-model="infoForm.primary_school_province_city"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option value="">Select province</option>
+                  <option v-for="prov in CAMBODIA_PROVINCES" :key="prov" :value="prov">
+                    {{ prov }}
+                  </option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- BacII Information -->
+          <div class="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#781D2B]">
+              BacII Examination Information
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  BacII Grade <span class="text-[#781D2B]">*</span>
+                </label>
+                <select
+                  v-model="infoForm.bacll_grade"
+                  class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option v-for="gr in BACII_GRADES" :key="gr" :value="gr">{{ gr }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  BacII Year <span class="text-[#781D2B]">*</span>
+                </label>
+                <select
+                  v-model="infoForm.bacll_year"
+                  class="w-full h-12 px-3 rounded-xl border border-[#D1D5DB] text-[14.5px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option v-for="yr in GRADUATION_YEARS" :key="yr" :value="yr">{{ yr }}</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Examination Place <span class="text-[#781D2B]">*</span>
+                </label>
+                <input
+                  v-model="infoForm.examination_place"
+                  type="text"
+                  placeholder="e.g. Preah Sisowath Center"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Examination Date
+                </label>
+                <input
+                  v-model="infoForm.examination_date"
+                  type="date"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Certificate Number
+                </label>
+                <input
+                  v-model="infoForm.certificate_number"
+                  type="text"
+                  placeholder="Optional"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
             </div>
           </div>
 
@@ -1546,9 +1730,8 @@ function paymentMethodLabel(code?: string | null): string {
                 {{ infoForm.phone || '—' }}
               </p>
               <p class="text-[12.5px] text-[#4B5563]">
-                {{ infoForm.high_school_name_english || '—' }} ({{ infoForm.graduation_year }} ·
-                {{ infoForm.examination_status
-                }}{{ infoForm.examination_status === 'Passed' ? ` - ${infoForm.grade_result}` : '' }})
+                {{ infoForm.high_school_name_khmer || '—' }} ({{ infoForm.high_school_graduation_year }} ·
+                BacII {{ infoForm.bacll_year }} - {{ infoForm.bacll_grade }})
               </p>
             </div>
             <button
@@ -1568,7 +1751,7 @@ function paymentMethodLabel(code?: string | null): string {
               </span>
               <p class="text-[14px] font-bold text-[#111827] mt-0.5">
                 {{ application.progress?.uploaded_required_documents_count ?? 0 }} /
-                {{ application.progress?.required_documents_count ?? 4 }} Required Documents Uploaded
+                {{ application.progress?.required_documents_count ?? 3 }} Required Documents Uploaded
               </p>
             </div>
             <button
@@ -1990,8 +2173,8 @@ function paymentMethodLabel(code?: string | null): string {
             </p>
             <p>
               <strong class="text-[#111827]">High School:</strong>
-              {{ application.academic_background?.high_school_name_english || '—' }} ({{
-                application.academic_background?.graduation_year || '—'
+              {{ application.academic_background?.high_school_name_khmer || '—' }} ({{
+                application.academic_background?.high_school_graduation_year || '—'
               }})
             </p>
             <p>

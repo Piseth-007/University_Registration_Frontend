@@ -75,18 +75,20 @@ onMounted(async () => {
 
     if (app.academic_background) {
       const a = app.academic_background
-      if (a.high_school_name_english) {
-        summaryData.academicBackground.highSchoolName = a.high_school_name_english
+      if (a.high_school_name_khmer) {
+        summaryData.academicBackground.highSchoolName = a.high_school_name_khmer
       }
-      if (a.province_city) summaryData.academicBackground.schoolProvince = a.province_city
-      if (a.graduation_year) summaryData.academicBackground.graduationYear = a.graduation_year
-      if (a.examination_year) summaryData.academicBackground.examinationYear = a.examination_year
+      if (a.high_school_province_city) {
+        summaryData.academicBackground.schoolProvince = a.high_school_province_city
+      }
+      if (a.high_school_graduation_year) {
+        summaryData.academicBackground.graduationYear = a.high_school_graduation_year
+      }
+      if (a.bacll_year) summaryData.academicBackground.examinationYear = a.bacll_year
       const resultParts = [
-        a.examination_status,
-        a.grade_result,
-        a.total_examination_score !== null && a.total_examination_score !== undefined
-          ? `Score: ${a.total_examination_score}`
-          : null,
+        a.bacll_grade,
+        a.examination_place,
+        a.certificate_number ? `Cert: ${a.certificate_number}` : null,
       ].filter(Boolean)
       if (resultParts.length > 0) {
         summaryData.academicBackground.examinationResult = resultParts.join(' — ')

@@ -8,6 +8,8 @@ import {
   createMajorApi,
   deleteFacultyApi,
   deleteMajorApi,
+  getMajorStudyModes,
+  STUDY_MODE_OPTIONS,
   updateFacultyApi,
   updateMajorApi,
   type ApiFaculty,
@@ -84,7 +86,7 @@ const filteredMajors = computed(() => {
       maj.name.toLowerCase().includes(q) ||
       (maj.faculty?.name || '').toLowerCase().includes(q) ||
       maj.degree_level.toLowerCase().includes(q) ||
-      maj.study_mode.toLowerCase().includes(q)
+      getMajorStudyModes(maj).some((mode) => mode.toLowerCase().includes(q))
     return matchFac && matchQuery
   })
 })
@@ -260,10 +262,31 @@ const majorForm = reactive({
   faculty_id: 0,
   name: '',
   degree_level: "Bachelor's Degree",
-  study_mode: 'Full-Time',
-  duration: '4 Years / 8 Semesters',
-  summary: '',
+  study_modes: ['Morning'] as string[],
 })
+
+const selectableStudyModes = computed(() => {
+  const options: string[] = [...STUDY_MODE_OPTIONS]
+  for (const mode of majorForm.study_modes) {
+    if (mode && !options.includes(mode)) {
+      options.push(mode)
+    }
+  }
+  return options
+})
+
+function toggleMajorStudyMode(mode: string) {
+  const idx = majorForm.study_modes.indexOf(mode)
+  if (idx >= 0) {
+    majorForm.study_modes.splice(idx, 1)
+  } else {
+    majorForm.study_modes.push(mode)
+  }
+}
+
+function selectAllMajorStudyModes() {
+  majorForm.study_modes = [...selectableStudyModes.value]
+}
 
 watch(
   () => props.faculties,
@@ -280,9 +303,8 @@ function startEditMajor(maj: ApiMajor) {
   majorForm.faculty_id = maj.faculty_id
   majorForm.name = maj.name
   majorForm.degree_level = maj.degree_level
-  majorForm.study_mode = maj.study_mode
-  majorForm.duration = maj.duration || ''
-  majorForm.summary = maj.summary || ''
+  const assignedModes = getMajorStudyModes(maj)
+  majorForm.study_modes = assignedModes.length > 0 ? [...assignedModes] : ['Morning']
   errorMsg.value = ''
   successMsg.value = ''
 }
@@ -290,8 +312,7 @@ function startEditMajor(maj: ApiMajor) {
 function cancelEditMajor() {
   editingMajorId.value = null
   majorForm.name = ''
-  majorForm.duration = '4 Years / 8 Semesters'
-  majorForm.summary = ''
+  majorForm.study_modes = ['Morning']
   if (props.faculties[0]) {
     majorForm.faculty_id = props.faculties[0].id
   }
@@ -302,18 +323,21 @@ async function handleSubmitMajor() {
     errorMsg.value = 'Please select a faculty and enter a major name.'
     return
   }
+  if (majorForm.study_modes.length === 0) {
+    errorMsg.value = 'Please select at least one study mode for this major.'
+    return
+  }
   errorMsg.value = ''
   successMsg.value = ''
   isSubmitting.value = true
   try {
+    const selectedModes = [...majorForm.study_modes]
     if (editingMajorId.value !== null) {
       await updateMajorApi(editingMajorId.value, {
         faculty_id: majorForm.faculty_id,
         name: majorForm.name.trim(),
         degree_level: majorForm.degree_level,
-        study_mode: majorForm.study_mode,
-        duration: majorForm.duration.trim() || null,
-        summary: majorForm.summary.trim() || null,
+        study_modes: selectedModes,
       })
       successMsg.value = 'Major updated successfully.'
       cancelEditMajor()
@@ -322,12 +346,10 @@ async function handleSubmitMajor() {
         faculty_id: majorForm.faculty_id,
         name: majorForm.name.trim(),
         degree_level: majorForm.degree_level,
-        study_mode: majorForm.study_mode,
-        duration: majorForm.duration.trim() || undefined,
-        summary: majorForm.summary.trim() || undefined,
+        study_modes: selectedModes,
       })
       majorForm.name = ''
-      majorForm.summary = ''
+      majorForm.study_modes = ['Morning']
       successMsg.value = 'Major created successfully.'
     }
     emit('refresh')
@@ -551,32 +573,52 @@ async function handleToggleMajorActive(maj: ApiMajor) {
           />
           <select
             v-model="majorForm.degree_level"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
+            class="sm:col-span-2 px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
           >
             <option value="Bachelor's Degree">Bachelor's Degree</option>
             <option value="Master's Degree">Master's Degree</option>
             <option value="Diploma / Foundation">Diploma / Foundation</option>
           </select>
-          <select
-            v-model="majorForm.study_mode"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
-          >
-            <option value="Full-Time">Full-Time</option>
-            <option value="Part-Time / Weekend">Part-Time / Weekend</option>
-            <option value="Evening">Evening</option>
-          </select>
-          <input
-            v-model="majorForm.duration"
-            type="text"
-            placeholder="Duration (e.g. 4 Years / 8 Semesters)"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
-          />
-          <input
-            v-model="majorForm.summary"
-            type="text"
-            placeholder="Summary (optional)"
-            class="px-3 py-2 text-[13px] bg-white border border-[#D1D5DB] rounded-xl"
-          />
+          <div class="sm:col-span-2 bg-white border border-[#D1D5DB] rounded-xl p-3 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-[12px] font-semibold text-[#374151]">
+                Assigned Study Modes ({{ majorForm.study_modes.length }} selected)
+              </span>
+              <button
+                type="button"
+                class="text-[11.5px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
+                @click="selectAllMajorStudyModes"
+              >
+                Select all
+              </button>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="mode in selectableStudyModes"
+                :key="mode"
+                type="button"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-[12px] font-semibold transition-colors cursor-pointer"
+                :class="
+                  majorForm.study_modes.includes(mode)
+                    ? 'bg-[#FDF7F8] border-[#781D2B] text-[#781D2B]'
+                    : 'bg-[#F9FAFB] border-[#D1D5DB] text-[#4B5563] hover:border-[#9CA3AF]'
+                "
+                @click="toggleMajorStudyMode(mode)"
+              >
+                <span
+                  class="w-3.5 h-3.5 rounded border flex items-center justify-center text-[10px] leading-none"
+                  :class="
+                    majorForm.study_modes.includes(mode)
+                      ? 'bg-[#781D2B] border-[#781D2B] text-white'
+                      : 'bg-white border-[#9CA3AF]'
+                  "
+                >
+                  <template v-if="majorForm.study_modes.includes(mode)">✓</template>
+                </span>
+                <span>{{ mode }}</span>
+              </button>
+            </div>
+          </div>
           <button
             type="submit"
             :disabled="isSubmitting"
@@ -613,9 +655,17 @@ async function handleToggleMajorActive(maj: ApiMajor) {
                 </span>
               </div>
               <p class="text-[12px] text-[#6B7280]">
-                {{ maj.faculty?.name || 'Unassigned Faculty' }} • {{ maj.degree_level }} • {{ maj.study_mode }}
-                <template v-if="maj.duration"> • {{ maj.duration }}</template>
+                {{ maj.faculty?.name || 'Unassigned Faculty' }} • {{ maj.degree_level }}
               </p>
+              <div class="flex flex-wrap items-center gap-1 mt-1">
+                <span
+                  v-for="mode in getMajorStudyModes(maj)"
+                  :key="mode"
+                  class="px-2 py-0.5 rounded-md bg-[#F3F4F6] border border-[#E5E7EB] text-[10.5px] font-medium text-[#374151]"
+                >
+                  {{ mode }}
+                </span>
+              </div>
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button

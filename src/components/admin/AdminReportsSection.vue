@@ -236,7 +236,7 @@ const filteredDashboardMajors = computed(() => {
       maj.name.toLowerCase().includes(q) ||
       (maj.faculty?.name || '').toLowerCase().includes(q) ||
       maj.degree_level.toLowerCase().includes(q) ||
-      maj.study_mode.toLowerCase().includes(q)
+      (maj.study_modes ?? []).some((mode) => mode.toLowerCase().includes(q))
     return matchFac && matchQuery
   })
 })
@@ -690,8 +690,7 @@ onMounted(() => {
                 <th class="px-4 py-2.5">Major</th>
                 <th class="px-4 py-2.5">Faculty</th>
                 <th class="px-4 py-2.5">Degree Level</th>
-                <th class="px-4 py-2.5">Study Mode</th>
-                <th class="px-4 py-2.5">Duration</th>
+                <th class="px-4 py-2.5">Study Modes</th>
                 <th class="px-4 py-2.5">Status</th>
               </tr>
             </thead>
@@ -700,8 +699,9 @@ onMounted(() => {
                 <td class="px-4 py-3 font-semibold text-[#252525]">{{ maj.name }}</td>
                 <td class="px-4 py-3 text-[#555555]">{{ maj.faculty?.name || '—' }}</td>
                 <td class="px-4 py-3 text-[#555555]">{{ maj.degree_level }}</td>
-                <td class="px-4 py-3 text-[#555555]">{{ maj.study_mode }}</td>
-                <td class="px-4 py-3 text-[#6B7280]">{{ maj.duration || '—' }}</td>
+                <td class="px-4 py-3 text-[#555555]">
+                  {{ (maj.study_modes ?? []).join(', ') || '—' }}
+                </td>
                 <td class="px-4 py-3">
                   <span
                     class="px-2 py-0.5 rounded-full text-[11px] font-semibold"

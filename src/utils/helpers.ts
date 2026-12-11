@@ -80,7 +80,8 @@ export function filterAcademicPrograms(
   return items.filter((prog) => {
     const matchesFaculty = fac === 'ALL' || !fac || prog.facultyId === fac
     const matchesDegree = deg === 'ALL' || prog.degreeLevel === deg
-    const matchesMode = mode === 'ALL' || prog.studyMode === mode
+    const availableModes = prog.studyModes?.length ? prog.studyModes : [prog.studyMode]
+    const matchesMode = mode === 'ALL' || availableModes.includes(mode)
     const matchesQuery =
       !q ||
       prog.name.toLowerCase().includes(q) ||

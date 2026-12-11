@@ -12,7 +12,6 @@ export interface ApiFaculty {
   name: string
   short_name: string
   description: string | null
-  image: string | null
   is_active: boolean
   majors_count?: number
   majors?: ApiMajor[]
@@ -23,23 +22,36 @@ export interface ApiMajorCurriculumStage {
   focus: string
 }
 
+export const STUDY_MODE_OPTIONS = [
+  'Morning',
+  'Evening',
+  'Night',
+] as const
+
 export interface ApiMajor {
   id: number
   faculty_id: number
   slug: string
   name: string
   degree_level: string
-  study_mode: string
-  duration: string | null
-  degree_awarded: string | null
-  summary: string | null
-  introduction: string | null
-  learning_objectives: string[] | null
-  curriculum: ApiMajorCurriculumStage[] | null
+  study_modes: string[] | null
   admission_requirements: string[] | null
-  career_opportunities: string[] | null
   is_active: boolean
   faculty?: ApiFaculty | null
+}
+
+export function getMajorStudyModes(major?: Pick<ApiMajor, 'study_modes'> | null): string[] {
+  if (!major) return []
+  const raw = Array.isArray(major.study_modes) ? major.study_modes : []
+
+  const unique: string[] = []
+  for (const mode of raw) {
+    const trimmed = String(mode ?? '').trim()
+    if (trimmed && !unique.includes(trimmed)) {
+      unique.push(trimmed)
+    }
+  }
+  return unique
 }
 
 export interface ApiCollectionResponse<T> {
@@ -151,7 +163,6 @@ export async function createFacultyApi(payload: {
   name: string
   short_name: string
   description?: string
-  image?: string
 }): Promise<ApiItemResponse<ApiFaculty>> {
   const res = await apiRequest<ApiItemResponse<ApiFaculty>>('/admin/faculties', {
     method: 'POST',
@@ -167,7 +178,6 @@ export async function updateFacultyApi(
     name?: string
     short_name?: string
     description?: string | null
-    image?: string | null
     is_active?: boolean
   },
 ): Promise<ApiItemResponse<ApiFaculty>> {
@@ -191,9 +201,8 @@ export async function createMajorApi(payload: {
   faculty_id: number
   name: string
   degree_level: string
-  study_mode: string
-  duration?: string
-  summary?: string
+  study_modes: string[]
+  admission_requirements?: string[]
   is_active?: boolean
 }): Promise<ApiItemResponse<ApiMajor>> {
   const res = await apiRequest<ApiItemResponse<ApiMajor>>('/admin/majors', {
@@ -210,9 +219,8 @@ export async function updateMajorApi(
     faculty_id?: number
     name?: string
     degree_level?: string
-    study_mode?: string
-    duration?: string | null
-    summary?: string | null
+    study_modes?: string[]
+    admission_requirements?: string[] | null
     is_active?: boolean
   },
 ): Promise<ApiItemResponse<ApiMajor>> {
@@ -238,27 +246,29 @@ export function mapApiFacultyToDirectoryItem(faculty: ApiFaculty): FacultyDirect
     id: faculty.slug || String(faculty.id),
     name: faculty.name,
     shortName: faculty.short_name,
-    image: faculty.image || '/images/about/fac-science.png',
+    image: '/images/about/fac-science.png',
     programCountPlaceholder: `${count} ${count === 1 ? 'Program' : 'Programs'}`,
     description: faculty.description || '',
   }
 }
 
 export function mapApiMajorToProgramItem(major: ApiMajor): AcademicProgramItem {
+  const studyModes = getMajorStudyModes(major)
   return {
     id: major.slug || String(major.id),
     name: major.name,
     facultyId: major.faculty?.slug || String(major.faculty_id),
     facultyName: major.faculty?.name || '',
     degreeLevel: major.degree_level as DegreeLevel,
-    studyMode: major.study_mode as StudyMode,
-    durationPlaceholder: major.duration || '4 Years',
-    degreeAwardedPlaceholder: major.degree_awarded || major.degree_level,
-    summary: major.summary || '',
-    introduction: major.introduction || '',
-    learningObjectives: major.learning_objectives ?? [],
-    curriculumOverview: major.curriculum ?? [],
+    studyMode: (studyModes[0] || 'Morning') as StudyMode,
+    studyModes: studyModes as StudyMode[],
+    durationPlaceholder: '4 Years',
+    degreeAwardedPlaceholder: major.degree_level,
+    summary: '',
+    introduction: '',
+    learningObjectives: [],
+    curriculumOverview: [],
     admissionRequirements: major.admission_requirements ?? [],
-    careerOpportunities: major.career_opportunities ?? [],
+    careerOpportunities: [],
   }
 }

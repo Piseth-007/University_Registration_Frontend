@@ -67,7 +67,6 @@ onMounted(async () => {
       form.dateOfBirth = info.date_of_birth ? info.date_of_birth.slice(0, 10) : ''
       form.nationality = info.nationality || ''
       form.placeOfBirth = info.place_of_birth || ''
-      form.nationalIdOrPassport = info.national_id_or_passport || ''
       form.email = info.email || ''
       form.phone = info.phone || ''
       form.currentAddress = info.current_address || ''
@@ -79,7 +78,6 @@ onMounted(async () => {
       form.fatherOccupation = info.father_occupation || ''
       form.motherFullName = info.mother_full_name || ''
       form.motherOccupation = info.mother_occupation || ''
-      form.emergencyContactName = info.emergency_contact_name || ''
       form.emergencyContactPhone = info.emergency_contact_phone || ''
     }
   } catch {

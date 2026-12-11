@@ -143,7 +143,7 @@ export interface FacultyDirectoryItem {
 }
 
 export type DegreeLevel = "Bachelor's Degree" | "Master's Degree" | 'Diploma / Foundation'
-export type StudyMode = 'Full-Time' | 'Part-Time / Weekend' | 'Evening'
+export type StudyMode = 'Morning' | 'Evening' | 'Night'
 
 export interface AcademicProgramItem {
   id: string
@@ -152,6 +152,7 @@ export interface AcademicProgramItem {
   facultyName: string
   degreeLevel: DegreeLevel
   studyMode: StudyMode
+  studyModes?: StudyMode[]
   durationPlaceholder: string
   degreeAwardedPlaceholder: string
   summary: string
@@ -446,7 +447,7 @@ export interface AcademicBackgroundFormPayload {
 
 /* Faculty & Major Selection Page Interfaces */
 export type PortalDegreeLevel = "Associate" | "Bachelor's" | "Master's"
-export type PortalStudyMode = 'Full-time' | 'Part-time'
+export type PortalStudyMode = 'Morning' | 'Evening' | 'Night'
 
 export interface PortalFacultyCardItem {
   id: string

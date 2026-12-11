@@ -74,7 +74,7 @@ export function createInitialReviewSummaryData(): ReviewApplicationSummaryData {
       selectedMajor: 'Computer Science (វិទ្យាសាស្ត្រកុំព្យូទ័រ)',
       degreeLevel: "Bachelor's Degree (បរិញ្ញាបត្រ)",
       studyDuration: '4 Years [Illustrative]',
-      studyMode: 'Full-time (ពេញម៉ោង)',
+      studyMode: 'Morning (ព្រឹក)',
     },
   }
 }

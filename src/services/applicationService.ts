@@ -7,7 +7,6 @@ export interface ApiPersonalInfo {
   date_of_birth: string | null
   nationality: string | null
   place_of_birth: string | null
-  national_id_or_passport: string | null
   email: string | null
   phone: string | null
   current_address: string | null
@@ -19,26 +18,24 @@ export interface ApiPersonalInfo {
   father_occupation: string | null
   mother_full_name: string | null
   mother_occupation: string | null
-  emergency_contact_name: string | null
   emergency_contact_phone: string | null
 }
 
 export interface ApiAcademicBackground {
   high_school_name_khmer: string | null
-  high_school_name_english: string | null
-  province_city: string | null
-  district_khan: string | null
-  school_type: string | null
-  graduation_year: string | null
-  examination_status: string | null
-  examination_year: string | null
-  examination_center: string | null
-  candidate_number: string | null
-  total_examination_score: number | string | null
-  grade_result: string | null
-  highest_education_level: string | null
-  previous_institution: string | null
-  additional_qualifications: string | null
+  high_school_graduation_year: string | null
+  high_school_province_city: string | null
+  secondary_school_name: string | null
+  secondary_school_graduation_year: string | null
+  secondary_school_province_city: string | null
+  primary_school_name: string | null
+  primary_school_graduation_year: string | null
+  primary_school_province_city: string | null
+  bacll_grade: string | null
+  bacll_year: string | null
+  examination_place: string | null
+  examination_date: string | null
+  certificate_number: string | null
 }
 
 export interface ApiApplicationProgress {
@@ -92,7 +89,7 @@ export interface ApiStudentApplication {
   required_document_or_info: string | null
   correction_deadline: string | null
   faculty?: { id: number; name: string; slug: string; short_name?: string } | null
-  major?: { id: number; name: string; slug: string; degree_level?: string; study_mode?: string } | null
+  major?: { id: number; name: string; slug: string; degree_level?: string; study_modes?: string[] | null } | null
   personal_info?: ApiPersonalInfo | null
   academic_background?: ApiAcademicBackground | null
   progress?: ApiApplicationProgress

@@ -57,25 +57,11 @@ onMounted(async () => {
     const bg = app.academic_background
     if (bg) {
       form.highSchoolNameKhmer = bg.high_school_name_khmer || ''
-      form.highSchoolNameEnglish = bg.high_school_name_english || ''
-      form.provinceCity = bg.province_city || ''
-      form.districtKhan = bg.district_khan || ''
-      form.schoolType =
-        (bg.school_type as AcademicBackgroundFormPayload['schoolType']) || ''
-      form.graduationYear = bg.graduation_year || ''
-      form.examinationStatus =
-        (bg.examination_status as AcademicBackgroundFormPayload['examinationStatus']) || 'Passed'
-      form.examinationYear = bg.examination_year || ''
-      form.examinationCenter = bg.examination_center || ''
-      form.candidateNumber = bg.candidate_number || ''
-      form.totalExaminationScore =
-        bg.total_examination_score !== null && bg.total_examination_score !== undefined
-          ? String(bg.total_examination_score)
-          : ''
-      form.gradeResult = bg.grade_result || ''
-      form.highestEducationLevel = bg.highest_education_level || ''
-      form.previousInstitution = bg.previous_institution || ''
-      form.additionalQualifications = bg.additional_qualifications || ''
+      form.provinceCity = bg.high_school_province_city || ''
+      form.graduationYear = bg.high_school_graduation_year || ''
+      form.examinationYear = bg.bacll_year || ''
+      form.examinationCenter = bg.examination_place || ''
+      form.gradeResult = bg.bacll_grade || ''
     }
   } catch {
     // Keep empty form if offline

@@ -127,7 +127,9 @@ onMounted(async () => {
       fetchAdminApplicationsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    records.value = appsRes.data.map(mapApiToManagedRecord)
+    records.value = appsRes.data
+      .filter((app) => app.status !== 'draft')
+      .map(mapApiToManagedRecord)
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

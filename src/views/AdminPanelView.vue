@@ -107,7 +107,9 @@ async function loadApplicationsAndNotifications() {
       fetchNotificationsApi({ per_page: 10 }),
     ])
 
-    allApplications.value = appsRes.data.map((app: ApiAdminApplication) => {
+    allApplications.value = appsRes.data
+      .filter((app: ApiAdminApplication) => app.status !== 'draft')
+      .map((app: ApiAdminApplication) => {
       const personal = app.personal_info as {
         full_name_english?: string
         full_name_khmer?: string
@@ -117,9 +119,9 @@ async function loadApplicationsAndNotifications() {
         current_address?: string
       } | null
       const academic = app.academic_background as {
-        high_school_name?: string
-        graduation_year?: string | number
-        bacii_grade?: string
+        high_school_name_khmer?: string
+        high_school_graduation_year?: string | number
+        bacll_grade?: string
       } | null
       const submittedDate = app.submitted_at || app.created_at
       const mappedStatus =
@@ -143,10 +145,12 @@ async function loadApplicationsAndNotifications() {
         email: app.user?.email || '',
         phoneNumber: personal?.phone || '—',
         address: personal?.current_address || '—',
-        previousSchool: academic?.high_school_name || '—',
-        graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+        previousSchool: academic?.high_school_name_khmer || '—',
+        graduationYear: academic?.high_school_graduation_year
+          ? String(academic.high_school_graduation_year)
+          : '—',
         previousQualification: 'High School Diploma (BacII)',
-        gpaOrGrade: academic?.bacii_grade || '—',
+        gpaOrGrade: academic?.bacll_grade || '—',
         academicYear: app.academic_year,
         faculty: app.faculty?.name || 'Unassigned',
         major: app.major?.name || 'Unassigned',
@@ -187,6 +191,26 @@ async function handleMarkAllNotificationsRead() {
 }
 
 function handleSelectModule(id: OfficerNavId) {
+  if (id === 'admin-programs') {
+    navigateTo('/admin/programs')
+    return
+  }
+  if (id === 'admin-users') {
+    navigateTo('/admin/users')
+    return
+  }
+  if (id === 'reports') {
+    navigateTo('/admin/reports')
+    return
+  }
+  if (id === 'admin-settings') {
+    navigateTo('/admin/settings')
+    return
+  }
+  if (id === 'admin-audit') {
+    navigateTo('/admin/audit')
+    return
+  }
   if (id === 'dashboard') {
     navigateTo('/officer-dashboard')
     return
@@ -195,7 +219,7 @@ function handleSelectModule(id: OfficerNavId) {
     navigateTo('/officer-applications')
     return
   }
-  activeSidebarId.value = id
+  activeSidebarId.value = 'reports'
 }
 
 onMounted(() => {

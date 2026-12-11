@@ -197,7 +197,7 @@ const emit = defineEmits<{
               <span
                 class="bg-[#F5F6F8] border border-border-warm text-ink-secondary text-[11px] px-2.5 py-0.75 rounded-xl"
               >
-                Mode: {{ prog.studyMode }}
+                Mode: {{ (prog.studyModes?.length ? prog.studyModes : [prog.studyMode]).join(', ') }}
               </span>
               <span
                 class="bg-[#F5F6F8] border border-border-warm text-ink-muted text-[11px] px-2.5 py-0.75 rounded-xl"

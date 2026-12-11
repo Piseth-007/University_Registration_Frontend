@@ -116,7 +116,7 @@ const emit = defineEmits<{
               STUDY MODE
             </span>
             <span class="text-[13.5px] font-semibold text-[#252525]">
-              {{ program.studyMode }}
+              {{ (program.studyModes?.length ? program.studyModes : [program.studyMode]).join(', ') }}
             </span>
           </div>
         </div>

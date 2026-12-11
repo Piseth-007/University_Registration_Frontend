@@ -45,7 +45,7 @@ export function createInitialDocumentSlots(): PortalDocumentSlotItem[] {
   return [
     {
       id: 'doc-portrait-photo',
-      title: 'Student Portrait Photo',
+      title: 'Student Photo (4x6)',
       titleKhmer: 'រូបថតបេក្ខជន (៤×៦)',
       required: true,
       shortExplanation:
@@ -64,8 +64,8 @@ export function createInitialDocumentSlots(): PortalDocumentSlotItem[] {
     },
     {
       id: 'doc-national-id',
-      title: 'National ID Card',
-      titleKhmer: 'អត្តសញ្ញាណប័ណ្ណសញ្ជាតិខ្មែរ',
+      title: 'National ID Card or Passport',
+      titleKhmer: 'អត្តសញ្ញាណប័ណ្ណ ឬ លិខិតឆ្លងដែន',
       required: true,
       shortExplanation:
         'Clear color scan or photograph of both front and back sides of your valid Cambodian National ID Card or Passport.',
@@ -83,7 +83,7 @@ export function createInitialDocumentSlots(): PortalDocumentSlotItem[] {
     },
     {
       id: 'doc-hs-certificate',
-      title: 'High School Certificate',
+      title: 'BacII Certificate',
       titleKhmer: 'សញ្ញាបត្រមធ្យមសិក្សាទុតិយភូមិ (បាក់ឌុប)',
       required: true,
       shortExplanation:
@@ -99,44 +99,6 @@ export function createInitialDocumentSlots(): PortalDocumentSlotItem[] {
         'Official stamp and serial number at the bottom of the certificate are blurred.',
       sampleFileName: 'BacII_Diploma_Certificate_2026.pdf',
       sampleFileSize: '1.8 MB',
-    },
-    {
-      id: 'doc-hs-exam-result',
-      title: 'High School Examination Result',
-      titleKhmer: 'វិញ្ញាបនបត្របណ្តោះអាសន្ន / ព្រឹត្តិបត្រពិន្ទុបាក់ឌុប',
-      required: true,
-      shortExplanation:
-        'Official examination score slip or Grade 12 transcript showing candidate number, subject scores, and overall grade.',
-      acceptedFormats: 'PDF, JPG, PNG',
-      maxFileSizePlaceholder: '[Max File Size Placeholder: 5 MB]',
-      status: 'Missing',
-      uploadProgress: 0,
-      uploadedFileName: '',
-      uploadedFileSize: '',
-      reviewNote: 'Pending score verification',
-      rejectionReason:
-        'Uploaded file is password-protected or unreadable. Please re-upload an unlocked PDF or JPG.',
-      sampleFileName: 'MoEYS_Exam_Score_Slip_120489.pdf',
-      sampleFileSize: '940 KB',
-    },
-    {
-      id: 'doc-birth-certificate',
-      title: 'Birth Certificate',
-      titleKhmer: 'សំបុត្រកំណើត / សេចក្តីចម្លងសំបុត្រកំណើត',
-      required: false,
-      shortExplanation:
-        'Official copy of your Cambodian Birth Certificate to support civil registry name and place-of-birth verification.',
-      acceptedFormats: 'PDF, JPG, PNG',
-      maxFileSizePlaceholder: '[Max File Size Placeholder: 5 MB]',
-      status: 'Missing',
-      uploadProgress: 0,
-      uploadedFileName: '',
-      uploadedFileSize: '',
-      reviewNote: 'Optional supporting document',
-      rejectionReason:
-        'Document scan is cut off at the top margin. Please re-scan the full page.',
-      sampleFileName: 'Birth_Certificate_Copy_Sokha_Chan.pdf',
-      sampleFileSize: '1.1 MB',
     },
   ]
 }

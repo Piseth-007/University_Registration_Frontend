@@ -59,9 +59,9 @@ function mapApiToOfficerApp(app: ApiAdminApplication): OfficerApplicationRecord 
   const personal = app.personal_info as {
     full_name_english?: string
     full_name_khmer?: string
-    national_id_or_passport?: string
+    phone?: string
   } | null
-  const academic = app.academic_background as { bacii_grade?: string } | null
+  const academic = app.academic_background as { bacll_grade?: string } | null
   const submittedDate = app.submitted_at || app.created_at
 
   return {
@@ -74,8 +74,8 @@ function mapApiToOfficerApp(app: ApiAdminApplication): OfficerApplicationRecord 
     submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
     submissionSortKey: submittedDate || '',
     status: mapStatusToOfficerStatus(app.status),
-    maskedNationalId: personal?.national_id_or_passport || '—',
-    bacIIGrade: academic?.bacii_grade || '—',
+    maskedNationalId: personal?.phone || '—',
+    bacIIGrade: academic?.bacll_grade || '—',
     assignedReviewer: app.reviewer?.name || 'Unassigned',
   }
 }
@@ -86,7 +86,9 @@ onMounted(async () => {
       fetchAdminApplicationsApi({ per_page: 50 }),
       fetchNotificationsApi({ per_page: 10 }),
     ])
-    applications.value = appsRes.data.map(mapApiToOfficerApp)
+    applications.value = appsRes.data
+      .filter((app) => app.status !== 'draft')
+      .map(mapApiToOfficerApp)
     notifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,

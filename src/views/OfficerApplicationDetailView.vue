@@ -38,7 +38,9 @@ const records = ref<OfficerManagedApplicationRecord[]>([])
 onMounted(async () => {
   try {
     const res = await fetchAdminApplicationsApi({ per_page: 50 })
-    records.value = res.data.map((app: ApiAdminApplication) => {
+    records.value = res.data
+      .filter((app: ApiAdminApplication) => app.status !== 'draft')
+      .map((app: ApiAdminApplication) => {
         const personal = app.personal_info as {
           full_name_english?: string
           full_name_khmer?: string
@@ -48,9 +50,9 @@ onMounted(async () => {
           current_address?: string
         } | null
         const academic = app.academic_background as {
-          high_school_name?: string
-          graduation_year?: string | number
-          bacii_grade?: string
+          high_school_name_khmer?: string
+          high_school_graduation_year?: string | number
+          bacll_grade?: string
         } | null
         const docs = app.documents ?? []
         const submittedDate = app.submitted_at || app.created_at
@@ -75,10 +77,12 @@ onMounted(async () => {
           email: app.user?.email || '',
           phoneNumber: personal?.phone || '—',
           address: personal?.current_address || '—',
-          previousSchool: academic?.high_school_name || '—',
-          graduationYear: academic?.graduation_year ? String(academic.graduation_year) : '—',
+          previousSchool: academic?.high_school_name_khmer || '—',
+          graduationYear: academic?.high_school_graduation_year
+            ? String(academic.high_school_graduation_year)
+            : '—',
           previousQualification: 'High School Diploma (BacII)',
-          gpaOrGrade: academic?.bacii_grade || '—',
+          gpaOrGrade: academic?.bacll_grade || '—',
           academicYear: app.academic_year,
           faculty: app.faculty?.name || assignedStaffFaculty.value,
           major: app.major?.name || 'Unassigned',

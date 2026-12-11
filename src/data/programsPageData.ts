@@ -105,9 +105,9 @@ export const degreeLevelOptions: DegreeLevel[] = [
 ]
 
 export const studyModeOptions: StudyMode[] = [
-  'Full-Time',
-  'Part-Time / Weekend',
+  'Morning',
   'Evening',
+  'Night',
 ]
 
 export const academicProgramsCatalog: AcademicProgramItem[] = [
@@ -117,7 +117,7 @@ export const academicProgramsCatalog: AcademicProgramItem[] = [
     facultyId: 'engineering',
     facultyName: 'Faculty of Engineering',
     degreeLevel: "Bachelor's Degree",
-    studyMode: 'Full-Time',
+    studyMode: 'Morning',
     durationPlaceholder: '[ 4 Years / 8 Semesters · Placeholder ]',
     degreeAwardedPlaceholder: '[ Bachelor of Engineering · Placeholder ]',
     summary:
@@ -164,7 +164,7 @@ export const academicProgramsCatalog: AcademicProgramItem[] = [
     facultyId: 'it',
     facultyName: 'Faculty of Information Technology',
     degreeLevel: "Bachelor's Degree",
-    studyMode: 'Full-Time',
+    studyMode: 'Morning',
     durationPlaceholder: '[ 4 Years / 8 Semesters · Placeholder ]',
     degreeAwardedPlaceholder: '[ Bachelor of Information Technology · Placeholder ]',
     summary:
@@ -211,7 +211,7 @@ export const academicProgramsCatalog: AcademicProgramItem[] = [
     facultyId: 'science',
     facultyName: 'Faculty of Science',
     degreeLevel: "Bachelor's Degree",
-    studyMode: 'Full-Time',
+    studyMode: 'Morning',
     durationPlaceholder: '[ 4 Years · Placeholder ]',
     degreeAwardedPlaceholder: '[ Bachelor of Science · Placeholder ]',
     summary:
@@ -257,7 +257,7 @@ export const academicProgramsCatalog: AcademicProgramItem[] = [
     facultyId: 'education',
     facultyName: 'Faculty of Education',
     degreeLevel: "Master's Degree",
-    studyMode: 'Part-Time / Weekend',
+    studyMode: 'Night',
     durationPlaceholder: '[ 2 Years · Placeholder ]',
     degreeAwardedPlaceholder: '[ Master of Education · Placeholder ]',
     summary:
@@ -296,7 +296,7 @@ export const academicProgramsCatalog: AcademicProgramItem[] = [
     facultyId: 'social-sciences',
     facultyName: 'Faculty of Social Sciences and Humanities',
     degreeLevel: "Bachelor's Degree",
-    studyMode: 'Full-Time',
+    studyMode: 'Morning',
     durationPlaceholder: '[ 4 Years · Placeholder ]',
     degreeAwardedPlaceholder: '[ Bachelor of Arts · Placeholder ]',
     summary:

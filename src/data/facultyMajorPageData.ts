@@ -51,8 +51,9 @@ export const portalDegreeLevelOptions: Array<{ value: PortalDegreeLevel; label: 
 ]
 
 export const portalStudyModeOptions: Array<{ value: PortalStudyMode; label: string }> = [
-  { value: 'Full-time', label: 'Full-time (ពេញម៉ោង)' },
-  { value: 'Part-time', label: 'Part-time (ក្រៅម៉ោង)' },
+  { value: 'Morning', label: 'Morning (ព្រឹក)' },
+  { value: 'Evening', label: 'Evening (រសៀល)' },
+  { value: 'Night', label: 'Night (យប់)' },
 ]
 
 export const portalFacultyCards: PortalFacultyCardItem[] = [
@@ -127,7 +128,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Science',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Covers enterprise software development, network administration, database systems, cloud infrastructure, and cybersecurity.',
     available: true,
@@ -140,7 +141,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Science',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Focuses on algorithms, data structures, software engineering, artificial intelligence, and computational systems.',
     available: true,
@@ -153,7 +154,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Science',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Develops analytical mastery in pure and applied mathematics, statistical modeling, and quantitative research methods.',
     available: true,
@@ -166,7 +167,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Science',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Explores molecular biology, biodiversity conservation, microbiology, ecology, and laboratory research techniques.',
     available: true,
@@ -179,7 +180,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Social Sciences',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Examines social institutions, demographic change, community research methods, and contemporary Cambodian society.',
     available: true,
@@ -192,7 +193,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Social Sciences',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Integrates human and physical geography, Geographic Information Systems (GIS), spatial analysis, and land-use planning.',
     available: true,
@@ -205,7 +206,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Engineering',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Covers wireless communication systems, embedded hardware design, signal processing, and optical networks.',
     available: true,
@@ -218,7 +219,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Engineering',
     degreeLevel: 'Associate',
     studyDuration: '2 Years [Illustrative]',
-    studyMode: 'Part-time',
+    studyMode: 'Evening',
     shortDescription:
       'Practical associate degree program focusing on network infrastructure, server administration, and industrial IT support.',
     available: true,
@@ -231,7 +232,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Development Studies',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Prepares development practitioners in participatory project planning, rural livelihoods, and sustainable community programs.',
     available: true,
@@ -244,7 +245,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Development Studies',
     degreeLevel: "Master's",
     studyDuration: '2 Years [Illustrative]',
-    studyMode: 'Part-time',
+    studyMode: 'Evening',
     shortDescription:
       'Advanced postgraduate study in socioeconomic policy, program evaluation, and regional sustainable development.',
     available: true,
@@ -257,7 +258,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Humanities',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'In-depth study of classical and modern Khmer literature, linguistics, epigraphy, and Cambodian cultural heritage.',
     available: true,
@@ -270,7 +271,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Humanities',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Part-time',
+    studyMode: 'Evening',
     shortDescription:
       'Develops advanced academic writing, cross-cultural communication, translation, and professional English skills.',
     available: true,
@@ -283,7 +284,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Education',
     degreeLevel: "Bachelor's",
     studyDuration: '4 Years [Illustrative]',
-    studyMode: 'Full-time',
+    studyMode: 'Morning',
     shortDescription:
       'Focuses on instructional design, educational psychology, classroom assessment, and school leadership.',
     available: true,
@@ -296,7 +297,7 @@ export const portalMajorPrograms: PortalMajorProgramItem[] = [
     facultyName: 'Faculty of Education',
     degreeLevel: "Master's",
     studyDuration: '2 Years [Illustrative]',
-    studyMode: 'Part-time',
+    studyMode: 'Evening',
     shortDescription:
       'Designed for educators and administrators leading educational policy, quality assurance, and institutional reform.',
     available: false, // Demonstrates disabled/closed intake state
