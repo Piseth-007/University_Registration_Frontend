@@ -9,10 +9,7 @@ import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
 import OfficerProfileView from './OfficerProfileView.vue'
-import {
-  officerProfileSummary,
-  officerSidebarItems,
-} from '../data/officerDashboardData'
+import { officerSidebarItems } from '../data/officerDashboardData'
 import { logoutStudentSession, navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -29,7 +26,7 @@ import {
   type ApiFaculty,
   type ApiMajor,
 } from '../services/programService'
-import { authUser, userInitials } from '../stores/auth'
+import { authUser, officerBadgeCode, userInitials } from '../stores/auth'
 import type {
   OfficerManagedApplicationRecord,
   OfficerNavId,
@@ -242,7 +239,7 @@ onMounted(() => {
       :items="officerSidebarItems"
       :active-id="activeSidebarId"
       :mobile-open="mobileSidebarOpen"
-      :officer-id="authUser?.role?.name === 'admin' ? 'ADMIN-001' : officerProfileSummary.officerId"
+      :officer-id="officerBadgeCode"
       @select="handleSelectModule"
       @close-mobile="mobileSidebarOpen = false"
       @logout="logoutStudentSession()"
@@ -252,7 +249,7 @@ onMounted(() => {
       <OfficerTopNav
         :officer-name="authUser?.name || 'System Administrator'"
         :role-title="authUser?.role?.description || 'System Administrator'"
-        :officer-id="authUser?.role?.name === 'admin' ? 'ADMIN-001' : officerProfileSummary.officerId"
+        :officer-id="officerBadgeCode"
         :avatar-initials="authUser ? userInitials : 'AD'"
         :avatar-url="authUser?.avatar"
         :active-section-label="activeSectionLabel"
