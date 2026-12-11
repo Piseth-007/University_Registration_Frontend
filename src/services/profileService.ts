@@ -84,3 +84,14 @@ export function changePasswordApi(
     body: JSON.stringify(payload),
   })
 }
+
+export function uploadProfileAvatarApi(
+  file: File,
+): Promise<{ message: string; data: ApiUserProfile }> {
+  const formData = new FormData()
+  formData.append('avatar', file)
+  return apiRequest<{ message: string; data: ApiUserProfile }>('/profile/avatar', {
+    method: 'POST',
+    body: formData,
+  })
+}

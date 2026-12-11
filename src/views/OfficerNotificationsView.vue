@@ -1,172 +1,330 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
-import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
+import { navigateTo } from '../router'
+import { ApiError } from '../services/api'
 import {
-  officerProfileSummary,
-  officerSidebarItems,
-} from '../data/officerDashboardData'
-import { logoutStudentSession, navigateTo } from '../router'
-import {
+  broadcastAnnouncementApi,
+  deleteNotificationApi,
   fetchNotificationsApi,
   markAllNotificationsReadApi,
+  markNotificationReadApi,
+  type ApiPortalNotification,
 } from '../services/notificationService'
-import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
-import type {
-  OfficerNavId,
-  OfficerNotificationDropdownItem,
-} from '../types/admissions'
-
-const activeSidebarId = ref<OfficerNavId>('notifications')
-const mobileSidebarOpen = ref(false)
-const globalSearchQuery = ref('')
-const notificationDropdownOpen = ref(false)
-const profileDropdownOpen = ref(false)
-
-const notifications = ref<OfficerNotificationDropdownItem[]>([])
+import { assignedStaffFaculty } from '../stores/auth'
+import {
+  officerGlobalSearchQuery,
+  triggerOfficerHeaderRefresh,
+} from '../stores/officerPortal'
 
 const activeFilter = ref<'all' | 'unread'>('all')
+const isLoading = ref(true)
+const errorMessage = ref('')
+const toastMessage = ref('')
+const notifications = ref<ApiPortalNotification[]>([])
 
-const filteredNotifications = computed(() => {
-  const q = globalSearchQuery.value.trim().toLowerCase()
-  return notifications.value.filter((n) => {
-    const matchTab = activeFilter.value === 'all' || n.unread
-    const matchSearch =
-      !q ||
-      n.title.toLowerCase().includes(q) ||
-      n.timestamp.toLowerCase().includes(q)
-    return matchTab && matchSearch
-  })
-})
+// Broadcast Announcement Modal
+const broadcastOpen = ref(false)
+const isBroadcasting = ref(false)
+const broadcastTitle = ref('')
+const broadcastShortDesc = ref('')
+const broadcastFullMsg = ref('')
+const broadcastCategory = ref<'announcement' | 'admission' | 'examination' | 'results'>('announcement')
 
-onMounted(async () => {
-  try {
-    const res = await fetchNotificationsApi({ per_page: 50 })
-    notifications.value = res.data.map((n) => ({
-      id: String(n.id),
-      title: n.title,
-      timestamp: n.created_at
-        ? new Date(n.created_at).toLocaleString(undefined, {
-            dateStyle: 'medium',
-            timeStyle: 'short',
-          })
-        : 'Recently',
-      unread: n.unread,
-    }))
-  } catch {
-    // Keep fallback sample notifications when backend is unreachable
-  }
-})
-
-function markAllRead() {
-  notifications.value.forEach((n) => {
-    n.unread = false
-  })
-  void markAllNotificationsReadApi().catch(() => {})
+function showToast(msg: string) {
+  toastMessage.value = msg
+  setTimeout(() => {
+    if (toastMessage.value === msg) toastMessage.value = ''
+  }, 4500)
 }
 
-function handleSelectNav(id: OfficerNavId) {
-  if (id === 'dashboard') navigateTo('/officer-dashboard')
-  else if (id === 'applications') navigateTo('/officer-applications')
-  else if (id === 'document-verification') navigateTo('/officer-documents')
-  else if (id === 'admission-decisions') navigateTo('/officer-decisions')
-  else if (id === 'my-profile') navigateTo('/officer-profile')
+async function loadNotifications() {
+  isLoading.value = true
+  errorMessage.value = ''
+  try {
+    const res = await fetchNotificationsApi({ per_page: 50 })
+    notifications.value = res.data
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to load staff notifications.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+onMounted(() => {
+  void loadNotifications()
+})
+
+const unreadCount = computed(() => notifications.value.filter((n) => n.unread).length)
+
+const filteredNotifications = computed(() => {
+  const q = officerGlobalSearchQuery.value.trim().toLowerCase()
+  return notifications.value.filter((n) => {
+    if (activeFilter.value === 'unread' && !n.unread) return false
+    if (!q) return true
+    return (
+      n.title.toLowerCase().includes(q) ||
+      n.short_description.toLowerCase().includes(q) ||
+      n.full_message.toLowerCase().includes(q)
+    )
+  })
+})
+
+async function handleMarkRead(item: ApiPortalNotification) {
+  if (!item.unread) return
+  try {
+    await markNotificationReadApi(item.id)
+    item.unread = false
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to mark notification as read.'
+  }
+}
+
+async function handleMarkAllRead() {
+  try {
+    await markAllNotificationsReadApi()
+    notifications.value.forEach((n) => {
+      n.unread = false
+    })
+    showToast('All notifications marked as read.')
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to mark all as read.'
+  }
+}
+
+async function handleDelete(item: ApiPortalNotification) {
+  try {
+    await deleteNotificationApi(item.id)
+    notifications.value = notifications.value.filter((n) => n.id !== item.id)
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to delete notification.'
+  }
+}
+
+async function submitBroadcast() {
+  if (!broadcastTitle.value.trim() || !broadcastFullMsg.value.trim() || isBroadcasting.value) return
+  isBroadcasting.value = true
+  errorMessage.value = ''
+  try {
+    const res = await broadcastAnnouncementApi({
+      title: broadcastTitle.value.trim(),
+      short_description:
+        broadcastShortDesc.value.trim() || broadcastFullMsg.value.trim().slice(0, 140),
+      full_message: broadcastFullMsg.value.trim(),
+      category: broadcastCategory.value,
+      sender_office: `Admissions Office — ${assignedStaffFaculty.value}`,
+    })
+    broadcastOpen.value = false
+    broadcastTitle.value = ''
+    broadcastShortDesc.value = ''
+    broadcastFullMsg.value = ''
+    showToast(`Announcement sent to ${res.data.recipients_count} student(s).`)
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to broadcast announcement.'
+  } finally {
+    isBroadcasting.value = false
+  }
+}
+
+function openAction(item: ApiPortalNotification) {
+  if (item.unread) void handleMarkRead(item)
+  if (item.related_application_id) {
+    navigateTo(`/officer-application-detail?id=${item.related_application_id}`)
+    return
+  }
+  navigateTo('/officer-applications')
+}
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return 'Recently'
+  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <OfficerSidebar
-      :items="officerSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      :officer-id="officerProfileSummary.officerId"
-      @select="handleSelectNav"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
+  <div class="space-y-6">
+    <!-- Header -->
+    <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div>
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#781D2B]">
+          Communications • {{ assignedStaffFaculty }}
+        </p>
+        <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
+          Staff Notifications &amp; Broadcasts
+        </h1>
+        <p class="text-[13.5px] text-[#6B7280] mt-1">
+          Track faculty admission alerts and broadcast announcements to students in your faculty.
+        </p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2.5">
+        <button
+          type="button"
+          class="h-10 px-4 rounded-xl bg-[#781D2B] text-white text-[13px] font-semibold hover:bg-[#5E1621] cursor-pointer"
+          @click="broadcastOpen = true"
+        >
+          + Broadcast Announcement
+        </button>
+      </div>
+    </section>
 
-    <div class="flex-1 flex flex-col min-w-0">
-      <OfficerTopNav
-        :officer-name="authUser?.name || officerProfileSummary.officerName"
-        :role-title="authUser?.role?.description || officerProfileSummary.roleTitle"
-        :officer-id="officerProfileSummary.officerId"
-        :avatar-initials="authUser ? userInitials : officerProfileSummary.avatarInitials"
-        active-section-label="Notifications"
-        v-model:global-search-query="globalSearchQuery"
-        :notifications="notifications"
-        :notification-dropdown-open="notificationDropdownOpen"
-        :profile-dropdown-open="profileDropdownOpen"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @toggle-notification-dropdown="
-          notificationDropdownOpen = !notificationDropdownOpen;
-          profileDropdownOpen = false
-        "
-        @toggle-profile-dropdown="
-          profileDropdownOpen = !profileDropdownOpen;
-          notificationDropdownOpen = false
-        "
-        @close-dropdowns="
-          notificationDropdownOpen = false;
-          profileDropdownOpen = false
-        "
-        @mark-all-notifications-read="markAllRead"
-        @select-nav="handleSelectNav"
-        @logout="logoutStudentSession()"
-      />
+    <div v-if="toastMessage" class="px-5 py-3.5 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#166534] text-[13px] font-semibold">
+      {{ toastMessage }}
+    </div>
 
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <div class="bg-white border border-[#E2E4E9] rounded-2xl divide-y divide-[#EBECEF]">
-          <article
-            v-for="item in filteredNotifications"
-            :key="item.id"
-            class="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-colors"
-            :class="item.unread ? 'bg-[#FDF7F8]/60' : 'bg-white'"
-          >
-            <div class="space-y-1">
-              <div class="flex items-center gap-2">
-                <span
-                  v-if="item.unread"
-                  class="w-2 h-2 rounded-full bg-[#781D2B]"
-                  aria-label="Unread"
-                ></span>
-                <h2 class="text-[14.5px] font-bold text-[#252525]">{{ item.title }}</h2>
-                <span class="text-[11.5px] text-[#6B7280]">• {{ item.timestamp }}</span>
-              </div>
-              <p class="text-[12.5px] text-[#6B7280]">
-                {{ assignedStaffFaculty }} Queue Notification
-              </p>
+    <div
+      v-if="errorMessage"
+      class="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] rounded-2xl px-5 py-3.5 text-[13px]"
+    >
+      {{ errorMessage }}
+    </div>
+
+    <!-- Filter & Mark All Read Bar -->
+    <section class="bg-white rounded-2xl border border-[#E2E4E9] p-4 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex gap-2">
+        <button
+          type="button"
+          class="px-4 py-2 rounded-xl text-[12.5px] font-semibold cursor-pointer"
+          :class="activeFilter === 'all' ? 'bg-[#781D2B] text-white' : 'bg-[#F5F6F8] text-[#374151]'"
+          @click="activeFilter = 'all'"
+        >
+          All ({{ notifications.length }})
+        </button>
+        <button
+          type="button"
+          class="px-4 py-2 rounded-xl text-[12.5px] font-semibold cursor-pointer"
+          :class="activeFilter === 'unread' ? 'bg-[#781D2B] text-white' : 'bg-[#F5F6F8] text-[#374151]'"
+          @click="activeFilter = 'unread'"
+        >
+          Unread ({{ unreadCount }})
+        </button>
+      </div>
+
+      <button
+        v-if="unreadCount > 0"
+        type="button"
+        class="px-3.5 py-2 rounded-xl border border-[#E2E4E9] text-[12.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] cursor-pointer"
+        @click="handleMarkAllRead"
+      >
+        Mark All as Read
+      </button>
+    </section>
+
+    <!-- Notifications List -->
+    <section class="bg-white rounded-2xl border border-[#E2E4E9] overflow-hidden">
+      <div v-if="isLoading" class="p-10 text-center text-[13.5px] text-[#6B7280]">
+        Loading notifications…
+      </div>
+      <div v-else-if="filteredNotifications.length === 0" class="p-10 text-center text-[13.5px] text-[#6B7280]">
+        No notifications in this view.
+      </div>
+
+      <ul v-else class="divide-y divide-[#EBECEF]">
+        <li
+          v-for="item in filteredNotifications"
+          :key="item.id"
+          class="p-5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4"
+          :class="item.unread ? 'bg-[#FDFBFC]' : 'bg-white'"
+        >
+          <div class="space-y-1 min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span v-if="item.unread" class="w-2 h-2 rounded-full bg-[#781D2B] shrink-0"></span>
+              <span class="px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F3F4F6] text-[#374151]">
+                {{ item.category_label }}
+              </span>
+              <span class="text-[11.5px] text-[#6B7280]">{{ formatDate(item.created_at) }}</span>
             </div>
+            <h2 class="text-[14.5px] font-bold text-[#252525]">{{ item.title }}</h2>
+            <p class="text-[13px] text-[#374151] whitespace-pre-line">
+              {{ item.full_message || item.short_description }}
+            </p>
+            <p class="text-[11.5px] text-[#6B7280]">From: {{ item.sender_office }}</p>
+          </div>
 
-            <div class="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                class="px-3 py-1.5 text-[12px] font-semibold rounded-xl border border-[#D1D5DB] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
-                @click="navigateTo('/officer-applications')"
-              >
-                Open Queue →
-              </button>
-              <button
-                type="button"
-                class="px-3 py-1.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#252525] cursor-pointer"
-                @click="item.unread = !item.unread"
-              >
-                {{ item.unread ? 'Mark Read' : 'Mark Unread' }}
-              </button>
-            </div>
-          </article>
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              v-if="item.unread"
+              type="button"
+              class="px-3 py-1.5 rounded-xl border border-[#E2E4E9] text-[12px] font-semibold text-[#252525] hover:bg-[#F5F6F8] cursor-pointer"
+              @click="handleMarkRead(item)"
+            >
+              Mark Read
+            </button>
+            <button
+              type="button"
+              class="px-3 py-1.5 rounded-xl bg-[#781D2B] text-white text-[12px] font-semibold hover:bg-[#5E1621] cursor-pointer"
+              @click="openAction(item)"
+            >
+              {{ item.related_application_id ? 'Open Dossier →' : 'Open Queue →' }}
+            </button>
+            <button
+              type="button"
+              class="px-2.5 py-1.5 rounded-xl text-[12px] font-semibold text-[#991B1B] hover:bg-[#FEF2F2] cursor-pointer"
+              @click="handleDelete(item)"
+            >
+              Delete
+            </button>
+          </div>
+        </li>
+      </ul>
+    </section>
 
-          <div
-            v-if="filteredNotifications.length === 0"
-            class="p-10 text-center text-[13.5px] text-[#6B7280]"
-          >
-            No notifications to display.
+    <!-- Broadcast Announcement Modal -->
+    <div
+      v-if="broadcastOpen"
+      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
+      @click.self="broadcastOpen = false"
+    >
+      <form
+        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4"
+        @submit.prevent="submitBroadcast"
+      >
+        <div>
+          <h3 class="text-[17px] font-bold text-[#252525]">Broadcast Student Announcement</h3>
+          <p class="text-[12.5px] text-[#6B7280] mt-0.5">
+            Automatically targets applicants within your assigned faculty ({{ assignedStaffFaculty }}).
+          </p>
+        </div>
+
+        <div class="space-y-3 text-[13px]">
+          <div>
+            <label class="block text-[12px] font-semibold text-[#374151] mb-1">Category</label>
+            <select v-model="broadcastCategory" class="w-full h-10 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9]">
+              <option value="announcement">General Announcement</option>
+              <option value="admission">Admission Update</option>
+              <option value="examination">Examination Notice</option>
+              <option value="results">Results Notice</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#374151] mb-1">Title *</label>
+            <input v-model="broadcastTitle" required placeholder="e.g. Entrance Exam Room Schedule Updated" class="w-full h-10 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#374151] mb-1">Short Summary</label>
+            <input v-model="broadcastShortDesc" placeholder="Brief one-line preview (optional)" class="w-full h-10 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9]" />
+          </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#374151] mb-1">Full Message *</label>
+            <textarea v-model="broadcastFullMsg" required rows="4" placeholder="Write the full announcement..." class="w-full p-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9]"></textarea>
           </div>
         </div>
-      </main>
 
-      <DashboardFooter />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="px-4 py-2 rounded-xl border border-[#E2E4E9] text-[13px] font-semibold cursor-pointer" @click="broadcastOpen = false">
+            Cancel
+          </button>
+          <button type="submit" :disabled="isBroadcasting" class="px-4 py-2 rounded-xl bg-[#781D2B] text-white text-[13px] font-semibold cursor-pointer">
+            {{ isBroadcasting ? 'Sending…' : 'Send Broadcast' }}
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 </template>

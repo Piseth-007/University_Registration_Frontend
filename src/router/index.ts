@@ -9,29 +9,21 @@ import {
   userRoleName,
 } from '../stores/auth'
 
+import OfficerAdmissionDecisionsView from '../views/OfficerAdmissionDecisionsView.vue'
+import OfficerApplicationDetailView from '../views/OfficerApplicationDetailView.vue'
+import OfficerApplicationManagementView from '../views/OfficerApplicationManagementView.vue'
+import OfficerDashboardView from '../views/OfficerDashboardView.vue'
+import OfficerExaminationsView from '../views/OfficerExaminationsView.vue'
+import OfficerNotificationsView from '../views/OfficerNotificationsView.vue'
+import OfficerProfileView from '../views/OfficerProfileView.vue'
+import OfficerSupportTicketsView from '../views/OfficerSupportTicketsView.vue'
+
 const AdminPanelView = defineAsyncComponent(() => import('../views/AdminPanelView.vue'))
 const GoogleCallbackView = defineAsyncComponent(() => import('../views/GoogleCallbackView.vue'))
 const HelpSupportView = defineAsyncComponent(() => import('../views/HelpSupportView.vue'))
 const LoginView = defineAsyncComponent(() => import('../views/LoginView.vue'))
 const MyProfileView = defineAsyncComponent(() => import('../views/MyProfileView.vue'))
 const NotificationsView = defineAsyncComponent(() => import('../views/NotificationsView.vue'))
-const OfficerApplicationDetailView = defineAsyncComponent(
-  () => import('../views/OfficerApplicationDetailView.vue'),
-)
-const OfficerApplicationManagementView = defineAsyncComponent(
-  () => import('../views/OfficerApplicationManagementView.vue'),
-)
-const OfficerDashboardView = defineAsyncComponent(() => import('../views/OfficerDashboardView.vue'))
-const OfficerDocumentVerificationView = defineAsyncComponent(
-  () => import('../views/OfficerDocumentVerificationView.vue'),
-)
-const OfficerAdmissionDecisionsView = defineAsyncComponent(
-  () => import('../views/OfficerAdmissionDecisionsView.vue'),
-)
-const OfficerNotificationsView = defineAsyncComponent(
-  () => import('../views/OfficerNotificationsView.vue'),
-)
-const OfficerProfileView = defineAsyncComponent(() => import('../views/OfficerProfileView.vue'))
 const StudentApplicationPortalView = defineAsyncComponent(
   () => import('../views/StudentApplicationPortalView.vue'),
 )
@@ -170,18 +162,26 @@ export const routes: RouteRecord[] = [
     allowedRoles: ['staff'],
   },
   {
-    path: '/officer-documents',
-    name: 'officer-documents',
-    title: 'Document & Payment Verification — University Registration System',
-    component: OfficerDocumentVerificationView,
-    requiresAuth: true,
-    allowedRoles: ['staff'],
-  },
-  {
     path: '/officer-decisions',
     name: 'officer-decisions',
     title: 'Admission Decisions — University Registration System',
     component: OfficerAdmissionDecisionsView,
+    requiresAuth: true,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-examinations',
+    name: 'officer-examinations',
+    title: 'Entrance Examinations — University Registration System',
+    component: OfficerExaminationsView,
+    requiresAuth: true,
+    allowedRoles: ['staff'],
+  },
+  {
+    path: '/officer-support',
+    name: 'officer-support',
+    title: 'Student Support Tickets — University Registration System',
+    component: OfficerSupportTicketsView,
     requiresAuth: true,
     allowedRoles: ['staff'],
   },
@@ -237,6 +237,14 @@ export const routes: RouteRecord[] = [
     path: '/admin/audit',
     name: 'admin-audit',
     title: 'System Audit Logs — University Registration System',
+    component: AdminPanelView,
+    requiresAuth: true,
+    allowedRoles: ['admin'],
+  },
+  {
+    path: '/admin/profile',
+    name: 'admin-profile',
+    title: 'Admin Profile — University Registration System',
     component: AdminPanelView,
     requiresAuth: true,
     allowedRoles: ['admin'],

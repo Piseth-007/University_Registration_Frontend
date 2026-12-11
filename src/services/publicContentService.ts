@@ -22,6 +22,8 @@ export interface ApiSupportTicket {
   staff_reply: string | null
   replied_at: string | null
   created_at: string | null
+  user?: { id: number; name: string; email: string } | null
+  application?: { id: number; reference_number: string } | null
   responder?: { id: number; name: string } | null
 }
 
@@ -70,6 +72,41 @@ export function createSupportTicketApi(payload: {
 }> {
   return apiRequest('/support-tickets', {
     method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function fetchAdminSupportTicketsApi(filters?: {
+  status?: string
+  search?: string
+  page?: number
+  per_page?: number
+}): Promise<{
+  message: string
+  data: ApiSupportTicket[]
+  meta: PaginationMeta
+}> {
+  const params = new URLSearchParams()
+  if (filters?.status && filters.status !== 'ALL') params.set('status', filters.status)
+  if (filters?.search?.trim()) params.set('search', filters.search.trim())
+  if (filters?.page) params.set('page', String(filters.page))
+  if (filters?.per_page) params.set('per_page', String(filters.per_page))
+  const query = params.toString() ? `?${params.toString()}` : ''
+  return apiRequest(`/admin/support-tickets${query}`, { method: 'GET' })
+}
+
+export function replyAdminSupportTicketApi(
+  ticketId: number,
+  payload: {
+    staff_reply: string
+    status?: 'open' | 'in_progress' | 'resolved' | 'closed'
+  },
+): Promise<{
+  message: string
+  data: ApiSupportTicket
+}> {
+  return apiRequest(`/admin/support-tickets/${ticketId}`, {
+    method: 'PATCH',
     body: JSON.stringify(payload),
   })
 }

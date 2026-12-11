@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { navigateTo } from '../../router'
 import type {
   OfficerNavId,
   OfficerNotificationDropdownItem,
@@ -12,6 +11,7 @@ withDefaults(
     roleTitle: string
     officerId: string
     avatarInitials: string
+    avatarUrl?: string | null
     activeSectionLabel: string
     globalSearchQuery: string
     notifications: OfficerNotificationDropdownItem[]
@@ -20,7 +20,7 @@ withDefaults(
     academicYear?: string
   }>(),
   {
-    academicYear: '2026–2027',
+    academicYear: '2026-2027',
   },
 )
 
@@ -221,10 +221,16 @@ const emit = defineEmits<{
           @click="emit('toggle-profile-dropdown')"
         >
           <div
-            class="w-8 h-8 rounded-full bg-[#781D2B] text-white text-[12px] font-bold flex items-center justify-center shrink-0"
+            class="w-8 h-8 rounded-full bg-[#781D2B] text-white text-[12px] font-bold flex items-center justify-center shrink-0 overflow-hidden"
             aria-hidden="true"
           >
-            {{ avatarInitials }}
+            <img
+              v-if="avatarUrl"
+              :src="avatarUrl"
+              :alt="officerName"
+              class="w-full h-full object-cover"
+            />
+            <span v-else>{{ avatarInitials }}</span>
           </div>
           <div class="hidden sm:block text-left">
             <span class="block text-[12.5px] font-bold text-[#252525] leading-none">
@@ -268,15 +274,7 @@ const emit = defineEmits<{
               emit('close-dropdowns')
             "
           >
-            Officer Profile &amp; Permissions
-          </button>
-
-          <button
-            type="button"
-            class="w-full px-3.5 py-2 text-left text-[12.5px] text-[#252525] hover:bg-[#F5F6F8] hover:text-[#781D2B] cursor-pointer"
-            @click="navigateTo('/dashboard')"
-          >
-            Switch to Student Portal View
+            Officer Profile &amp; Security
           </button>
 
           <div class="my-1 border-t border-[#EBECEF]"></div>

@@ -1,585 +1,859 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
-import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
-import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
-import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
-import {
-  officerProfileSummary,
-  officerSidebarItems,
-} from '../data/officerDashboardData'
-import { logoutStudentSession, navigateTo, useRoute } from '../router'
+import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import OfficerDocumentPreviewModal from '../components/officer-dashboard/OfficerDocumentPreviewModal.vue'
+import { navigateTo, useRoute } from '../router'
+import { ApiError } from '../services/api'
 import {
   decideApplicationApi,
-  fetchAdminApplicationsApi,
+  fetchAdminApplicationByIdApi,
   requestApplicationCorrectionApi,
   startApplicationReviewApi,
   type ApiAdminApplication,
+  type ApiApplicationDocumentSummary,
 } from '../services/officerApplicationService'
-import { verifyAdminDocumentApi } from '../services/officerDocumentService'
-import { assignedStaffFaculty, authUser, userInitials } from '../stores/auth'
-import type {
-  OfficerManagedApplicationRecord,
-  OfficerManagedAppStatus,
-  OfficerNavId,
-  OfficerNotificationDropdownItem,
-} from '../types/admissions'
+import {
+  fetchAdminDocumentBlobApi,
+  verifyAdminDocumentApi,
+} from '../services/officerDocumentService'
+import { triggerOfficerHeaderRefresh } from '../stores/officerPortal'
 
 const { query } = useRoute()
 
-const activeSidebarId = ref<OfficerNavId>('applications')
-const mobileSidebarOpen = ref(false)
-const globalSearchQuery = ref('')
-const notificationDropdownOpen = ref(false)
-const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>([])
+const isLoading = ref(true)
+const errorMessage = ref('')
+const feedbackToast = ref('')
+const isSubmittingAction = ref(false)
+const application = ref<ApiAdminApplication | null>(null)
 
-const records = ref<OfficerManagedApplicationRecord[]>([])
+// Officer Decision state
+const officerFeedback = ref('')
+const correctionReason = ref('')
+const requiredDocOrInfo = ref('')
+const correctionDeadline = ref('')
+const activeActionPanel = ref<'none' | 'correction' | 'reject'>('none')
 
-onMounted(async () => {
-  try {
-    const res = await fetchAdminApplicationsApi({ per_page: 50 })
-    records.value = res.data
-      .filter((app: ApiAdminApplication) => app.status !== 'draft')
-      .map((app: ApiAdminApplication) => {
-        const personal = app.personal_info as {
-          full_name_english?: string
-          full_name_khmer?: string
-          phone?: string
-          gender?: string
-          date_of_birth?: string
-          current_address?: string
-        } | null
-        const academic = app.academic_background as {
-          high_school_name_khmer?: string
-          high_school_graduation_year?: string | number
-          bacll_grade?: string
-        } | null
-        const docs = app.documents ?? []
-        const submittedDate = app.submitted_at || app.created_at
-        const status: OfficerManagedAppStatus =
-          app.status === 'under_review'
-            ? 'Under Review'
-            : app.status === 'need_correction'
-              ? 'Need Correction'
-              : app.status === 'approved'
-                ? 'Approved'
-                : app.status === 'rejected'
-                  ? 'Rejected'
-                  : 'Submitted'
+// Inline Side-by-Side Document Verification state
+const selectedDoc = ref<ApiApplicationDocumentSummary | null>(null)
+const inlinePreviewUrl = ref<string | null>(null)
+const inlinePreviewType = ref('')
+const isLoadingPreview = ref(false)
+const previewError = ref('')
+const docReviewNote = ref('')
+const docRejectionReason = ref('')
+const flagAppOnDocReject = ref(false)
+const docCorrectionDeadline = ref('')
+const verifyingDoc = ref(false)
+const fullscreenModalOpen = ref(false)
 
-        return {
-          id: String(app.id),
-          applicationId: app.reference_number,
-          studentName: personal?.full_name_english || app.user?.name || 'Applicant',
-          studentNameKhmer: personal?.full_name_khmer || '',
-          gender: personal?.gender === 'Female' ? 'Female' : 'Male',
-          dateOfBirth: personal?.date_of_birth || '—',
-          email: app.user?.email || '',
-          phoneNumber: personal?.phone || '—',
-          address: personal?.current_address || '—',
-          previousSchool: academic?.high_school_name_khmer || '—',
-          graduationYear: academic?.high_school_graduation_year
-            ? String(academic.high_school_graduation_year)
-            : '—',
-          previousQualification: 'High School Diploma (BacII)',
-          gpaOrGrade: academic?.bacll_grade || '—',
-          academicYear: app.academic_year,
-          faculty: app.faculty?.name || assignedStaffFaculty.value,
-          major: app.major?.name || 'Unassigned',
-          submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
-          submissionSortKey: submittedDate || '',
-          status,
-          assignedOfficer: app.reviewer?.name || 'Unassigned',
-          examCode: app.exam_code || undefined,
-          paymentMethod: app.payment_method || undefined,
-          paymentReference: app.payment_reference || undefined,
-          paymentStatus: app.payment_status || undefined,
-          submittedDocuments: docs.map((d) => {
-            const ext = d.original_name.split('.').pop()?.toUpperCase()
-            const fileType: 'PDF' | 'JPG' | 'PNG' =
-              ext === 'PNG' ? 'PNG' : ext === 'JPG' || ext === 'JPEG' ? 'JPG' : 'PDF'
-            return {
-              id: String(d.id),
-              documentName: d.type_label || d.original_name,
-              fileType,
-              uploadDate: d.uploaded_at ? new Date(d.uploaded_at).toLocaleDateString() : '—',
-              verificationStatus:
-                d.status === 'verified'
-                  ? 'Verified'
-                  : d.status === 'rejected' || d.status === 'needs_replacement'
-                    ? 'Correction Needed'
-                    : 'Pending Review',
-            }
-          }),
-          applicationHistory: (app.status_histories ?? []).map((h) => ({
-            dateTime: h.created_at ? new Date(h.created_at).toLocaleString() : '—',
-            activity: h.activity,
-            actor: h.actor?.name || 'System',
-          })),
-        }
-      })
-  } catch {
-    // Keep fallback sample application detail if offline
-  }
-})
-
-const requestedAppId = computed(() => {
+const applicationIdParam = computed<number | null>(() => {
   const params = new URLSearchParams(query.value)
-  return params.get('id') || ''
+  const raw = params.get('id')
+  const parsed = raw ? Number(raw) : NaN
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : null
 })
 
-const application = computed<OfficerManagedApplicationRecord | null>(() => {
-  if (requestedAppId.value) {
-    const exact = records.value.find(
-      (r) => r.applicationId === requestedAppId.value || r.id === requestedAppId.value,
+function revokeInlinePreview() {
+  if (inlinePreviewUrl.value) {
+    URL.revokeObjectURL(inlinePreviewUrl.value)
+    inlinePreviewUrl.value = null
+  }
+}
+
+onBeforeUnmount(() => {
+  revokeInlinePreview()
+})
+
+async function loadInlinePreview(docId: number) {
+  revokeInlinePreview()
+  isLoadingPreview.value = true
+  previewError.value = ''
+  inlinePreviewType.value = ''
+  try {
+    const res = await fetchAdminDocumentBlobApi(docId)
+    inlinePreviewType.value = res.contentType
+    inlinePreviewUrl.value = URL.createObjectURL(res.blob)
+  } catch (error) {
+    previewError.value =
+      error instanceof ApiError ? error.message : 'Unable to load document preview.'
+  } finally {
+    isLoadingPreview.value = false
+  }
+}
+
+function selectDocument(doc: ApiApplicationDocumentSummary | null) {
+  selectedDoc.value = doc
+  docReviewNote.value = doc?.review_note || ''
+  docRejectionReason.value = doc?.rejection_reason || ''
+  flagAppOnDocReject.value = false
+  docCorrectionDeadline.value = ''
+  if (doc) {
+    void loadInlinePreview(doc.id)
+  } else {
+    revokeInlinePreview()
+  }
+}
+
+async function loadApplication(keepDocId?: number) {
+  if (!applicationIdParam.value) {
+    isLoading.value = false
+    application.value = null
+    errorMessage.value = 'No application ID was provided.'
+    return
+  }
+
+  isLoading.value = true
+  errorMessage.value = ''
+  try {
+    const res = await fetchAdminApplicationByIdApi(applicationIdParam.value)
+    application.value = res.data
+    officerFeedback.value = res.data.officer_feedback || ''
+    const docs = res.data.documents || []
+    const targetDoc =
+      (keepDocId ? docs.find((d) => d.id === keepDocId) : null) ||
+      docs.find((d) => d.status === 'pending') ||
+      docs[0] ||
+      null
+    selectDocument(targetDoc)
+  } catch (error) {
+    application.value = null
+    errorMessage.value =
+      error instanceof ApiError
+        ? error.message
+        : 'Unable to load application dossier.'
+  } finally {
+    isLoading.value = false
+  }
+}
+
+watch(applicationIdParam, () => {
+  void loadApplication()
+})
+
+onMounted(() => {
+  void loadApplication()
+})
+
+const personal = computed(() => (application.value?.personal_info || {}) as Record<string, string | null | undefined>)
+const academic = computed(() => (application.value?.academic_background || {}) as Record<string, string | number | null | undefined>)
+
+const isFinalized = computed(
+  () => application.value?.status === 'approved' || application.value?.status === 'rejected',
+)
+
+const fullAddress = computed(() => {
+  const p = personal.value
+  const parts = [
+    p.current_address,
+    p.village,
+    p.commune_sangkat,
+    p.district_khan,
+    p.province_city,
+  ].filter(Boolean)
+  return parts.length > 0 ? parts.join(', ') : '—'
+})
+
+function showToast(msg: string) {
+  feedbackToast.value = msg
+  setTimeout(() => {
+    if (feedbackToast.value === msg) feedbackToast.value = ''
+  }, 4500)
+}
+
+function downloadInlineFile() {
+  if (!inlinePreviewUrl.value || !selectedDoc.value) return
+  const link = document.createElement('a')
+  link.href = inlinePreviewUrl.value
+  link.download = selectedDoc.value.original_name || 'document'
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+}
+
+async function handleVerifySelectedDocument(status: 'verified' | 'needs_replacement' | 'rejected') {
+  if (!selectedDoc.value || verifyingDoc.value) return
+  if (status !== 'verified' && !docRejectionReason.value.trim()) {
+    errorMessage.value = 'Please enter a rejection or replacement reason for this document.'
+    return
+  }
+
+  verifyingDoc.value = true
+  errorMessage.value = ''
+  const currentDocId = selectedDoc.value.id
+  try {
+    await verifyAdminDocumentApi(currentDocId, {
+      status,
+      review_note: docReviewNote.value.trim() || null,
+      rejection_reason: status === 'verified' ? null : docRejectionReason.value.trim(),
+      flag_application_for_correction: status === 'verified' ? false : flagAppOnDocReject.value,
+      correction_deadline:
+        status !== 'verified' && flagAppOnDocReject.value && docCorrectionDeadline.value
+          ? docCorrectionDeadline.value
+          : null,
+    })
+    await loadApplication(currentDocId)
+    showToast(
+      status === 'verified'
+        ? 'Document verified successfully.'
+        : status === 'needs_replacement'
+          ? 'Document flagged for replacement.'
+          : 'Document rejected.',
     )
-    if (exact) return exact
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to update document verification status.'
+  } finally {
+    verifyingDoc.value = false
   }
-  const facultyMatch = records.value.find(
-    (r) => r.faculty.toLowerCase() === assignedStaffFaculty.value.toLowerCase(),
-  )
-  return facultyMatch ?? records.value[0] ?? null
-})
-
-const reviewRemark = ref('')
-const actionToast = ref('')
-
-watch(requestedAppId, () => {
-  reviewRemark.value = ''
-  actionToast.value = ''
-})
-
-async function updateStatus(nextStatus: OfficerManagedAppStatus) {
-  if (!application.value) return
-  const note = reviewRemark.value.trim()
-  const numericId = Number(application.value.id)
-
-  if (!Number.isNaN(numericId)) {
-    try {
-      if (nextStatus === 'Under Review') {
-        await startApplicationReviewApi(numericId, note || undefined)
-      } else if (nextStatus === 'Need Correction') {
-        await requestApplicationCorrectionApi(numericId, {
-          correction_reason: note || 'Please review and update your application.',
-        })
-      } else if (nextStatus === 'Approved') {
-        const decideRes = await decideApplicationApi(numericId, {
-          decision: 'approved',
-          officer_feedback: note || undefined,
-        })
-        if (decideRes.data.exam_code) {
-          application.value.examCode = decideRes.data.exam_code
-        }
-        if (decideRes.data.payment_status) {
-          application.value.paymentStatus = decideRes.data.payment_status
-        }
-      } else if (nextStatus === 'Rejected') {
-        await decideApplicationApi(numericId, {
-          decision: 'rejected',
-          officer_feedback: note || 'Application did not meet admission requirements.',
-        })
-      }
-    } catch (error) {
-      actionToast.value =
-        error instanceof Error ? error.message : 'Unable to update application status.'
-      setTimeout(() => {
-        actionToast.value = ''
-      }, 4000)
-      return
-    }
-  }
-
-  application.value.status = nextStatus
-  application.value.applicationHistory.unshift({
-    dateTime: new Date().toLocaleString(),
-    activity: note
-      ? `Status updated to ${nextStatus} — ${note}`
-      : `Status updated to ${nextStatus}`,
-    actor: authUser.value?.name || officerProfileSummary.officerName,
-  })
-  actionToast.value =
-    nextStatus === 'Approved' && application.value.examCode
-      ? `Application ${application.value.applicationId} approved — Exam Code issued: ${application.value.examCode}`
-      : `Application ${application.value.applicationId} updated to "${nextStatus}".`
-  reviewRemark.value = ''
-  setTimeout(() => {
-    actionToast.value = ''
-  }, 3500)
 }
 
-async function toggleDocVerification(
-  docIdx: number,
-  status: 'Verified' | 'Pending Review' | 'Correction Needed',
-) {
-  if (!application.value) return
-  const doc = application.value.submittedDocuments[docIdx]
-  if (!doc) return
-
-  const numericDocId = Number(doc.id)
-  if (!Number.isNaN(numericDocId) && status !== 'Pending Review') {
-    try {
-      await verifyAdminDocumentApi(numericDocId, {
-        status: status === 'Verified' ? 'verified' : 'needs_replacement',
-        rejection_reason:
-          status === 'Correction Needed' ? 'Please upload a clearer replacement scan.' : undefined,
-      })
-    } catch {
-      // Fallback gracefully
-    }
+async function handleStartReview() {
+  if (!application.value || isSubmittingAction.value) return
+  isSubmittingAction.value = true
+  errorMessage.value = ''
+  try {
+    const res = await startApplicationReviewApi(application.value.id, officerFeedback.value.trim() || undefined)
+    application.value = res.data
+    showToast('Application marked as Under Review.')
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value = error instanceof ApiError ? error.message : 'Unable to start review.'
+  } finally {
+    isSubmittingAction.value = false
   }
-
-  doc.verificationStatus = status
-  application.value.applicationHistory.unshift({
-    dateTime: new Date().toLocaleString(),
-    activity: `Document "${doc.documentName}" marked as ${status}`,
-    actor: authUser.value?.name || officerProfileSummary.officerName,
-  })
-  actionToast.value = `Document "${doc.documentName}" marked as ${status}.`
-  setTimeout(() => {
-    actionToast.value = ''
-  }, 3000)
 }
 
-function handleSelectNav(id: OfficerNavId) {
-  if (id === 'dashboard') navigateTo('/officer-dashboard')
-  else if (id === 'applications') navigateTo('/officer-applications')
-  else if (id === 'document-verification') navigateTo('/officer-documents')
-  else if (id === 'admission-decisions') navigateTo('/officer-decisions')
-  else if (id === 'notifications') navigateTo('/officer-notifications')
-  else if (id === 'my-profile') navigateTo('/officer-profile')
+async function handleRequestCorrection() {
+  if (!application.value || isSubmittingAction.value) return
+  if (!correctionReason.value.trim()) {
+    errorMessage.value = 'Please enter a correction reason before sending.'
+    return
+  }
+  isSubmittingAction.value = true
+  errorMessage.value = ''
+  try {
+    const res = await requestApplicationCorrectionApi(application.value.id, {
+      correction_reason: correctionReason.value.trim(),
+      officer_feedback: officerFeedback.value.trim() || undefined,
+      required_document_or_info: requiredDocOrInfo.value.trim() || undefined,
+      correction_deadline: correctionDeadline.value || undefined,
+    })
+    application.value = res.data
+    activeActionPanel.value = 'none'
+    correctionReason.value = ''
+    requiredDocOrInfo.value = ''
+    correctionDeadline.value = ''
+    showToast('Correction request sent to applicant.')
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value = error instanceof ApiError ? error.message : 'Unable to request correction.'
+  } finally {
+    isSubmittingAction.value = false
+  }
+}
+
+async function handleDecision(decision: 'approved' | 'rejected') {
+  if (!application.value || isSubmittingAction.value) return
+  if (decision === 'rejected' && !officerFeedback.value.trim()) {
+    errorMessage.value = 'Please provide officer feedback / reason for rejection.'
+    return
+  }
+  isSubmittingAction.value = true
+  errorMessage.value = ''
+  try {
+    const res = await decideApplicationApi(application.value.id, {
+      decision,
+      officer_feedback: officerFeedback.value.trim() || undefined,
+    })
+    application.value = res.data
+    activeActionPanel.value = 'none'
+    showToast(
+      decision === 'approved'
+        ? `Application approved! Exam code: ${res.data.exam_code || 'Assigned'}.`
+        : 'Application marked as Rejected.',
+    )
+    triggerOfficerHeaderRefresh()
+  } catch (error) {
+    errorMessage.value = error instanceof ApiError ? error.message : 'Unable to record decision.'
+  } finally {
+    isSubmittingAction.value = false
+  }
+}
+
+function statusBadgeClass(status: string): string {
+  switch (status) {
+    case 'approved':
+      return 'bg-[#ECFDF5] text-[#166534] border-[#A7F3D0]'
+    case 'under_review':
+      return 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+    case 'need_correction':
+      return 'bg-[#FFF7ED] text-[#C2410C] border-[#FDBA74]'
+    case 'resubmitted':
+      return 'bg-[#EFF6FF] text-[#1D4ED8] border-[#BFDBFE]'
+    case 'rejected':
+      return 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]'
+    default:
+      return 'bg-[#FDF2F4] text-[#781D2B] border-[#F3D0D6]'
+  }
+}
+
+function docDotClass(status: string): string {
+  if (status === 'verified') return 'bg-[#16A34A]'
+  if (status === 'pending') return 'bg-[#D97706]'
+  return 'bg-[#DC2626]'
+}
+
+function formatDate(iso: string | null | undefined): string {
+  if (!iso) return '—'
+  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 </script>
 
 <template>
-  <div class="min-h-screen bg-[#F5F6F8] text-[#252525] flex flex-col lg:flex-row">
-    <OfficerSidebar
-      :items="officerSidebarItems"
-      :active-id="activeSidebarId"
-      :mobile-open="mobileSidebarOpen"
-      :officer-id="officerProfileSummary.officerId"
-      @select="handleSelectNav"
-      @close-mobile="mobileSidebarOpen = false"
-      @logout="logoutStudentSession()"
-    />
+  <div class="space-y-6">
+    <!-- Top Back Bar -->
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <button
+        type="button"
+        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E2E4E9] text-[13px] font-semibold text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] cursor-pointer"
+        @click="navigateTo('/officer-applications')"
+      >
+        ← Back to Applications Queue
+      </button>
 
-    <div class="flex-1 flex flex-col min-w-0">
-      <OfficerTopNav
-        :officer-name="authUser?.name || officerProfileSummary.officerName"
-        :role-title="authUser?.role?.description || officerProfileSummary.roleTitle"
-        :officer-id="officerProfileSummary.officerId"
-        :avatar-initials="authUser ? userInitials : officerProfileSummary.avatarInitials"
-        active-section-label="Application Review"
-        v-model:global-search-query="globalSearchQuery"
-        :notifications="notifications"
-        :notification-dropdown-open="notificationDropdownOpen"
-        :profile-dropdown-open="profileDropdownOpen"
-        @open-mobile-sidebar="mobileSidebarOpen = true"
-        @toggle-notification-dropdown="
-          notificationDropdownOpen = !notificationDropdownOpen;
-          profileDropdownOpen = false
-        "
-        @toggle-profile-dropdown="
-          profileDropdownOpen = !profileDropdownOpen;
-          notificationDropdownOpen = false
-        "
-        @close-dropdowns="
-          notificationDropdownOpen = false;
-          profileDropdownOpen = false
-        "
-        @mark-all-notifications-read="notifications.forEach((n) => (n.unread = false))"
-        @select-nav="handleSelectNav"
-        @logout="logoutStudentSession()"
-      />
+      <div v-if="feedbackToast" class="px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#166534] text-[13px] font-semibold">
+        {{ feedbackToast }}
+      </div>
+    </div>
 
-      <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- Back Navigation + Application Header -->
-        <div class="flex flex-wrap items-center justify-between gap-3">
-          <button
-            type="button"
-            class="inline-flex items-center gap-2 text-[13px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
-            @click="navigateTo('/officer-applications')"
-          >
-            <span>← Back to Applications</span>
-          </button>
-          <span class="text-[12px] text-[#6B7280]">
-            Assigned Faculty: <strong class="text-[#252525]">{{ assignedStaffFaculty }}</strong>
-          </span>
-        </div>
+    <div
+      v-if="errorMessage"
+      class="bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] rounded-2xl px-5 py-3.5 text-[13px]"
+    >
+      {{ errorMessage }}
+    </div>
 
-        <div
-          v-if="actionToast"
-          role="status"
-          class="bg-[#F0FDF4] border border-[#BBF7D0] rounded-xl px-4 py-3 text-[13px] text-[#166534] font-semibold"
-        >
-          {{ actionToast }}
-        </div>
+    <div v-if="isLoading" class="bg-white rounded-2xl border border-[#E2E4E9] p-10 text-center text-[#6B7280] text-[13.5px]">
+      Loading applicant dossier &amp; documents…
+    </div>
 
-        <template v-if="application">
-          <!-- Applicant Summary Header Card -->
-          <section class="bg-white border border-[#E2E4E9] border-l-4 border-l-[#781D2B] rounded-2xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="space-y-1">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class="font-mono text-[12.5px] font-bold text-[#781D2B]">
-                  {{ application.applicationId }}
-                </span>
-                <span
-                  class="px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold"
-                  :class="
-                    application.status === 'Approved'
-                      ? 'bg-[#F0FDF4] text-[#166534]'
-                      : application.status === 'Rejected'
-                        ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                        : application.status === 'Need Correction'
-                          ? 'bg-[#FFFBEB] text-[#B45309]'
-                          : 'bg-[#FDF2F4] text-[#781D2B]'
-                  "
-                >
-                  {{ application.status }}
-                </span>
-                <span class="text-[12px] text-[#6B7280]">
-                  Submitted {{ application.submissionDate }} • Academic Year {{ application.academicYear }}
-                </span>
-              </div>
-              <h1 class="text-[24px] font-bold text-[#252525]">
-                {{ application.studentName }}
-                <span class="text-[16px] font-normal text-[#6B7280] ml-2">
-                  ({{ application.studentNameKhmer }})
-                </span>
-              </h1>
-              <p class="text-[13.5px] text-[#555555]">
-                <strong>{{ application.major }}</strong> — {{ application.faculty }}
-              </p>
-              <div class="flex flex-wrap items-center gap-2 pt-1 text-[12px]">
-                <span
-                  class="px-2.5 py-0.5 rounded-xl font-semibold border"
-                  :class="
-                    application.paymentStatus === 'verified'
-                      ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
-                      : application.paymentReference
-                        ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                        : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280]'
-                  "
-                >
-                  Fee Payment:
-                  {{
-                    application.paymentStatus === 'verified'
-                      ? 'Verified ($15)'
-                      : application.paymentReference
-                        ? `Submitted (Ref: ${application.paymentReference})`
-                        : 'Unpaid'
-                  }}
-                </span>
-                <span
-                  v-if="application.examCode"
-                  class="px-2.5 py-0.5 rounded-xl font-mono font-bold bg-[#ECFDF5] border border-[#86EFAC] text-[#15803D]"
-                >
-                  Exam Code: {{ application.examCode }}
-                </span>
-              </div>
+    <template v-else-if="application">
+      <!-- Application Header Summary -->
+      <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <span class="font-mono text-[13px] font-bold text-[#781D2B] bg-[#FDF2F4] px-3 py-1 rounded-lg">
+                {{ application.reference_number }}
+              </span>
+              <span
+                class="px-3 py-1 rounded-full text-[11.5px] font-semibold border"
+                :class="statusBadgeClass(application.status)"
+              >
+                {{ application.status_label }}
+              </span>
+              <span
+                v-if="application.exam_code"
+                class="font-mono text-[12px] font-semibold text-[#166534] bg-[#ECFDF5] border border-[#A7F3D0] px-2.5 py-0.5 rounded-lg"
+              >
+                Exam Code: {{ application.exam_code }}
+              </span>
             </div>
+            <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-2">
+              {{ personal.full_name_english || application.user?.name || 'Applicant' }}
+            </h1>
+            <p v-if="personal.full_name_khmer" class="khmer-title text-[14px] text-[#6B7280] mt-0.5">
+              {{ personal.full_name_khmer }}
+            </p>
+            <p class="text-[13px] text-[#6B7280] mt-1">
+              {{ application.faculty?.name || 'Unassigned Faculty' }} •
+              {{ application.major?.name || 'Unassigned Major' }} •
+              {{ application.degree_level || 'Bachelor' }} ({{ application.study_mode || 'Full-time' }})
+            </p>
+          </div>
 
-            <div class="flex flex-wrap gap-2">
-              <button
-                type="button"
-                class="px-4 py-2 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
-                @click="updateStatus('Under Review')"
-              >
-                Mark Under Review
-              </button>
-              <button
-                type="button"
-                class="px-4 py-2 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
-                @click="updateStatus('Approved')"
-              >
-                Approve Application
-              </button>
+          <div class="text-left lg:text-right text-[12.5px] text-[#6B7280] space-y-1">
+            <p><span class="font-semibold text-[#252525]">Academic Year:</span> {{ application.academic_year }}</p>
+            <p><span class="font-semibold text-[#252525]">Submitted:</span> {{ formatDate(application.submitted_at) }}</p>
+            <p><span class="font-semibold text-[#252525]">Reviewer:</span> {{ application.reviewer?.name || 'Unassigned' }}</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Side-by-Side Split: Student Info (Left) + Live Document Verification & Decision (Right) -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <!-- LEFT 6 COLS: Student Personal, Academic, Payment & Timeline -->
+        <div class="xl:col-span-6 space-y-6">
+          <!-- Personal & Family Information -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
+            <h2 class="text-[16px] font-bold text-[#252525] pb-3 border-b border-[#EBECEF]">
+              1. Personal &amp; Family Information
+            </h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mt-4 text-[13px]">
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Email</dt>
+                <dd class="font-medium text-[#252525] mt-0.5 break-all">{{ application.user?.email || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Phone Number</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ personal.phone || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Gender</dt>
+                <dd class="font-medium text-[#252525] mt-0.5 capitalize">{{ personal.gender || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Date of Birth</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ personal.date_of_birth || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Nationality</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ personal.nationality || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Place of Birth</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ personal.place_of_birth || '—' }}</dd>
+              </div>
+              <div class="sm:col-span-2">
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Current Address</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ fullAddress }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Father's Name &amp; Occupation</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">
+                  {{ personal.father_full_name || '—' }}
+                  <span v-if="personal.father_occupation" class="text-[#6B7280]">
+                    ({{ personal.father_occupation }})
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Mother's Name &amp; Occupation</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">
+                  {{ personal.mother_full_name || '—' }}
+                  <span v-if="personal.mother_occupation" class="text-[#6B7280]">
+                    ({{ personal.mother_occupation }})
+                  </span>
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Emergency Contact Phone</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">{{ personal.emergency_contact_phone || '—' }}</dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Academic Background -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
+            <h2 class="text-[16px] font-bold text-[#252525] pb-3 border-b border-[#EBECEF]">
+              2. Academic Background &amp; BacII Details
+            </h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-3.5 mt-4 text-[13px]">
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">High School (Khmer)</dt>
+                <dd class="khmer-title font-medium text-[#252525] mt-0.5">{{ academic.high_school_name_khmer || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Province / Graduation Year</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">
+                  {{ academic.high_school_province_city || '—' }} • {{ academic.high_school_graduation_year || '—' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">BacII Grade &amp; Year</dt>
+                <dd class="font-bold text-[#781D2B] mt-0.5">
+                  Grade {{ academic.bacll_grade || '—' }} ({{ academic.bacll_year || '—' }})
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Certificate Number</dt>
+                <dd class="font-mono font-medium text-[#252525] mt-0.5">{{ academic.certificate_number || '—' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Exam Center &amp; Date</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">
+                  {{ academic.examination_place || '—' }} • {{ academic.examination_date || '—' }}
+                </dd>
+              </div>
+              <div v-if="academic.secondary_school_name_khmer">
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Secondary School</dt>
+                <dd class="khmer-title font-medium text-[#252525] mt-0.5">
+                  {{ academic.secondary_school_name_khmer }} ({{ academic.secondary_school_graduation_year || '—' }})
+                </dd>
+              </div>
+            </dl>
+          </section>
+
+          <!-- Payment & Exam Assignment -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
+            <h2 class="text-[16px] font-bold text-[#252525] pb-3 border-b border-[#EBECEF]">
+              3. Payment &amp; Examination
+            </h2>
+            <dl class="grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-3.5 mt-4 text-[13px]">
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Payment Status</dt>
+                <dd class="font-bold text-[#252525] mt-0.5 capitalize">{{ application.payment_status || 'pending' }}</dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Method &amp; Amount</dt>
+                <dd class="font-medium text-[#252525] mt-0.5">
+                  {{ application.payment_method || 'KHQR' }} •
+                  {{ application.payment_amount != null ? `$${Number(application.payment_amount).toFixed(2)}` : '—' }}
+                </dd>
+              </div>
+              <div>
+                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Transaction Ref</dt>
+                <dd class="font-mono font-medium text-[#252525] mt-0.5">{{ application.payment_reference || '—' }}</dd>
+              </div>
+            </dl>
+
+            <div
+              v-if="application.examination_assignment"
+              class="mt-4 pt-4 border-t border-[#EBECEF] bg-[#FAFAFB] rounded-xl p-4 text-[12.5px]"
+            >
+              <p class="font-bold text-[#781D2B]">
+                Assigned Exam: {{ application.examination_assignment.examination?.name || 'Entrance Exam' }}
+              </p>
+              <p class="text-[#374151] mt-1">
+                Date: {{ application.examination_assignment.examination?.exam_date || 'TBA' }} •
+                Room: {{ application.examination_assignment.room_number || 'TBA' }} •
+                Seat: {{ application.examination_assignment.seat_number || 'TBA' }}
+              </p>
             </div>
           </section>
 
-          <!-- Main 2-Column Detail Layout -->
-          <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-            <!-- Left 8 Cols: Personal Info + Academic Background + Documents -->
-            <div class="xl:col-span-8 space-y-6">
-              <!-- Personal Information -->
-              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
-                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
-                  1. Personal Information
-                </h2>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Full Name (English)</dt>
-                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.studentName }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Full Name (Khmer)</dt>
-                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.studentNameKhmer }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Gender &amp; Date of Birth</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.gender }} • {{ application.dateOfBirth }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Email Address</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.email }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Phone Number</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.phoneNumber }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Residential Address</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.address }}</dd>
-                  </div>
-                </dl>
-              </section>
+          <!-- Status Timeline -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
+            <h2 class="text-[16px] font-bold text-[#252525] pb-3 border-b border-[#EBECEF]">
+              4. Status &amp; Audit Timeline
+            </h2>
 
-              <!-- Academic Background & Program Selection -->
-              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
-                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
-                  2. Academic Background &amp; Program Selection
-                </h2>
-                <dl class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-[13.5px]">
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Previous High School</dt>
-                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.previousSchool }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Graduation Year</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.graduationYear }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Qualification</dt>
-                    <dd class="text-[#252525] mt-0.5">{{ application.previousQualification }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">GPA / BacII Grade</dt>
-                    <dd class="font-bold text-[#781D2B] mt-0.5">{{ application.gpaOrGrade }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Selected Faculty</dt>
-                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.faculty }}</dd>
-                  </div>
-                  <div>
-                    <dt class="text-[11.5px] font-semibold uppercase text-[#6B7280]">Selected Major</dt>
-                    <dd class="font-semibold text-[#252525] mt-0.5">{{ application.major }}</dd>
-                  </div>
-                </dl>
-              </section>
-
-              <!-- Submitted Documents Verification -->
-              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-6 space-y-4">
-                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
-                  3. Submitted Documents ({{ application.submittedDocuments.length }})
-                </h2>
-                <ul class="divide-y divide-[#EBECEF]">
-                  <li
-                    v-for="(doc, idx) in application.submittedDocuments"
-                    :key="doc.id"
-                    class="py-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
-                  >
-                    <div>
-                      <p class="text-[13.5px] font-semibold text-[#252525]">{{ doc.documentName }}</p>
-                      <p class="text-[12px] text-[#6B7280]">{{ doc.fileType }} • Uploaded {{ doc.uploadDate }}</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <span
-                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                        :class="
-                          doc.verificationStatus === 'Verified'
-                            ? 'bg-[#F0FDF4] text-[#166534]'
-                            : doc.verificationStatus === 'Correction Needed'
-                              ? 'bg-[#FEF2F2] text-[#B91C1C]'
-                              : 'bg-[#FFFBEB] text-[#B45309]'
-                        "
-                      >
-                        {{ doc.verificationStatus }}
-                      </span>
-                      <button
-                        type="button"
-                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-xl border border-[#166534] text-[#166534] hover:bg-[#F0FDF4] cursor-pointer"
-                        @click="toggleDocVerification(idx, 'Verified')"
-                      >
-                        Verify
-                      </button>
-                      <button
-                        type="button"
-                        class="px-2.5 py-1 text-[11.5px] font-semibold rounded-xl border border-[#B91C1C] text-[#B91C1C] hover:bg-[#FEF2F2] cursor-pointer"
-                        @click="toggleDocVerification(idx, 'Correction Needed')"
-                      >
-                        Flag
-                      </button>
-                    </div>
-                  </li>
-                </ul>
-              </section>
+            <div v-if="!application.status_histories || application.status_histories.length === 0" class="py-6 text-center text-[13px] text-[#6B7280]">
+              No status transitions recorded yet.
             </div>
 
-            <!-- Right 4 Cols: Officer Decision Panel + History -->
-            <div class="xl:col-span-4 space-y-6">
-              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-4">
-                <h2 class="text-[16px] font-bold pb-3 border-b border-[#EBECEF]">
-                  Officer Review Decision
+            <ol v-else class="mt-4 space-y-4 border-l-2 border-[#E2E4E9] ml-2 pl-5">
+              <li
+                v-for="item in application.status_histories"
+                :key="item.id"
+                class="relative text-[13px]"
+              >
+                <span class="w-2.5 h-2.5 rounded-full bg-[#781D2B] absolute -left-[26px] top-1.5"></span>
+                <p class="font-bold text-[#252525]">{{ item.activity }}</p>
+                <p class="text-[#374151] text-[12.5px] mt-0.5">{{ item.description }}</p>
+                <p class="text-[11px] text-[#6B7280] mt-1">
+                  {{ item.actor?.name || 'System' }} • {{ formatDate(item.created_at) }}
+                </p>
+              </li>
+            </ol>
+          </section>
+        </div>
+
+        <!-- RIGHT 6 COLS (Sticky): Side-by-Side Document Inspector + Officer Decision -->
+        <aside class="xl:col-span-6 space-y-6 xl:sticky xl:top-20">
+          <!-- Uploaded Documents Live Side-by-Side Verification -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#EBECEF]">
+              <div>
+                <h2 class="text-[16px] font-bold text-[#252525]">
+                  Uploaded Documents ({{ application.documents?.length || 0 }})
                 </h2>
-                <div>
-                  <label class="block text-[12.5px] font-semibold mb-1.5">
-                    Review Remarks / Student Feedback
+                <p class="text-[12px] text-[#6B7280]">
+                  Compare student documents side-by-side with their form info
+                </p>
+              </div>
+              <div v-if="selectedDoc && inlinePreviewUrl" class="flex items-center gap-2">
+                <button
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl border border-[#E2E4E9] text-[12px] font-semibold text-[#252525] hover:bg-[#F5F6F8] cursor-pointer"
+                  @click="fullscreenModalOpen = true"
+                >
+                  Expand
+                </button>
+                <button
+                  type="button"
+                  class="px-3 py-1.5 rounded-xl bg-[#781D2B] text-white text-[12px] font-semibold hover:bg-[#5E1621] cursor-pointer"
+                  @click="downloadInlineFile"
+                >
+                  Download
+                </button>
+              </div>
+            </div>
+
+            <div
+              v-if="!application.documents || application.documents.length === 0"
+              class="py-10 text-center text-[13px] text-[#6B7280]"
+            >
+              No documents uploaded for this application.
+            </div>
+
+            <template v-else>
+              <!-- Document Selector Pills -->
+              <div class="flex flex-wrap gap-2">
+                <button
+                  v-for="doc in application.documents"
+                  :key="doc.id"
+                  type="button"
+                  class="inline-flex items-center gap-2 px-3 py-2 rounded-xl text-[12px] font-semibold border transition-colors cursor-pointer"
+                  :class="
+                    selectedDoc?.id === doc.id
+                      ? 'bg-[#781D2B] text-white border-[#781D2B]'
+                      : 'bg-[#F5F6F8] text-[#252525] border-[#E2E4E9] hover:border-[#781D2B]'
+                  "
+                  @click="selectDocument(doc)"
+                >
+                  <span class="w-2 h-2 rounded-full shrink-0" :class="docDotClass(doc.status)"></span>
+                  <span>{{ doc.type_label || doc.document_type }}</span>
+                </button>
+              </div>
+
+              <!-- Live Inline Preview -->
+              <div
+                v-if="selectedDoc"
+                class="rounded-2xl border border-[#E2E4E9] bg-[#F5F6F8] min-h-[260px] flex items-center justify-center p-3 overflow-hidden"
+              >
+                <div v-if="isLoadingPreview" class="text-[13px] text-[#6B7280] py-12">
+                  Loading secure preview…
+                </div>
+                <div v-else-if="previewError" class="text-[13px] text-[#991B1B] py-10 text-center">
+                  {{ previewError }}
+                </div>
+                <img
+                  v-else-if="inlinePreviewUrl && inlinePreviewType.startsWith('image/')"
+                  :src="inlinePreviewUrl"
+                  :alt="selectedDoc.original_name"
+                  class="max-h-[340px] rounded-xl object-contain bg-white shadow-sm"
+                />
+                <iframe
+                  v-else-if="inlinePreviewUrl && inlinePreviewType.includes('pdf')"
+                  :src="inlinePreviewUrl"
+                  :title="selectedDoc.original_name"
+                  class="w-full h-[340px] rounded-xl bg-white"
+                ></iframe>
+                <div v-else class="text-center py-8 text-[13px] text-[#6B7280]">
+                  {{ selectedDoc.original_name }}
+                </div>
+              </div>
+
+              <!-- Document Verification Controls -->
+              <div v-if="selectedDoc" class="space-y-3 pt-2 border-t border-[#EBECEF]">
+                <div class="flex items-center justify-between text-[12px]">
+                  <span class="text-[#6B7280] truncate">
+                    File: <strong class="text-[#252525]">{{ selectedDoc.original_name }}</strong>
+                    <span v-if="selectedDoc.formatted_file_size"> ({{ selectedDoc.formatted_file_size }})</span>
+                  </span>
+                  <span
+                    class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold border capitalize shrink-0"
+                    :class="
+                      selectedDoc.status === 'verified'
+                        ? 'bg-[#ECFDF5] text-[#166534] border-[#A7F3D0]'
+                        : selectedDoc.status === 'pending'
+                          ? 'bg-[#FEF3C7] text-[#92400E] border-[#FDE68A]'
+                          : 'bg-[#FEF2F2] text-[#991B1B] border-[#FECACA]'
+                    "
+                  >
+                    {{ selectedDoc.status_label || selectedDoc.status }}
+                  </span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <input
+                    v-model="docReviewNote"
+                    type="text"
+                    placeholder="Review note (optional)"
+                    class="h-9 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+                  />
+                  <input
+                    v-model="docRejectionReason"
+                    type="text"
+                    placeholder="Reason if flagging / rejecting"
+                    class="h-9 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+                  />
+                </div>
+
+                <div class="flex flex-wrap items-center gap-3 text-[12px]">
+                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-[#374151]">
+                    <input v-model="flagAppOnDocReject" type="checkbox" class="rounded border-[#D1D5DB]" />
+                    <span>Also flag application as Need Correction</span>
                   </label>
-                  <textarea
-                    v-model="reviewRemark"
-                    rows="4"
-                    placeholder="Add officer notes or correction instructions for the student..."
-                    class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl focus:outline-none focus:border-[#781D2B]"
-                  ></textarea>
+                  <input
+                    v-if="flagAppOnDocReject"
+                    v-model="docCorrectionDeadline"
+                    type="date"
+                    class="h-8 px-2 rounded-lg border border-[#E2E4E9] text-[12px]"
+                  />
                 </div>
 
-                <div class="space-y-2">
+                <div class="flex flex-wrap gap-2">
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#166534] hover:bg-[#14532D] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
-                    @click="updateStatus('Approved')"
+                    :disabled="verifyingDoc || selectedDoc.status === 'verified'"
+                    class="px-3.5 py-2 rounded-xl bg-[#166534] text-white text-[12.5px] font-semibold hover:bg-[#14532D] disabled:opacity-40 cursor-pointer"
+                    @click="handleVerifySelectedDocument('verified')"
                   >
-                    Approve Application
+                    Verify Document
                   </button>
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#D97706] hover:bg-[#B45309] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
-                    @click="updateStatus('Need Correction')"
+                    :disabled="verifyingDoc"
+                    class="px-3.5 py-2 rounded-xl bg-[#D97706] text-white text-[12.5px] font-semibold hover:bg-[#B45309] disabled:opacity-40 cursor-pointer"
+                    @click="handleVerifySelectedDocument('needs_replacement')"
                   >
-                    Request Correction
+                    Request Replacement
                   </button>
                   <button
                     type="button"
-                    class="w-full py-2.5 px-4 bg-[#B91C1C] hover:bg-[#991B1B] text-white text-[13px] font-semibold rounded-xl cursor-pointer"
-                    @click="updateStatus('Rejected')"
+                    :disabled="verifyingDoc"
+                    class="px-3.5 py-2 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[12.5px] font-semibold hover:bg-[#FEE2E2] disabled:opacity-40 cursor-pointer"
+                    @click="handleVerifySelectedDocument('rejected')"
                   >
-                    Reject Application
+                    Reject Doc
                   </button>
                 </div>
-              </section>
+              </div>
+            </template>
+          </section>
 
-              <section class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-3">
-                <h2 class="text-[15px] font-bold pb-2 border-b border-[#EBECEF]">
-                  Application Activity Trail
-                </h2>
-                <ul class="space-y-2.5 text-[12.5px]">
-                  <li
-                    v-for="(item, idx) in application.applicationHistory"
-                    :key="idx"
-                    class="p-3 bg-[#FAFAFB] border border-[#EBECEF] rounded-xl"
-                  >
-                    <p class="font-semibold text-[#252525]">{{ item.activity }}</p>
-                    <p class="text-[11.5px] text-[#6B7280] mt-0.5">
-                      {{ item.actor }} • {{ item.dateTime }}
-                    </p>
-                  </li>
-                </ul>
-              </section>
+          <!-- Officer Final Review & Decision -->
+          <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-4">
+            <h2 class="text-[16px] font-bold text-[#252525]">Officer Review &amp; Final Decision</h2>
+
+            <div
+              v-if="isFinalized"
+              class="p-4 rounded-xl border text-[12.5px]"
+              :class="
+                application.status === 'approved'
+                  ? 'bg-[#ECFDF5] border-[#A7F3D0] text-[#166534]'
+                  : 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+              "
+            >
+              <p class="font-bold">Review Completed — {{ application.status_label }}</p>
+              <p class="mt-1">Decided at: {{ formatDate(application.decided_at) }}</p>
+              <p v-if="application.officer_feedback" class="mt-1">
+                Feedback: {{ application.officer_feedback }}
+              </p>
             </div>
-          </div>
-        </template>
-      </main>
 
-      <DashboardFooter />
-    </div>
+            <template v-else>
+              <div>
+                <label class="block text-[12px] font-semibold text-[#374151] mb-1.5">
+                  Officer Feedback / Decision Note
+                </label>
+                <textarea
+                  v-model="officerFeedback"
+                  rows="2"
+                  placeholder="Add official note for the applicant or audit trail..."
+                  class="w-full p-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[13px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+                ></textarea>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <button
+                  v-if="application.status === 'submitted' || application.status === 'resubmitted'"
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="py-2.5 px-4 rounded-xl bg-[#252525] text-white text-[13px] font-semibold hover:bg-[#111827] disabled:opacity-50 cursor-pointer"
+                  @click="handleStartReview"
+                >
+                  Mark Under Review
+                </button>
+
+                <button
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="py-2.5 px-4 rounded-xl bg-[#166534] text-white text-[13px] font-semibold hover:bg-[#14532D] disabled:opacity-50 cursor-pointer"
+                  @click="handleDecision('approved')"
+                >
+                  Approve &amp; Issue Exam Code
+                </button>
+
+                <button
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="py-2.5 px-4 rounded-xl bg-[#FFF7ED] border border-[#FDBA74] text-[#C2410C] text-[13px] font-semibold hover:bg-[#FFEDD5] cursor-pointer"
+                  @click="activeActionPanel = activeActionPanel === 'correction' ? 'none' : 'correction'"
+                >
+                  Request Correction
+                </button>
+
+                <button
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="py-2.5 px-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[13px] font-semibold hover:bg-[#FEE2E2] cursor-pointer"
+                  @click="activeActionPanel = activeActionPanel === 'reject' ? 'none' : 'reject'"
+                >
+                  Reject Application
+                </button>
+              </div>
+
+              <!-- Request Correction Sub-form -->
+              <div
+                v-if="activeActionPanel === 'correction'"
+                class="p-4 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] space-y-3"
+              >
+                <p class="text-[12.5px] font-bold text-[#92400E]">Correction Request Details</p>
+                <input
+                  v-model="requiredDocOrInfo"
+                  type="text"
+                  placeholder="Required document or field (e.g. National ID Card)"
+                  class="w-full h-9 px-3 rounded-lg bg-white border border-[#E2E4E9] text-[12.5px]"
+                />
+                <textarea
+                  v-model="correctionReason"
+                  rows="2"
+                  placeholder="Explain clearly what the student needs to fix..."
+                  class="w-full p-2.5 rounded-lg bg-white border border-[#E2E4E9] text-[12.5px]"
+                ></textarea>
+                <div>
+                  <label class="block text-[11px] font-semibold text-[#92400E] mb-1">
+                    Correction Deadline (optional)
+                  </label>
+                  <input
+                    v-model="correctionDeadline"
+                    type="date"
+                    class="w-full h-9 px-3 rounded-lg bg-white border border-[#E2E4E9] text-[12.5px]"
+                  />
+                </div>
+                <button
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="w-full py-2 rounded-lg bg-[#D97706] text-white text-[12.5px] font-semibold hover:bg-[#B45309] cursor-pointer"
+                  @click="handleRequestCorrection"
+                >
+                  Send Correction Request
+                </button>
+              </div>
+
+              <!-- Confirm Rejection Sub-form -->
+              <div
+                v-if="activeActionPanel === 'reject'"
+                class="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] space-y-3"
+              >
+                <p class="text-[12.5px] font-bold text-[#991B1B]">Confirm Final Rejection</p>
+                <p class="text-[12px] text-[#7F1D1D]">
+                  Ensure the Officer Feedback box above explains why this application is not eligible.
+                </p>
+                <button
+                  type="button"
+                  :disabled="isSubmittingAction"
+                  class="w-full py-2 rounded-lg bg-[#991B1B] text-white text-[12.5px] font-semibold hover:bg-[#7F1D1D] cursor-pointer"
+                  @click="handleDecision('rejected')"
+                >
+                  Confirm Final Rejection
+                </button>
+              </div>
+            </template>
+          </section>
+        </aside>
+      </div>
+    </template>
+
+    <OfficerDocumentPreviewModal
+      :open="fullscreenModalOpen"
+      :document-id="selectedDoc?.id ?? null"
+      :title="selectedDoc?.type_label || 'Document Preview'"
+      :file-name="selectedDoc?.original_name || 'document'"
+      @close="fullscreenModalOpen = false"
+    />
   </div>
 </template>

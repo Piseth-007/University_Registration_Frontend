@@ -20,10 +20,11 @@ export const officerProfileSummary = {
 
 export const officerSidebarItems: OfficerSidebarItem[] = [
   { id: 'dashboard', label: 'Dashboard' },
-  { id: 'applications', label: 'Applications', badge: '320' },
-  { id: 'document-verification', label: 'Document Verification', badge: '85' },
+  { id: 'applications', label: 'Applications' },
   { id: 'admission-decisions', label: 'Admission Decisions' },
-  { id: 'notifications', label: 'Notifications', badge: '4' },
+  { id: 'examinations', label: 'Examinations' },
+  { id: 'support-tickets', label: 'Support Tickets' },
+  { id: 'notifications', label: 'Notifications' },
   { id: 'my-profile', label: 'My Profile' },
 ]
 

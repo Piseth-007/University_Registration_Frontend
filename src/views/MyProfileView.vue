@@ -13,8 +13,9 @@ import {
   changePasswordApi,
   fetchProfileApi,
   updateProfileApi,
+  uploadProfileAvatarApi,
 } from '../services/profileService'
-import { authUser, userInitials } from '../stores/auth'
+import { authUser, updateAuthUser, userInitials } from '../stores/auth'
 import { useI18n } from '../i18n'
 import type {
   ChangePasswordFormState,
@@ -27,6 +28,7 @@ const activeState = ref<ProfileInteractionState>('default')
 const isEditingContact = ref(false)
 const passwordModalOpen = ref(false)
 const savedSuccessMessage = ref<string | null>(null)
+const isUploadingAvatar = ref(false)
 
 const { activeLang, setLanguage } = useI18n()
 
@@ -264,6 +266,21 @@ async function handleSavePreferences() {
   savedSuccessMessage.value = `Preferences saved (${profileData.preferences.language} language & notification settings updated).`
 }
 
+async function handleUploadAvatar(file: File) {
+  isUploadingAvatar.value = true
+  savedSuccessMessage.value = null
+  try {
+    const res = await uploadProfileAvatarApi(file)
+    updateAuthUser({ avatar: res.data.avatar })
+    savedSuccessMessage.value = 'Profile photo uploaded successfully.'
+  } catch (error) {
+    savedSuccessMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to upload profile photo.'
+  } finally {
+    isUploadingAvatar.value = false
+  }
+}
+
 </script>
 
 <template>
@@ -275,9 +292,12 @@ async function handleSavePreferences() {
           :active-state="activeState"
           :is-editing-contact="isEditingContact"
           :saved-success-message="savedSuccessMessage"
+          :avatar-url="authUser?.avatar"
+          :is-uploading-avatar="isUploadingAvatar"
           @select-state="handleSelectState"
           @start-edit-profile="handleStartEditContact"
           @dismiss-success="savedSuccessMessage = null"
+          @upload-avatar="handleUploadAvatar"
         />
 
         <!-- 5, 6, 7 & 8. Two-Column Desktop Layout: Personal & Contact Info (8 cols) + Security & Preferences (4 cols) -->

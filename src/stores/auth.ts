@@ -44,9 +44,17 @@ export const userRoleName = computed<string>(() => authUser.value?.role?.name ||
 export const isStaffOrAdmin = computed<boolean>(
   () => userRoleName.value === 'admin' || userRoleName.value === 'staff',
 )
-export const assignedStaffFaculty = computed<string>(
-  () => authUser.value?.faculty?.name || 'Faculty of Science',
+export const assignedStaffFacultyId = computed<number | null>(
+  () => authUser.value?.faculty_id ?? authUser.value?.faculty?.id ?? null,
 )
+export const assignedStaffFaculty = computed<string>(
+  () => authUser.value?.faculty?.name || 'All Faculties',
+)
+export const officerBadgeCode = computed<string>(() => {
+  if (!authUser.value) return 'STF-0001'
+  const prefix = authUser.value.role?.name === 'admin' ? 'ADMIN' : 'STF'
+  return `${prefix}-${String(authUser.value.id).padStart(4, '0')}`
+})
 
 export const userInitials = computed<string>(() => {
   const name = authUser.value?.name?.trim()
@@ -84,6 +92,22 @@ export function setAuthSession(user: AuthUser, token: string, rememberMe = true)
     // Sync legacy keys used by older views
     window.localStorage.setItem(LEGACY_AUTH_KEY, 'true')
     window.localStorage.setItem(LEGACY_EMAIL_KEY, user.email)
+  }
+}
+
+export function updateAuthUser(patch: Partial<AuthUser>): void {
+  if (!authUser.value) return
+  const updated: AuthUser = { ...authUser.value, ...patch }
+  authUser.value = updated
+
+  if (typeof window !== 'undefined') {
+    const storage = window.localStorage.getItem(AUTH_TOKEN_STORAGE_KEY)
+      ? window.localStorage
+      : window.sessionStorage
+    storage.setItem(AUTH_USER_STORAGE_KEY, JSON.stringify(updated))
+    if (updated.email) {
+      window.localStorage.setItem(LEGACY_EMAIL_KEY, updated.email)
+    }
   }
 }
 

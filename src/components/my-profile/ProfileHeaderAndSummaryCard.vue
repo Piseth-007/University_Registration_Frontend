@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref } from 'vue'
 import type {
   ProfileInteractionState,
   StudentProfilePageData,
@@ -9,13 +10,27 @@ defineProps<{
   activeState: ProfileInteractionState
   isEditingContact: boolean
   savedSuccessMessage: string | null
+  avatarUrl?: string | null
+  isUploadingAvatar?: boolean
 }>()
 
 const emit = defineEmits<{
   (e: 'select-state', state: ProfileInteractionState): void
   (e: 'start-edit-profile'): void
   (e: 'dismiss-success'): void
+  (e: 'upload-avatar', file: File): void
 }>()
+
+const avatarInputRef = ref<HTMLInputElement | null>(null)
+
+function handleAvatarFileChange(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (file) {
+    emit('upload-avatar', file)
+  }
+  input.value = ''
+}
 </script>
 
 <template>
@@ -84,29 +99,39 @@ const emit = defineEmits<{
       >
         <!-- Left: Avatar + Student Name + Student ID + Metadata -->
         <div class="flex flex-col sm:flex-row sm:items-center gap-4">
-          <!-- Student Profile Photo / Avatar Placeholder -->
-          <div class="relative w-16 h-16 rounded-full bg-[#781D2B] text-white flex items-center justify-center shrink-0 border-2 border-white shadow-xs">
-            <span class="text-[20px] font-bold tracking-wide">
-              {{ profileData.summary.avatarInitials }}
-            </span>
-            <span
-              class="absolute -bottom-0.5 -right-0.5 w-5 h-5 rounded-full bg-[#166534] border-2 border-white flex items-center justify-center"
-              title="Active Account"
-              aria-hidden="true"
+          <!-- Student Profile Photo / Avatar with Upload -->
+          <div class="relative shrink-0">
+            <div class="relative w-16 h-16 rounded-full bg-[#781D2B] text-white flex items-center justify-center border-2 border-white shadow-xs overflow-hidden">
+              <img
+                v-if="avatarUrl"
+                :src="avatarUrl"
+                :alt="profileData.summary.fullName"
+                class="w-full h-full object-cover"
+              />
+              <span v-else class="text-[20px] font-bold tracking-wide">
+                {{ profileData.summary.avatarInitials }}
+              </span>
+            </div>
+            <input
+              ref="avatarInputRef"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              class="hidden"
+              @change="handleAvatarFileChange"
+            />
+            <button
+              type="button"
+              :disabled="isUploadingAvatar"
+              title="Upload Profile Photo"
+              class="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#252525] hover:bg-[#781D2B] text-white border-2 border-white flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
+              @click="avatarInputRef?.click()"
             >
-              <svg
-                width="10"
-                height="10"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="white"
-                stroke-width="3"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-              >
-                <polyline points="20 6 9 17 4 12" />
+              <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                <polyline points="17 8 12 3 7 8" />
+                <line x1="12" x2="12" y1="3" y2="15" />
               </svg>
-            </span>
+            </button>
           </div>
 
           <div class="min-w-0">

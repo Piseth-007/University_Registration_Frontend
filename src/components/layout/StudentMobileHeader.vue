@@ -122,9 +122,15 @@ watch(path, () => {
           @click="logoutStudentSession"
         >
           <span
-            class="w-5 h-5 rounded-full bg-[#781D2B] text-white text-[10px] font-bold inline-flex items-center justify-center"
+            class="w-5 h-5 rounded-full bg-[#781D2B] text-white text-[10px] font-bold inline-flex items-center justify-center overflow-hidden"
           >
-            {{ userInitials }}
+            <img
+              v-if="authUser?.avatar"
+              :src="authUser.avatar"
+              :alt="authUser?.name || 'Profile'"
+              class="w-full h-full object-cover"
+            />
+            <template v-else>{{ userInitials }}</template>
           </span>
           <span class="hidden xs:inline">Logout</span>
         </button>

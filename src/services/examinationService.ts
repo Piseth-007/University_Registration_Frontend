@@ -169,3 +169,180 @@ export function fetchStudentExaminationResultApi(
     },
   )
 }
+
+/* --- Staff / Admin Examination Management APIs --- */
+
+export interface ApiAdminExaminationAssignment {
+  id: number
+  examination_id: number
+  application_id: number
+  room_number: string | null
+  seat_number: string
+  attendance_status: 'assigned' | 'present' | 'absent' | string
+  scores: ApiExaminationScoreRow[] | null
+  total_score: number | null
+  max_total_score: number | null
+  percentage: number | null
+  overall_grade: string | null
+  result_status: 'pending' | 'accepted' | 'not_accepted' | string
+  result_status_label?: string
+  remarks: string | null
+  graded_at: string | null
+  published_at: string | null
+  grader?: { id: number; name: string } | null
+  application?: {
+    id: number
+    user_id: number
+    reference_number: string
+    status: string
+    faculty_id: number | null
+    major_id: number | null
+    user?: { id: number; name: string; email: string } | null
+    personal_info?: {
+      full_name_english: string | null
+      full_name_khmer: string | null
+    } | null
+  } | null
+}
+
+export interface ApiAdminExamination {
+  id: number
+  academic_year: string
+  faculty_id: number | null
+  major_id: number | null
+  name: string
+  exam_date: string | null
+  start_time: string
+  end_time: string
+  session_name: string | null
+  center_name: string
+  building: string
+  room_number: string
+  center_address: string | null
+  status: 'scheduled' | 'in_progress' | 'completed' | 'results_published' | string
+  status_label?: string
+  published_at: string | null
+  assignments_count?: number
+  faculty?: { id: number; name: string; slug: string } | null
+  major?: { id: number; name: string; slug: string } | null
+  creator?: { id: number; name: string } | null
+  assignments?: ApiAdminExaminationAssignment[]
+}
+
+export interface AdminExaminationPayload {
+  academic_year: string
+  faculty_id?: number | null
+  major_id?: number | null
+  name: string
+  exam_date: string
+  start_time: string
+  end_time: string
+  session_name?: string
+  center_name: string
+  building: string
+  room_number: string
+  center_address?: string | null
+  status?: string
+}
+
+export function fetchAdminExaminationsApi(filters?: {
+  academic_year?: string
+  status?: string
+  faculty_id?: string | number
+  page?: number
+  per_page?: number
+}): Promise<{
+  message: string
+  data: ApiAdminExamination[]
+  meta: PaginationMeta
+}> {
+  const params = new URLSearchParams()
+  if (filters?.academic_year && filters.academic_year !== 'ALL') {
+    params.set('academic_year', filters.academic_year)
+  }
+  if (filters?.status && filters.status !== 'ALL') params.set('status', filters.status)
+  if (filters?.faculty_id && filters.faculty_id !== 'ALL') {
+    params.set('faculty_id', String(filters.faculty_id))
+  }
+  if (filters?.page) params.set('page', String(filters.page))
+  if (filters?.per_page) params.set('per_page', String(filters.per_page))
+  const query = params.toString() ? `?${params.toString()}` : ''
+  return apiRequest(`/admin/examinations${query}`, { method: 'GET' })
+}
+
+export function fetchAdminExaminationByIdApi(
+  examinationId: number,
+): Promise<{ message: string; data: ApiAdminExamination }> {
+  return apiRequest(`/admin/examinations/${examinationId}`, { method: 'GET' })
+}
+
+export function createAdminExaminationApi(
+  payload: AdminExaminationPayload,
+): Promise<{ message: string; data: ApiAdminExamination }> {
+  return apiRequest('/admin/examinations', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function updateAdminExaminationApi(
+  examinationId: number,
+  payload: Partial<AdminExaminationPayload>,
+): Promise<{ message: string; data: ApiAdminExamination }> {
+  return apiRequest(`/admin/examinations/${examinationId}`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function deleteAdminExaminationApi(
+  examinationId: number,
+): Promise<{ message: string }> {
+  return apiRequest(`/admin/examinations/${examinationId}`, {
+    method: 'DELETE',
+  })
+}
+
+export function assignExaminationApplicantsApi(
+  examinationId: number,
+  assignments: Array<{
+    application_id: number
+    seat_number: string
+    room_number?: string | null
+  }>,
+): Promise<{ message: string; data: ApiAdminExamination }> {
+  return apiRequest(`/admin/examinations/${examinationId}/assign`, {
+    method: 'POST',
+    body: JSON.stringify({ assignments }),
+  })
+}
+
+export function recordExaminationScoresApi(
+  assignmentId: number,
+  payload: {
+    attendance_status?: 'assigned' | 'present' | 'absent'
+    scores: Array<{
+      subject_name: string
+      subject_name_khmer?: string | null
+      obtained_score: number
+      maximum_score: number
+      grade?: string | null
+    }>
+    result_status: 'pending' | 'accepted' | 'not_accepted'
+    overall_grade?: string | null
+    remarks?: string | null
+  },
+): Promise<{ message: string; data: ApiAdminExaminationAssignment }> {
+  return apiRequest(`/admin/examination-assignments/${assignmentId}/scores`, {
+    method: 'PUT',
+    body: JSON.stringify(payload),
+  })
+}
+
+export function publishExaminationResultsApi(
+  examinationId: number,
+): Promise<{ message: string; data: ApiAdminExamination }> {
+  return apiRequest(`/admin/examinations/${examinationId}/publish-results`, {
+    method: 'POST',
+  })
+}

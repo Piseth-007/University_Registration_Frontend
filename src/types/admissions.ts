@@ -903,6 +903,8 @@ export type OfficerNavId =
   | 'applications'
   | 'document-verification'
   | 'admission-decisions'
+  | 'examinations'
+  | 'support-tickets'
   | 'notifications'
   | 'my-profile'
   | 'student-directory'

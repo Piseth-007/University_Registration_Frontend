@@ -1,14 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import StudentMobileHeader from './components/layout/StudentMobileHeader.vue'
+import OfficerPortalLayout from './components/officer-dashboard/OfficerPortalLayout.vue'
 import { useRoute } from './router'
 import { isAuthenticated, isStaffOrAdmin } from './stores/auth'
 
 const { matchedRoute } = useRoute()
 
+const isOfficerPortalRoute = computed(() =>
+  matchedRoute.value.path.startsWith('/officer-'),
+)
+
 const isStaffOrAdminLayout = computed(
   () =>
-    matchedRoute.value.path.startsWith('/officer-') ||
+    isOfficerPortalRoute.value ||
     matchedRoute.value.path.startsWith('/admin/'),
 )
 
@@ -30,6 +35,9 @@ const showStudentHeader = computed(
 <template>
   <div id="top" class="min-h-screen bg-[#F5F6FA] text-[#111827]">
     <StudentMobileHeader v-if="showStudentHeader" />
-    <component :is="matchedRoute.component" />
+    <OfficerPortalLayout v-if="isOfficerPortalRoute">
+      <component :is="matchedRoute.component" />
+    </OfficerPortalLayout>
+    <component v-else :is="matchedRoute.component" />
   </div>
 </template>

@@ -1,5 +1,15 @@
-import { API_BASE_URL, apiRequest } from './api'
+import { API_BASE_URL, ApiError, apiRequest, getStoredAuthToken } from './api'
 import type { PaginationMeta } from './notificationService'
+
+export interface ApiAdminDocumentHistory {
+  id: number
+  action: string
+  previous_status: string | null
+  new_status: string
+  comment: string | null
+  created_at: string | null
+  actor?: { id: number; name: string } | null
+}
 
 export interface ApiAdminDocument {
   id: number
@@ -17,12 +27,17 @@ export interface ApiAdminDocument {
   uploaded_at: string | null
   verified_at: string | null
   verifier?: { id: number; name: string } | null
+  histories?: ApiAdminDocumentHistory[]
   application?: {
     id: number
     user_id: number
     reference_number: string
     academic_year: string
     status: string
+    payment_status?: string | null
+    payment_amount?: number | null
+    payment_method?: string | null
+    payment_reference?: string | null
     user?: { id: number; name: string; email: string } | null
     personal_info?: {
       full_name_english: string | null
@@ -76,6 +91,17 @@ export function fetchAdminDocumentsApi(filters?: {
   })
 }
 
+export function fetchAdminDocumentByIdApi(
+  documentId: number,
+): Promise<{ message: string; data: ApiAdminDocument }> {
+  return apiRequest<{ message: string; data: ApiAdminDocument }>(
+    `/admin/documents/${documentId}`,
+    {
+      method: 'GET',
+    },
+  )
+}
+
 export function verifyAdminDocumentApi(
   documentId: number,
   payload: {
@@ -97,4 +123,38 @@ export function verifyAdminDocumentApi(
 
 export function getAdminDocumentDownloadUrl(documentId: number): string {
   return `${API_BASE_URL}/admin/documents/${documentId}/download`
+}
+
+export async function fetchAdminDocumentBlobApi(
+  documentId: number,
+): Promise<{ blob: Blob; contentType: string }> {
+  const token = getStoredAuthToken()
+  const headers: Record<string, string> = {
+    Accept: '*/*',
+  }
+  if (token) {
+    headers.Authorization = `Bearer ${token}`
+  }
+
+  const response = await fetch(getAdminDocumentDownloadUrl(documentId), {
+    method: 'GET',
+    headers,
+  })
+
+  if (!response.ok) {
+    let message = `Unable to load document (HTTP ${response.status}).`
+    try {
+      const json = (await response.json()) as { message?: string }
+      if (json.message) message = json.message
+    } catch {
+      // Ignore non-JSON body
+    }
+    throw new ApiError(response.status, message)
+  }
+
+  const blob = await response.blob()
+  return {
+    blob,
+    contentType: response.headers.get('content-type') || blob.type || 'application/octet-stream',
+  }
 }

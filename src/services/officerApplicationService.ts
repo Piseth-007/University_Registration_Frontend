@@ -57,6 +57,27 @@ export interface ApiAdminApplication {
   personal_info?: Record<string, unknown> | null
   academic_background?: Record<string, unknown> | null
   documents?: ApiApplicationDocumentSummary[]
+  examination_assignment?: {
+    id: number
+    examination_id: number
+    room_number: string | null
+    seat_number: string | null
+    attendance_status: string | null
+    total_score: number | null
+    max_total_score: number | null
+    percentage: number | null
+    overall_grade: string | null
+    result_status: string | null
+    examination?: {
+      id: number
+      name: string
+      exam_date: string | null
+      start_time: string | null
+      end_time: string | null
+      center_name: string | null
+      building: string | null
+    } | null
+  } | null
   status_histories?: Array<{
     id: number
     from_status: string | null
@@ -109,6 +130,26 @@ export interface OfficerDashboardData {
     submitted_at: string | null
     updated_at: string | null
   }>
+  monthly_submissions?: Array<{
+    month: string
+    year_month: string
+    count: number
+  }>
+  major_breakdown?: Array<{
+    major_id: number | null
+    major_name: string
+    count: number
+  }>
+  recent_activities?: Array<{
+    id: number
+    activity: string
+    description: string
+    reference_number: string | null
+    actor_name: string
+    created_at: string | null
+  }>
+  open_support_tickets?: number
+  unread_notifications?: number
 }
 
 export interface AdminApplicationListResponse {
@@ -129,10 +170,12 @@ export interface AdminApplicationListResponse {
 
 export interface AdminApplicationFilterParams {
   status?: string
+  payment_status?: string
   faculty_id?: string | number
   major_id?: string | number
   academic_year?: string
   search?: string
+  sort?: 'newest' | 'oldest'
   page?: number
   per_page?: number
 }
@@ -157,6 +200,9 @@ export function fetchAdminApplicationsApi(
 ): Promise<AdminApplicationListResponse> {
   const params = new URLSearchParams()
   if (filters?.status && filters.status !== 'ALL') params.set('status', filters.status)
+  if (filters?.payment_status && filters.payment_status !== 'ALL') {
+    params.set('payment_status', filters.payment_status)
+  }
   if (filters?.faculty_id && filters.faculty_id !== 'ALL') {
     params.set('faculty_id', String(filters.faculty_id))
   }
@@ -167,6 +213,7 @@ export function fetchAdminApplicationsApi(
     params.set('academic_year', filters.academic_year)
   }
   if (filters?.search?.trim()) params.set('search', filters.search.trim())
+  if (filters?.sort) params.set('sort', filters.sort)
   if (filters?.page) params.set('page', String(filters.page))
   if (filters?.per_page) params.set('per_page', String(filters.per_page))
 

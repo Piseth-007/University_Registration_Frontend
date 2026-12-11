@@ -8,6 +8,7 @@ import AdminUsersSection from '../components/admin/AdminUsersSection.vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
+import OfficerProfileView from './OfficerProfileView.vue'
 import {
   officerProfileSummary,
   officerSidebarItems,
@@ -42,6 +43,7 @@ function getSectionFromPath(currentPath: string): OfficerNavId {
   if (currentPath === '/admin/users') return 'admin-users'
   if (currentPath === '/admin/settings') return 'admin-settings'
   if (currentPath === '/admin/audit') return 'admin-audit'
+  if (currentPath === '/admin/profile') return 'my-profile'
   return 'reports'
 }
 
@@ -68,6 +70,8 @@ const activeSectionLabel = computed(() => {
       return 'Intake & Publishing'
     case 'admin-audit':
       return 'Audit Logs'
+    case 'my-profile':
+      return 'Admin Profile & Security'
     default:
       return 'System Administration'
   }
@@ -211,6 +215,10 @@ function handleSelectModule(id: OfficerNavId) {
     navigateTo('/admin/audit')
     return
   }
+  if (id === 'my-profile') {
+    navigateTo('/admin/profile')
+    return
+  }
   if (id === 'dashboard') {
     navigateTo('/officer-dashboard')
     return
@@ -246,6 +254,7 @@ onMounted(() => {
         :role-title="authUser?.role?.description || 'System Administrator'"
         :officer-id="authUser?.role?.name === 'admin' ? 'ADMIN-001' : officerProfileSummary.officerId"
         :avatar-initials="authUser ? userInitials : 'AD'"
+        :avatar-url="authUser?.avatar"
         :active-section-label="activeSectionLabel"
         v-model:global-search-query="globalSearchQuery"
         :notifications="notifications"
@@ -302,7 +311,10 @@ onMounted(() => {
         <!-- 4. INTAKE & SYSTEM SETTINGS -->
         <AdminSettingsSection v-else-if="activeSidebarId === 'admin-settings'" />
 
-        <!-- 5. SYSTEM AUDIT LOGS -->
+        <!-- 5. ADMIN PROFILE & AVATAR -->
+        <OfficerProfileView v-else-if="activeSidebarId === 'my-profile'" />
+
+        <!-- 6. SYSTEM AUDIT LOGS -->
         <AdminAuditLogsSection v-else />
       </main>
 

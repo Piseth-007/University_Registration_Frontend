@@ -32,10 +32,12 @@ function handleSelect(id: OfficerNavId) {
     navigateTo('/officer-dashboard')
   } else if (id === 'applications') {
     navigateTo('/officer-applications')
-  } else if (id === 'document-verification') {
-    navigateTo('/officer-documents')
   } else if (id === 'admission-decisions') {
     navigateTo('/officer-decisions')
+  } else if (id === 'examinations') {
+    navigateTo('/officer-examinations')
+  } else if (id === 'support-tickets') {
+    navigateTo('/officer-support')
   } else if (id === 'notifications') {
     navigateTo('/officer-notifications')
   } else if (id === 'my-profile') {
@@ -220,6 +222,39 @@ function handleSelect(id: OfficerNavId) {
             >
               <circle cx="12" cy="8" r="6" />
               <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+            </svg>
+
+            <!-- Examinations -->
+            <svg
+              v-else-if="item.id === 'examinations'"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="shrink-0"
+            >
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+
+            <!-- Support Tickets -->
+            <svg
+              v-else-if="item.id === 'support-tickets'"
+              width="17"
+              height="17"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.9"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              class="shrink-0"
+            >
+              <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
             </svg>
 
             <!-- 5. Student Directory -->
