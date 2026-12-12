@@ -243,10 +243,27 @@ export function updateProgramSelectionApi(
   )
 }
 
+export interface ApiBakongKhqrPayload {
+  qr_string: string
+  md5: string
+  currency: 'USD' | 'KHR'
+  amount: number
+  fee_usd: number
+  fee_khr: number
+  formatted_amount: string
+  merchant_name: string
+  merchant_city: string
+  bakong_account_id: string
+  bill_number: string
+  ttl_seconds: number
+  expires_at: string
+  bakong_live_enabled: boolean
+}
+
 export function updateApplicationPaymentApi(
   applicationId: number,
   payload: {
-    payment_method: 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
+    payment_method: 'bakong_khqr' | 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
     payment_reference: string
     payment_amount?: number
   },
@@ -258,6 +275,39 @@ export function updateApplicationPaymentApi(
       body: JSON.stringify(payload),
     },
   )
+}
+
+export function fetchApplicationKhqrApi(
+  applicationId: number,
+  currency: 'USD' | 'KHR' = 'USD',
+): Promise<{ message: string; data: ApiBakongKhqrPayload }> {
+  return apiRequest<{ message: string; data: ApiBakongKhqrPayload }>(
+    `/applications/${applicationId}/khqr?currency=${currency}`,
+    {
+      method: 'GET',
+    },
+  )
+}
+
+export function verifyApplicationKhqrApi(
+  applicationId: number,
+  md5: string,
+): Promise<{
+  message: string
+  data: {
+    paid: boolean
+    live_checked: boolean
+    transaction_hash: string | null
+    amount: number | null
+    currency: string | null
+    message: string
+    application: ApiStudentApplication | null
+  }
+}> {
+  return apiRequest(`/applications/${applicationId}/khqr/verify`, {
+    method: 'POST',
+    body: JSON.stringify({ md5 }),
+  })
 }
 
 export function submitApplicationApi(

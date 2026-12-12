@@ -15,6 +15,14 @@ const settings = reactive({
   application_deadline: '',
   results_publicly_visible: false,
   maintenance_mode: false,
+  bakong_account_id: 'rupp_admissions@aclb',
+  bakong_merchant_name: 'ROYAL UNIVERSITY OF PHNOM PENH',
+  bakong_merchant_city: 'Phnom Penh',
+  bakong_store_label: 'RUPP Admissions',
+  bakong_default_fee_usd: 15,
+  bakong_khr_rate: 4000,
+  bakong_qr_ttl_minutes: 30,
+  bakong_api_token: '',
 })
 
 const isLoading = ref(false)
@@ -34,6 +42,14 @@ async function loadSettings() {
     settings.application_deadline = res.data.application_deadline || ''
     settings.results_publicly_visible = res.data.results_publicly_visible
     settings.maintenance_mode = res.data.maintenance_mode
+    if (res.data.bakong_account_id !== undefined) settings.bakong_account_id = res.data.bakong_account_id
+    if (res.data.bakong_merchant_name !== undefined) settings.bakong_merchant_name = res.data.bakong_merchant_name
+    if (res.data.bakong_merchant_city !== undefined) settings.bakong_merchant_city = res.data.bakong_merchant_city
+    if (res.data.bakong_store_label !== undefined) settings.bakong_store_label = res.data.bakong_store_label
+    if (res.data.bakong_default_fee_usd !== undefined) settings.bakong_default_fee_usd = Number(res.data.bakong_default_fee_usd)
+    if (res.data.bakong_khr_rate !== undefined) settings.bakong_khr_rate = Number(res.data.bakong_khr_rate)
+    if (res.data.bakong_qr_ttl_minutes !== undefined) settings.bakong_qr_ttl_minutes = Number(res.data.bakong_qr_ttl_minutes)
+    if (res.data.bakong_api_token !== undefined) settings.bakong_api_token = res.data.bakong_api_token || ''
   } catch (error) {
     errorMsg.value =
       error instanceof ApiError ? error.message : 'Unable to load system settings.'
@@ -55,6 +71,14 @@ async function saveSettings() {
       application_deadline: settings.application_deadline || null,
       results_publicly_visible: settings.results_publicly_visible,
       maintenance_mode: settings.maintenance_mode,
+      bakong_account_id: settings.bakong_account_id.trim(),
+      bakong_merchant_name: settings.bakong_merchant_name.trim(),
+      bakong_merchant_city: settings.bakong_merchant_city.trim(),
+      bakong_store_label: settings.bakong_store_label.trim(),
+      bakong_default_fee_usd: Number(settings.bakong_default_fee_usd) || 15,
+      bakong_khr_rate: Number(settings.bakong_khr_rate) || 4000,
+      bakong_qr_ttl_minutes: Number(settings.bakong_qr_ttl_minutes) || 30,
+      bakong_api_token: settings.bakong_api_token.trim() || null,
     })
     successMsg.value = 'Intake & system settings saved successfully.'
     emit('saved')
@@ -76,9 +100,7 @@ onMounted(() => {
     <div class="flex items-center justify-between gap-3">
       <div>
         <h2 class="text-[16px] font-bold">Intake Window &amp; Official Publishing Controls</h2>
-        <p class="text-[12.5px] text-[#6B7280]">
-          Configure academic year, intake dates, application availability, and public results.
-        </p>
+      
       </div>
       <button
         type="button"
@@ -182,6 +204,119 @@ onMounted(() => {
             class="w-4 h-4 accent-[#B91C1C]"
           />
         </label>
+      </div>
+
+      <!-- Dynamic Bakong KHQR Payment Settings -->
+      <div class="pt-4 border-t border-[#EBECEF] space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5">
+            <img src="/images/khqr/khqr-logo-red.svg" alt="KHQR" class="h-4 w-auto object-contain" />
+            <div>
+              <h3 class="text-[14.5px] font-bold text-[#252525]">
+                Dynamic Bakong KHQR Settings
+              </h3>
+              <p class="text-[12px] text-[#6B7280]">
+                Changes take effect immediately on student payment QR codes.
+              </p>
+            </div>
+          </div>
+          <span
+            class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold"
+            :class="
+              settings.bakong_api_token
+                ? 'bg-[#ECFDF5] text-[#166534]'
+                : 'bg-[#F3F4F6] text-[#6B7280]'
+            "
+          >
+            {{ settings.bakong_api_token ? 'Live Auto-Verify ON' : 'Slip Upload Mode' }}
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-[12.5px] font-semibold mb-1">Bakong Account ID *</label>
+            <input
+              v-model="settings.bakong_account_id"
+              type="text"
+              placeholder="e.g. rupp_admissions@aclb"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl font-mono"
+            />
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-semibold mb-1">Merchant Name (Max 25 chars) *</label>
+            <input
+              v-model="settings.bakong_merchant_name"
+              type="text"
+              maxlength="25"
+              placeholder="ROYAL UNIVERSITY OF PHNOM PENH"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+            />
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-semibold mb-1">Merchant City</label>
+            <input
+              v-model="settings.bakong_merchant_city"
+              type="text"
+              maxlength="15"
+              placeholder="Phnom Penh"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+            />
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-semibold mb-1">Store Label</label>
+            <input
+              v-model="settings.bakong_store_label"
+              type="text"
+              maxlength="25"
+              placeholder="RUPP Admissions"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+            />
+          </div>
+          <div>
+            <label class="block text-[12.5px] font-semibold mb-1">Application Fee (USD)</label>
+            <input
+              v-model.number="settings.bakong_default_fee_usd"
+              type="number"
+              step="0.01"
+              min="0.01"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+            />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-[12.5px] font-semibold mb-1">KHR Rate (per $1)</label>
+              <input
+                v-model.number="settings.bakong_khr_rate"
+                type="number"
+                min="1000"
+                step="50"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+              />
+            </div>
+            <div>
+              <label class="block text-[12.5px] font-semibold mb-1">QR Expiry (min)</label>
+              <input
+                v-model.number="settings.bakong_qr_ttl_minutes"
+                type="number"
+                min="1"
+                max="1440"
+                class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl"
+              />
+            </div>
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-[12.5px] font-semibold mb-1">
+              Bakong Open API JWT Token (Optional — enables automatic payment detection)
+            </label>
+            <input
+              v-model="settings.bakong_api_token"
+              type="password"
+              autocomplete="off"
+              placeholder="Paste Bakong Open API JWT token (leave blank to use payment slip upload)"
+              class="w-full px-3 py-2 text-[13px] border border-[#D1D5DB] rounded-xl font-mono"
+            />
+          </div>
+        </div>
       </div>
 
       <button

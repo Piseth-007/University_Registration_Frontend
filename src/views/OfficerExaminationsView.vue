@@ -332,9 +332,6 @@ function examStatusBadge(status: string): string {
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Entrance Examinations &amp; Scoring
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Schedule exam sessions, assign approved applicants to seats, record scores, and publish results.
-        </p>
       </div>
       <div class="flex items-center gap-2.5">
         <span v-if="toastMessage" class="px-3.5 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#166534] text-[12.5px] font-semibold">

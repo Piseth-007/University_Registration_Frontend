@@ -237,9 +237,7 @@ const kpiCards = computed(() => [
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Applications Queue
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Search, filter, and review submitted student admission applications.
-        </p>
+       
       </div>
 
       <div class="flex items-center gap-2.5">

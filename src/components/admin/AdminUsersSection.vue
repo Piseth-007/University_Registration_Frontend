@@ -341,9 +341,6 @@ onMounted(() => {
         <h1 class="text-[20px] font-bold text-[#252525] mt-0.5">
           Staff &amp; Student Users
         </h1>
-        <p class="text-[12.5px] text-[#6B7280] mt-0.5">
-          Provision administrator, admission officer, and student accounts with faculty scoping.
-        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button
@@ -408,7 +405,7 @@ onMounted(() => {
           </span>
         </div>
         <p class="text-[26px] font-bold text-[#252525] mt-2 leading-none">{{ summary.total }}</p>
-        <p class="text-[11.5px] text-[#6B7280] mt-1.5">All registered users</p>
+      
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-[#E2E4E9]">
@@ -423,7 +420,7 @@ onMounted(() => {
           </span>
         </div>
         <p class="text-[26px] font-bold text-[#781D2B] mt-2 leading-none">{{ summary.admin }}</p>
-        <p class="text-[11.5px] text-[#6B7280] mt-1.5">System-wide control</p>
+       
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-[#E2E4E9]">
@@ -441,7 +438,7 @@ onMounted(() => {
           </span>
         </div>
         <p class="text-[26px] font-bold text-[#B45309] mt-2 leading-none">{{ summary.staff }}</p>
-        <p class="text-[11.5px] text-[#6B7280] mt-1.5">Faculty admissions reviewers</p>
+       
       </div>
 
       <div class="bg-white rounded-2xl p-4 border border-[#E2E4E9]">
@@ -457,7 +454,7 @@ onMounted(() => {
           </span>
         </div>
         <p class="text-[26px] font-bold text-[#166534] mt-2 leading-none">{{ summary.student }}</p>
-        <p class="text-[11.5px] text-[#6B7280] mt-1.5">Registered applicants</p>
+
       </div>
     </div>
 
@@ -718,9 +715,6 @@ onMounted(() => {
           <h2 class="text-[16px] font-bold text-[#252525]">
             All Student Applicants ({{ filteredApplicants.length }})
           </h2>
-          <p class="text-[12px] text-[#6B7280]">
-            Submitted student applications across all faculties.
-          </p>
         </div>
         <input
           v-model="applicantSearch"
@@ -808,13 +802,7 @@ onMounted(() => {
               <h3 class="text-[16px] font-bold text-[#252525]">
                 {{ editingUserId !== null ? `Edit User #${editingUserId}` : 'Create New User Account' }}
               </h3>
-              <p class="text-[12px] text-[#6B7280]">
-                {{
-                  editingUserId !== null
-                    ? 'Update account details, role, or faculty assignment.'
-                    : 'Fill in the details below to provision a new user.'
-                }}
-              </p>
+              
             </div>
           </div>
           <button

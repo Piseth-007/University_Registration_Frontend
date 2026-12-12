@@ -166,9 +166,7 @@ function statusBadgeClass(status: string): string {
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Admission Decisions
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Issue final approval (with automatic entrance exam code) or record non-eligibility decisions.
-        </p>
+      
       </div>
       <div v-if="toastMessage" class="px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#166534] text-[13px] font-semibold">
         {{ toastMessage }}

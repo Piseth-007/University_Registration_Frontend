@@ -159,9 +159,6 @@ function formatDate(iso: string | null | undefined): string {
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Staff Notifications &amp; Broadcasts
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Track faculty admission alerts and broadcast announcements to students in your faculty.
-        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2.5">
         <button

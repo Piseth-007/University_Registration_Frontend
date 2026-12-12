@@ -125,9 +125,6 @@ function formatDate(iso: string | null | undefined): string {
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Student Support Tickets
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Respond to applicant questions and send automatic portal notifications upon reply.
-        </p>
       </div>
       <div v-if="toastMessage" class="px-4 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#166534] text-[13px] font-semibold">
         {{ toastMessage }}

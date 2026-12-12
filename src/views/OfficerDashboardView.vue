@@ -190,9 +190,6 @@ function formatDateTime(iso: string | null | undefined): string {
         <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Staff Operations Dashboard
         </h1>
-        <p class="text-[13.5px] text-[#6B7280] mt-1">
-          Real-time application intake, document verification queue, and review activity for your faculty scope.
-        </p>
       </div>
 
       <div class="flex flex-wrap items-center gap-2.5">
@@ -250,9 +247,6 @@ function formatDateTime(iso: string | null | undefined): string {
             Total Applications
           </p>
           <p class="text-[28px] font-bold text-[#781D2B] mt-2">{{ appStats.total }}</p>
-          <p class="text-[12px] text-[#6B7280] mt-1">
-            {{ assignedStaffFaculty }}
-          </p>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-5">
@@ -262,9 +256,7 @@ function formatDateTime(iso: string | null | undefined): string {
           <p class="text-[28px] font-bold text-[#B45309] mt-2">
             {{ appStats.pendingReview + appStats.underReview }}
           </p>
-          <p class="text-[12px] text-[#6B7280] mt-1">
-            {{ appStats.submitted }} Submitted • {{ appStats.resubmitted }} Resubmitted • {{ appStats.underReview }} In Review
-          </p>
+        
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-5">
@@ -272,9 +264,7 @@ function formatDateTime(iso: string | null | undefined): string {
             Pending Documents
           </p>
           <p class="text-[28px] font-bold text-[#C2410C] mt-2">{{ docStats.pending }}</p>
-          <p class="text-[12px] text-[#6B7280] mt-1">
-            {{ docStats.verified }} Verified • {{ docStats.needsReplacement + docStats.rejected }} Flagged
-          </p>
+        
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-5">
@@ -282,9 +272,6 @@ function formatDateTime(iso: string | null | undefined): string {
             Approved Admissions
           </p>
           <p class="text-[28px] font-bold text-[#166534] mt-2">{{ appStats.approved }}</p>
-          <p class="text-[12px] text-[#6B7280] mt-1">
-            {{ approvalRate }}% approval rate • {{ appStats.rejected }} Rejected
-          </p>
         </div>
       </section>
 
@@ -293,7 +280,6 @@ function formatDateTime(iso: string | null | undefined): string {
         <!-- Live Status Distribution Donut -->
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
           <h2 class="text-[15px] font-bold text-[#252525]">Status Distribution</h2>
-          <p class="text-[12px] text-[#6B7280] mt-0.5">Live breakdown across active applications</p>
 
           <div class="mt-5 flex items-center gap-5">
             <svg viewBox="0 0 140 140" class="w-32 h-32 shrink-0 -rotate-90">
@@ -344,7 +330,6 @@ function formatDateTime(iso: string | null | undefined): string {
         <!-- 6-Month Submission Trend -->
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
           <h2 class="text-[15px] font-bold text-[#252525]">6-Month Submission Volume</h2>
-          <p class="text-[12px] text-[#6B7280] mt-0.5">Applications received per month</p>
 
           <div class="mt-6 h-40 flex items-end justify-between gap-3">
             <div
@@ -367,8 +352,7 @@ function formatDateTime(iso: string | null | undefined): string {
         <!-- Applications by Major -->
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
           <h2 class="text-[15px] font-bold text-[#252525]">Applicants by Major</h2>
-          <p class="text-[12px] text-[#6B7280] mt-0.5">Top programs in your faculty scope</p>
-
+      
           <div v-if="majorBreakdown.length === 0" class="py-10 text-center text-[13px] text-[#6B7280]">
             No submitted applications yet.
           </div>
@@ -395,7 +379,7 @@ function formatDateTime(iso: string | null | undefined): string {
         <!-- Pending Tasks -->
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
           <h2 class="text-[15px] font-bold text-[#252525]">Action Queue</h2>
-          <p class="text-[12px] text-[#6B7280] mt-0.5">Items requiring staff attention</p>
+        
 
           <div class="mt-4 space-y-2.5">
             <button
@@ -430,7 +414,7 @@ function formatDateTime(iso: string | null | undefined): string {
           <div class="px-6 py-4 border-b border-[#EBECEF] flex items-center justify-between gap-3">
             <div>
               <h2 class="text-[15px] font-bold text-[#252525]">Recent Applications</h2>
-              <p class="text-[12px] text-[#6B7280]">Latest updated applicant dossiers</p>
+         
             </div>
             <button
               type="button"
@@ -509,7 +493,7 @@ function formatDateTime(iso: string | null | undefined): string {
       <!-- Recent Activity Log -->
       <section class="bg-white rounded-2xl border border-[#E2E4E9] p-6">
         <h2 class="text-[15px] font-bold text-[#252525]">Recent Review Activity</h2>
-        <p class="text-[12px] text-[#6B7280] mt-0.5">Latest logged status transitions across your faculty</p>
+      
 
         <div v-if="recentActivities.length === 0" class="py-8 text-center text-[13px] text-[#6B7280]">
           No review activity recorded yet.

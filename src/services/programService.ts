@@ -163,6 +163,7 @@ export async function createFacultyApi(payload: {
   name: string
   short_name: string
   description?: string
+  is_active?: boolean
 }): Promise<ApiItemResponse<ApiFaculty>> {
   const res = await apiRequest<ApiItemResponse<ApiFaculty>>('/admin/faculties', {
     method: 'POST',

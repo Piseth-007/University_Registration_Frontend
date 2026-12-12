@@ -62,9 +62,6 @@ onMounted(() => {
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div>
         <h2 class="text-[16px] font-bold">System Audit Trail ({{ meta.total }})</h2>
-        <p class="text-[12.5px] text-[#6B7280]">
-          Chronological record of administrative actions, user changes, and settings updates.
-        </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input

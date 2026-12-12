@@ -284,18 +284,24 @@ onMounted(() => {
 
 <template>
   <section class="space-y-6">
-    <!-- Top Filter Strip -->
-    <div class="flex flex-wrap items-center justify-between gap-3">
+    <!-- Page Header -->
+    <div
+      class="bg-white rounded-2xl border border-[#E2E4E9] p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+    >
       <div>
-        <h1 class="text-[20px] font-bold text-[#252525]">University Overview &amp; Reports</h1>
-        <p class="text-[12.5px] text-[#6B7280]">
-          Live admissions analytics, examination metrics, and academic catalog across all faculties.
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#781D2B]">
+          University Executive Analytics
         </p>
+        <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
+          University Overview &amp; Reports
+        </h1>
       </div>
-      <div class="flex items-center gap-2">
+
+      <div class="flex flex-wrap items-center gap-2.5">
         <select
           v-model="selectedAcademicYear"
-          class="px-3 py-1.5 text-[12.5px] bg-white border border-[#D1D5DB] rounded-xl"
+          aria-label="Filter report by academic year"
+          class="h-10 px-3.5 text-[13px] font-semibold text-[#252525] bg-[#F5F6F8] border border-[#E2E4E9] rounded-xl focus:bg-white focus:border-[#781D2B] focus:outline-none"
           @change="loadReport"
         >
           <option v-for="yr in academicYearOptions" :key="yr" :value="yr">
@@ -304,10 +310,11 @@ onMounted(() => {
         </select>
         <button
           type="button"
-          class="px-3 py-1.5 text-[12.5px] font-semibold text-[#781D2B] bg-white border border-[#E2E4E9] rounded-xl hover:bg-[#FDF7F8] cursor-pointer"
+          :disabled="isLoadingReport"
+          class="h-10 px-4 text-[13px] font-semibold text-white bg-[#781D2B] hover:bg-[#5E1520] disabled:opacity-50 rounded-xl transition-colors cursor-pointer shadow-xs"
           @click="loadReport"
         >
-          {{ isLoadingReport ? 'Loading...' : 'Refresh Report' }}
+          {{ isLoadingReport ? 'Refreshing…' : 'Refresh Report' }}
         </button>
       </div>
     </div>
@@ -593,14 +600,9 @@ onMounted(() => {
         </div>
       </article>
     </div>
-
-    <!-- Live Faculties & Majors Directory (Fetched from API) -->
     <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-4">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
         <div>
-          <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
-            ACADEMIC CATALOG (LIVE API)
-          </span>
           <h2 class="text-[16px] font-bold text-[#252525] mt-0.5">
             Faculties ({{ faculties.length }}) &amp; Majors ({{ filteredDashboardMajors.length }})
           </h2>

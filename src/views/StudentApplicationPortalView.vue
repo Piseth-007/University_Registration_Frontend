@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, reactive, ref } from 'vue'
+import BakongKhqrCard from '../components/payment/BakongKhqrCard.vue'
 import { ApiError } from '../services/api'
 import {
   fetchApplicationDocumentsApi,
@@ -11,6 +12,7 @@ import {
   updateProgramSelectionApi,
   uploadApplicationDocumentApi,
   type ApiApplicationDocumentSlot,
+  type ApiBakongKhqrPayload,
   type ApiPaymentReceiptSummary,
   type ApiStudentApplication,
 } from '../services/applicationService'
@@ -30,7 +32,7 @@ import {
 import { authUser } from '../stores/auth'
 
 type WizardStep = 1 | 2 | 3 | 4 | 5
-type PaymentMethodCode = 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
+type PaymentMethodCode = 'bakong_khqr' | 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
 
 const CAMBODIA_PROVINCES = [
   'Phnom Penh Capital',
@@ -70,6 +72,13 @@ const PAYMENT_METHODS: Array<{
   accountNumber: string
   bankHint: string
 }> = [
+  {
+    code: 'bakong_khqr',
+    label: 'Bakong KHQR',
+    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
+    accountNumber: 'rupp_admissions@aclb',
+    bankHint: 'Scan official Bakong KHQR with any Cambodian banking app ($15.00 USD / 60,000 KHR)',
+  },
   {
     code: 'aba_khqr',
     label: 'ABA KHQR',
@@ -174,7 +183,7 @@ const paymentForm = reactive<{
   payment_reference: string
   payment_amount: number
 }>({
-  payment_method: 'aba_khqr',
+  payment_method: 'bakong_khqr',
   payment_reference: '',
   payment_amount: 15,
 })
@@ -206,10 +215,26 @@ const selectedFacultyObj = computed(() =>
   faculties.value.find((f) => f.id === programForm.faculty_id) || null,
 )
 
-const activePaymentMethodDetails = computed(
-  () =>
-    PAYMENT_METHODS.find((m) => m.code === paymentForm.payment_method) ?? PAYMENT_METHODS[0]!,
-)
+const activePaymentMethodDetails = computed(() => {
+  const base =
+    PAYMENT_METHODS.find((m) => m.code === paymentForm.payment_method) ?? PAYMENT_METHODS[0]!
+  if (base.code === 'bakong_khqr' && liveKhqr.value) {
+    return {
+      ...base,
+      accountTitle: liveKhqr.value.merchant_name,
+      accountNumber: liveKhqr.value.bakong_account_id,
+      bankHint: `Scan dynamic Bakong KHQR with any Cambodian banking app ($${liveKhqr.value.fee_usd.toFixed(2)} USD / ${liveKhqr.value.fee_khr.toLocaleString()} KHR)`,
+    }
+  }
+  return base
+})
+
+const liveKhqr = ref<ApiBakongKhqrPayload | null>(null)
+
+function handleKhqrLoaded(payload: ApiBakongKhqrPayload) {
+  liveKhqr.value = payload
+  paymentForm.payment_amount = payload.fee_usd
+}
 
 const stepCompletion = computed(() => {
   const prog = application.value?.progress
@@ -1527,12 +1552,17 @@ function paymentMethodLabel(code?: string | null): string {
                 Application &amp; Entrance Exam Fee
               </span>
               <p class="text-[22px] font-extrabold leading-tight mt-0.5">
-                $15.00 <span class="text-[13px] font-medium text-white/85">USD (or 60,000 KHR)</span>
+                ${{ (liveKhqr?.fee_usd ?? paymentForm.payment_amount ?? 15).toFixed(2) }}
+                <span class="text-[13px] font-medium text-white/85">
+                  USD (or {{ (liveKhqr?.fee_khr ?? Math.round((paymentForm.payment_amount || 15) * 4000)).toLocaleString() }} KHR)
+                </span>
               </p>
             </div>
-            <span class="px-3 py-1 rounded-full text-[11.5px] font-bold bg-white/15">
-              KHQR Ready
-            </span>
+            <img
+              src="/images/khqr/khqr-badge.svg"
+              alt="KHQR Accepted Here"
+              class="h-7 w-auto object-contain rounded-md shadow-2xs"
+            />
           </div>
 
           <div class="p-4 sm:p-6 space-y-5">
@@ -1541,12 +1571,12 @@ function paymentMethodLabel(code?: string | null): string {
               <label class="block text-[12.5px] font-bold text-[#374151] mb-2">
                 1. Choose How You Paid <span class="text-[#781D2B]">*</span>
               </label>
-              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
                 <button
                   v-for="pm in PAYMENT_METHODS"
                   :key="pm.code"
                   type="button"
-                  class="py-2.5 px-3 rounded-xl border text-[13px] font-semibold transition-all cursor-pointer"
+                  class="py-2.5 px-3 rounded-xl border text-[12.5px] font-semibold transition-all cursor-pointer"
                   :class="
                     paymentForm.payment_method === pm.code
                       ? 'bg-[#781D2B] border-[#781D2B] text-white shadow-2xs'
@@ -1559,64 +1589,78 @@ function paymentMethodLabel(code?: string | null): string {
               </div>
             </div>
 
-            <!-- Visual KHQR & Account Box -->
-            <div class="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 flex flex-col sm:flex-row items-center gap-4">
-              <!-- Clean KHQR Card Graphic -->
-              <div class="w-40 shrink-0 bg-white rounded-xl border border-[#E5E7EB] shadow-2xs overflow-hidden text-center">
-                <div class="bg-[#E11D48] text-white text-[11px] font-extrabold tracking-widest py-1.5">
-                  KHQR
-                </div>
-                <div class="p-3">
-                  <!-- Crisp Stylized QR Matrix SVG -->
-                  <svg viewBox="0 0 120 120" class="w-28 h-28 mx-auto text-[#111827]" fill="currentColor">
-                    <rect x="8" y="8" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
-                    <rect x="18" y="18" width="12" height="12" rx="1" />
-                    <rect x="80" y="8" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
-                    <rect x="90" y="18" width="12" height="12" rx="1" />
-                    <rect x="8" y="80" width="32" height="32" rx="3" fill="none" stroke="currentColor" stroke-width="6" />
-                    <rect x="18" y="90" width="12" height="12" rx="1" />
-                    <rect x="50" y="10" width="8" height="8" />
-                    <rect x="64" y="10" width="8" height="16" />
-                    <rect x="50" y="26" width="8" height="14" />
-                    <rect x="10" y="50" width="14" height="8" />
-                    <rect x="30" y="50" width="12" height="12" />
-                    <rect x="50" y="48" width="20" height="20" rx="3" fill="#781D2B" />
-                    <rect x="78" y="50" width="10" height="8" />
-                    <rect x="96" y="48" width="14" height="14" />
-                    <rect x="50" y="76" width="10" height="14" />
-                    <rect x="68" y="76" width="16" height="8" />
-                    <rect x="92" y="74" width="18" height="10" />
-                    <rect x="50" y="98" width="16" height="12" />
-                    <rect x="74" y="92" width="12" height="18" />
-                    <rect x="94" y="94" width="16" height="16" />
-                  </svg>
-                  <p class="text-[10px] font-bold text-[#6B7280] mt-1">RUPP ADMISSIONS</p>
-                </div>
+            <!-- Official Bakong KHQR Card & Account Box -->
+            <div class="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 flex flex-col md:flex-row items-center gap-6">
+              <!-- Live Scannable Official Bakong KHQR Card -->
+              <div class="w-full md:w-[290px] shrink-0">
+                <BakongKhqrCard
+                  :application-id="application.id"
+                  :reference-number="application.reference_number"
+                  :payment-status="application.payment_status"
+                  @loaded="handleKhqrLoaded"
+                  @verified="(updatedApp) => { application = updatedApp; hydrateFormsFromApplication(updatedApp); saveBanner = 'Bakong KHQR payment verified automatically!' }"
+                />
               </div>
 
               <!-- Bank Account Details + 1-Tap Copy -->
-              <div class="flex-1 text-center sm:text-left min-w-0 w-full">
-                <p class="text-[12px] text-[#6B7280]">{{ activePaymentMethodDetails.bankHint }}</p>
-                <p class="text-[13px] font-bold text-[#111827] mt-1.5">
-                  {{ activePaymentMethodDetails.accountTitle }}
-                </p>
-
-                <div class="mt-2 inline-flex items-center gap-2 bg-white border border-[#D1D5DB] rounded-xl px-3 py-2 max-w-full">
-                  <span class="font-mono text-[14.5px] font-bold text-[#781D2B] truncate">
-                    {{ activePaymentMethodDetails.accountNumber }}
+              <div class="flex-1 text-center md:text-left min-w-0 w-full space-y-3">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FEF2F2] border border-[#FECACA]">
+                  <img
+                    src="/images/khqr/khqr-logo-red.svg"
+                    alt="KHQR"
+                    class="h-3.5 w-auto object-contain"
+                  />
+                  <span class="text-[11px] font-bold text-[#B91C1C]">
+                    Official Bakong Universal QR
                   </span>
-                  <button
-                    type="button"
-                    class="text-[11.5px] font-bold px-2.5 py-1 rounded-lg bg-[#F3F4F6] hover:bg-[#E5E7EB] text-[#1F2937] shrink-0 cursor-pointer"
-                    @click="copyText('acct', activePaymentMethodDetails.accountNumber)"
-                  >
-                    {{ copiedKey === 'acct' ? 'Copied!' : 'Copy' }}
-                  </button>
                 </div>
 
-                <p class="text-[12px] text-[#4B5563] mt-2">
-                  Remark / Note: <strong class="text-[#111827]">{{ application.reference_number }}</strong>
+                <p class="text-[12.5px] text-[#4B5563] leading-relaxed">
+                  {{ activePaymentMethodDetails.bankHint }}
                 </p>
+
+                <div class="bg-white rounded-xl border border-[#E5E7EB] p-3.5 space-y-2.5">
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                      Account Name
+                    </span>
+                    <p class="text-[13.5px] font-bold text-[#111827] mt-0.5">
+                      {{ activePaymentMethodDetails.accountTitle }}
+                    </p>
+                  </div>
+
+                  <div>
+                    <span class="block text-[11px] font-semibold uppercase tracking-wider text-[#6B7280]">
+                      Account / Bakong ID
+                    </span>
+                    <div class="mt-1 inline-flex items-center gap-2 bg-[#F9FAFB] border border-[#D1D5DB] rounded-xl px-3 py-1.5 max-w-full">
+                      <span class="font-mono text-[13.5px] font-bold text-[#781D2B] truncate">
+                        {{ activePaymentMethodDetails.accountNumber }}
+                      </span>
+                      <button
+                        type="button"
+                        class="text-[11.5px] font-bold px-2.5 py-1 rounded-lg bg-white border border-[#E5E7EB] hover:bg-[#F3F4F6] text-[#1F2937] shrink-0 cursor-pointer"
+                        @click="copyText('acct', activePaymentMethodDetails.accountNumber)"
+                      >
+                        {{ copiedKey === 'acct' ? 'Copied!' : 'Copy' }}
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="pt-2 border-t border-[#F3F4F6] flex flex-wrap items-center justify-between gap-2 text-[12px]">
+                    <span class="text-[#6B7280]">Payment Remark / Bill Ref:</span>
+                    <button
+                      type="button"
+                      class="font-mono font-bold text-[#111827] bg-[#F3F4F6] hover:bg-[#E5E7EB] px-2.5 py-1 rounded-lg cursor-pointer"
+                      @click="copyText('ref', application.reference_number)"
+                    >
+                      {{ application.reference_number }}
+                      <span class="text-[10.5px] font-semibold text-[#781D2B] ml-1">
+                        {{ copiedKey === 'ref' ? 'Copied!' : 'Copy' }}
+                      </span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
 

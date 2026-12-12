@@ -1,4 +1,5 @@
 <script setup lang="ts">
+
 defineProps<{
   pageTitle: string
   pageSubtitle: string
@@ -17,11 +18,11 @@ const emit = defineEmits<{
   (e: 'restore-samples'): void
   (e: 'toggle-inline-edit'): void
 }>()
+
 </script>
 
 <template>
   <div class="space-y-6">
-    <!-- 2. Page Header Card -->
     <section
       aria-labelledby="portal-notifications-heading"
       class="bg-white border border-[#E2E4E9] rounded-2xl p-6 sm:p-7 shadow-[0_1px_3px_rgba(37,37,37,0.03)]"
@@ -58,15 +59,10 @@ const emit = defineEmits<{
             class="w-full max-w-[640px] mt-1.5 px-2.5 py-1 text-[13.5px] text-[#555555] bg-[#F5F6F8] border border-[#781D2B] rounded-xl"
             @input="emit('update:pageSubtitle', ($event.target as HTMLInputElement).value)"
           />
-          <p v-else class="text-[14px] text-[#555555] mt-1.5">
-            {{ pageSubtitle }}
-          </p>
         </div>
 
-        <!-- Global Actions -->
         <div class="flex flex-col sm:items-end gap-2.5 shrink-0">
           <div class="flex flex-wrap items-center gap-2">
-            <!-- Mark All as Read Button -->
             <button
               type="button"
               :disabled="unreadCount === 0 || isEmptyDemo"
@@ -78,7 +74,6 @@ const emit = defineEmits<{
               "
               @click="emit('mark-all-read')"
             >
-              <!-- Lucide CheckCheck Icon -->
               <svg
                 width="14"
                 height="14"
@@ -107,13 +102,10 @@ const emit = defineEmits<{
         </div>
       </div>
     </section>
-
-    <!-- 3. Notification Summary Cards (3 Cards) -->
     <section
       aria-label="Notification Summary Statistics"
       class="grid grid-cols-1 sm:grid-cols-3 gap-4"
     >
-      <!-- Card 1: Total Notifications -->
       <article
         class="bg-white border border-[#E2E4E9] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
@@ -124,16 +116,13 @@ const emit = defineEmits<{
           <p class="text-[26px] font-bold text-[#252525] mt-1 leading-none">
             {{ isEmptyDemo ? 0 : totalCount }}
           </p>
-          <p class="text-[12px] text-[#6B7280] mt-2">
-            All admission, document, exam &amp; university updates
-          </p>
+          
         </div>
 
         <div
           class="w-10 h-10 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[#252525] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
-          <!-- Lucide Bell Icon -->
           <svg
             width="19"
             height="19"
@@ -150,7 +139,6 @@ const emit = defineEmits<{
         </div>
       </article>
 
-      <!-- Card 2: Unread Notifications -->
       <article
         class="bg-white border border-[#EBCFD4] border-l-4 border-l-[#781D2B] rounded-2xl p-5 shadow-[0_1px_3px_rgba(37,37,37,0.03)] flex items-start justify-between gap-4"
       >
@@ -161,16 +149,13 @@ const emit = defineEmits<{
           <p class="text-[26px] font-bold text-[#781D2B] mt-1 leading-none">
             {{ isEmptyDemo ? 0 : unreadCount }}
           </p>
-          <p class="text-[12px] text-[#6B7280] mt-2">
-            Requires your review or action
-          </p>
+          
         </div>
 
         <div
           class="w-10 h-10 rounded-xl bg-[#FDF7F8] border border-[#EBCFD4] text-[#781D2B] flex items-center justify-center shrink-0"
           aria-hidden="true"
         >
-          <!-- Lucide MailWarning / BellDot Icon -->
           <svg
             width="19"
             height="19"
@@ -199,9 +184,7 @@ const emit = defineEmits<{
           <p class="text-[26px] font-bold text-[#166534] mt-1 leading-none">
             {{ isEmptyDemo ? 0 : readCount }}
           </p>
-          <p class="text-[12px] text-[#6B7280] mt-2">
-            Acknowledged &amp; archived messages
-          </p>
+        
         </div>
 
         <div

@@ -35,6 +35,14 @@ export interface ApiSystemSettings {
   application_deadline: string | null
   results_publicly_visible: boolean
   maintenance_mode: boolean
+  bakong_account_id?: string
+  bakong_merchant_name?: string
+  bakong_merchant_city?: string
+  bakong_store_label?: string
+  bakong_default_fee_usd?: number
+  bakong_khr_rate?: number
+  bakong_qr_ttl_minutes?: number
+  bakong_api_token?: string | null
 }
 
 export interface ApiAuditLog {
