@@ -137,10 +137,52 @@ const programForm = reactive({
   study_mode: '',
 })
 
+const NATIONALITY_OPTIONS = [
+  'Cambodian',
+  'Thai',
+  'Vietnamese',
+  'Laotian',
+  'Chinese',
+  'Japanese',
+  'Korean',
+  'Malaysian',
+  'Singaporean',
+  'Indonesian',
+  'Filipino',
+  'Myanmar',
+  'Indian',
+  'French',
+  'American',
+  'British',
+  'Australian',
+  'Canadian',
+  'German',
+  'Other',
+] as const
+
+function splitFullName(fullName?: string | null): { lastName: string; firstName: string } {
+  const normalized = (fullName || '').trim().replace(/\s+/g, ' ')
+  if (!normalized) return { lastName: '', firstName: '' }
+  const parts = normalized.split(' ')
+  if (parts.length === 1) {
+    return { lastName: parts[0] || '', firstName: '' }
+  }
+  return {
+    lastName: parts[0] || '',
+    firstName: parts.slice(1).join(' '),
+  }
+}
+
+function joinFullName(lastName: string, firstName: string): string {
+  return [lastName.trim(), firstName.trim()].filter(Boolean).join(' ')
+}
+
 // Step 2: Personal + Academic Form
 const infoForm = reactive({
-  full_name_khmer: '',
-  full_name_english: '',
+  khmer_last_name: '',
+  khmer_first_name: '',
+  english_last_name: '',
+  english_first_name: '',
   gender: 'Male' as 'Male' | 'Female' | 'Other',
   date_of_birth: '',
   nationality: 'Cambodian',
@@ -152,9 +194,11 @@ const infoForm = reactive({
   commune_sangkat: '',
   village: '',
   current_address: '',
-  father_full_name: '',
+  father_last_name: '',
+  father_first_name: '',
   father_occupation: '',
-  mother_full_name: '',
+  mother_last_name: '',
+  mother_first_name: '',
   mother_occupation: '',
   emergency_contact_phone: '',
   // High School
@@ -213,6 +257,30 @@ const availableStudyModesForSelectedMajor = computed(() =>
 
 const selectedFacultyObj = computed(() =>
   faculties.value.find((f) => f.id === programForm.faculty_id) || null,
+)
+
+const nationalityOptions = computed(() => {
+  const current = infoForm.nationality.trim()
+  if (current && !(NATIONALITY_OPTIONS as readonly string[]).includes(current)) {
+    return [current, ...NATIONALITY_OPTIONS]
+  }
+  return [...NATIONALITY_OPTIONS]
+})
+
+const combinedKhmerFullName = computed(() =>
+  joinFullName(infoForm.khmer_last_name, infoForm.khmer_first_name),
+)
+
+const combinedEnglishFullName = computed(() =>
+  joinFullName(infoForm.english_last_name, infoForm.english_first_name),
+)
+
+const combinedFatherFullName = computed(() =>
+  joinFullName(infoForm.father_last_name, infoForm.father_first_name),
+)
+
+const combinedMotherFullName = computed(() =>
+  joinFullName(infoForm.mother_last_name, infoForm.mother_first_name),
 )
 
 const activePaymentMethodDetails = computed(() => {
@@ -292,8 +360,15 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   }
 
   const p = app.personal_info
-  infoForm.full_name_khmer = p?.full_name_khmer || ''
-  infoForm.full_name_english = p?.full_name_english || authUser.value?.name || ''
+  const khmerNameParts = splitFullName(p?.full_name_khmer)
+  const englishNameParts = splitFullName(p?.full_name_english || authUser.value?.name)
+  const fatherNameParts = splitFullName(p?.father_full_name)
+  const motherNameParts = splitFullName(p?.mother_full_name)
+
+  infoForm.khmer_last_name = khmerNameParts.lastName
+  infoForm.khmer_first_name = khmerNameParts.firstName
+  infoForm.english_last_name = englishNameParts.lastName
+  infoForm.english_first_name = englishNameParts.firstName
   infoForm.gender = (p?.gender as 'Male' | 'Female' | 'Other') || 'Male'
   infoForm.date_of_birth = p?.date_of_birth ? p.date_of_birth.slice(0, 10) : ''
   infoForm.nationality = p?.nationality || 'Cambodian'
@@ -305,9 +380,11 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   infoForm.commune_sangkat = p?.commune_sangkat || ''
   infoForm.village = p?.village || ''
   infoForm.current_address = p?.current_address || ''
-  infoForm.father_full_name = p?.father_full_name || ''
+  infoForm.father_last_name = fatherNameParts.lastName
+  infoForm.father_first_name = fatherNameParts.firstName
   infoForm.father_occupation = p?.father_occupation || ''
-  infoForm.mother_full_name = p?.mother_full_name || ''
+  infoForm.mother_last_name = motherNameParts.lastName
+  infoForm.mother_first_name = motherNameParts.firstName
   infoForm.mother_occupation = p?.mother_occupation || ''
   infoForm.emergency_contact_phone = p?.emergency_contact_phone || ''
 
@@ -422,6 +499,28 @@ function selectMajor(major: ApiMajor) {
   programForm.study_mode = existingMatch || modes[0] || ''
 }
 
+function handleFacultySelectChange(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value)
+  if (!id) {
+    programForm.faculty_id = 0
+    programForm.major_id = 0
+    programForm.study_mode = ''
+    return
+  }
+  selectFaculty(id)
+}
+
+function handleMajorSelectChange(event: Event) {
+  const id = Number((event.target as HTMLSelectElement).value)
+  const major = filteredMajors.value.find((m) => m.id === id)
+  if (!major) {
+    programForm.major_id = 0
+    programForm.study_mode = ''
+    return
+  }
+  selectMajor(major)
+}
+
 function clearBanners() {
   saveBanner.value = ''
   errorBanner.value = ''
@@ -478,8 +577,13 @@ async function saveStep2Info(asDraft = false) {
   clearBanners()
 
   if (!asDraft) {
-    if (!infoForm.full_name_khmer.trim() || !infoForm.full_name_english.trim()) {
-      errorBanner.value = 'Please enter both your Khmer and English full names.'
+    if (
+      !infoForm.khmer_last_name.trim() ||
+      !infoForm.khmer_first_name.trim() ||
+      !infoForm.english_last_name.trim() ||
+      !infoForm.english_first_name.trim()
+    ) {
+      errorBanner.value = 'Please enter your first name and last name in both Khmer and English.'
       return
     }
     if (!infoForm.date_of_birth) {
@@ -512,8 +616,8 @@ async function saveStep2Info(asDraft = false) {
   try {
     await updatePersonalInfoApi(application.value.id, {
       save_as_draft: asDraft,
-      full_name_khmer: infoForm.full_name_khmer.trim() || null,
-      full_name_english: infoForm.full_name_english.trim() || null,
+      full_name_khmer: combinedKhmerFullName.value || null,
+      full_name_english: combinedEnglishFullName.value || null,
       gender: infoForm.gender,
       date_of_birth: infoForm.date_of_birth || null,
       nationality: infoForm.nationality.trim() || 'Cambodian',
@@ -525,9 +629,9 @@ async function saveStep2Info(asDraft = false) {
       commune_sangkat: infoForm.commune_sangkat.trim() || null,
       village: infoForm.village.trim() || null,
       current_address: infoForm.current_address.trim() || null,
-      father_full_name: infoForm.father_full_name.trim() || null,
+      father_full_name: combinedFatherFullName.value || null,
       father_occupation: infoForm.father_occupation.trim() || null,
-      mother_full_name: infoForm.mother_full_name.trim() || null,
+      mother_full_name: combinedMotherFullName.value || null,
       mother_occupation: infoForm.mother_occupation.trim() || null,
       emergency_contact_phone: infoForm.emergency_contact_phone.trim() || null,
     })
@@ -874,91 +978,95 @@ function paymentMethodLabel(code?: string | null): string {
         v-if="currentStep === 1"
         class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
       >
-        <div>
-          <label class="block text-[13px] font-bold text-[#1F2937] mb-2">
-            1. Select Faculty <span class="text-[#781D2B]">*</span>
-          </label>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <button
-              v-for="fac in faculties"
-              :key="fac.id"
-              type="button"
-              class="p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2"
-              :class="
-                programForm.faculty_id === fac.id
-                  ? 'border-[#781D2B] bg-[#FDF2F4]/70 ring-1 ring-[#781D2B]'
-                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
-              "
-              @click="selectFaculty(fac.id)"
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div>
+            <label
+              for="portal-faculty-select"
+              class="block text-[13px] font-bold text-[#1F2937] mb-1.5"
             >
-              <span class="text-[13.5px] font-semibold text-[#111827] leading-snug">
+              1. Select Faculty <span class="text-[#781D2B]">*</span>
+            </label>
+            <select
+              id="portal-faculty-select"
+              :value="programForm.faculty_id"
+              :disabled="faculties.length === 0"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] text-[#111827] bg-white disabled:bg-[#F3F4F6] disabled:text-[#6B7280] focus:outline-none focus:border-[#781D2B]"
+              @change="handleFacultySelectChange"
+            >
+              <option :value="0" disabled>
+                {{ faculties.length === 0 ? 'No active faculties available' : '-- Choose a faculty --' }}
+              </option>
+              <option v-for="fac in faculties" :key="fac.id" :value="fac.id">
                 {{ fac.name }}
-              </span>
-              <span
-                class="w-4.5 h-4.5 rounded-full border flex items-center justify-center shrink-0"
-                :class="
-                  programForm.faculty_id === fac.id
-                    ? 'border-[#781D2B] bg-[#781D2B]'
-                    : 'border-[#D1D5DB]'
-                "
-              >
-                <span
-                  v-if="programForm.faculty_id === fac.id"
-                  class="w-1.5 h-1.5 rounded-full bg-white"
-                ></span>
-              </span>
-            </button>
+              </option>
+            </select>
+            <p v-if="faculties.length === 0" class="text-[12px] text-[#6B7280] mt-1.5">
+              No active faculties available yet. Please ask an administrator to add faculties &amp; majors.
+            </p>
           </div>
-          <p v-if="faculties.length === 0" class="text-[13px] text-[#6B7280] mt-2">
-            No active faculties available yet. Please ask an administrator to add faculties &amp; majors.
-          </p>
+
+          <div>
+            <label
+              for="portal-major-select"
+              class="block text-[13px] font-bold text-[#1F2937] mb-1.5"
+            >
+              2. Select Major / Degree Program <span class="text-[#781D2B]">*</span>
+            </label>
+            <select
+              id="portal-major-select"
+              :value="programForm.major_id"
+              :disabled="!programForm.faculty_id || filteredMajors.length === 0"
+              class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[14.5px] text-[#111827] bg-white disabled:bg-[#F3F4F6] disabled:text-[#6B7280] focus:outline-none focus:border-[#781D2B]"
+              @change="handleMajorSelectChange"
+            >
+              <option :value="0" disabled>
+                {{
+                  !programForm.faculty_id
+                    ? 'Select a faculty first'
+                    : filteredMajors.length === 0
+                      ? 'No active majors in this faculty'
+                      : '-- Choose a major --'
+                }}
+              </option>
+              <option v-for="maj in filteredMajors" :key="maj.id" :value="maj.id">
+                {{ maj.name }}
+              </option>
+            </select>
+            <p
+              v-if="programForm.faculty_id && filteredMajors.length > 0"
+              class="text-[11.5px] text-[#6B7280] mt-1"
+            >
+              {{ filteredMajors.length }}
+              {{ filteredMajors.length === 1 ? 'major' : 'majors' }} available in this faculty
+            </p>
+          </div>
         </div>
 
-        <div v-if="filteredMajors.length > 0">
-          <label class="block text-[13px] font-bold text-[#1F2937] mb-2">
-            2. Select Major / Degree Program <span class="text-[#781D2B]">*</span>
-          </label>
-          <div class="space-y-2.5">
-            <button
-              v-for="maj in filteredMajors"
-              :key="maj.id"
-              type="button"
-              class="w-full p-3.5 rounded-xl border text-left transition-all cursor-pointer flex items-start justify-between gap-3"
-              :class="
-                programForm.major_id === maj.id
-                  ? 'border-[#781D2B] bg-[#FDF2F4]/60 ring-1 ring-[#781D2B]'
-                  : 'border-[#E5E7EB] bg-white hover:border-[#D1D5DB]'
-              "
-              @click="selectMajor(maj)"
+        <div
+          v-if="selectedMajorObj"
+          class="rounded-xl border border-[#EBCFD4] bg-[#FDF2F4]/60 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+        >
+          <div class="min-w-0">
+            <p class="text-[11.5px] font-semibold uppercase tracking-wide text-[#781D2B]">
+              {{ selectedFacultyObj?.name || 'Selected Program' }}
+            </p>
+            <p class="text-[14px] font-bold text-[#111827] truncate">
+              {{ selectedMajorObj.name }}
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+            <span
+              class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-white text-[#374151] border border-[#E5E7EB]"
             >
-              <div class="min-w-0">
-                <p class="text-[14px] font-bold text-[#111827]">{{ maj.name }}</p>
-                <div class="flex flex-wrap items-center gap-1.5 mt-1.5">
-                  <span
-                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#F3F4F6] text-[#374151]"
-                  >
-                    {{ maj.degree_level || "Bachelor's" }}
-                  </span>
-                  <span
-                    v-for="mode in getMajorStudyModes(maj)"
-                    :key="mode"
-                    class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-[#FDF2F4] text-[#781D2B] border border-[#EBCFD4]"
-                  >
-                    {{ mode }}
-                  </span>
-                </div>
-              </div>
-              <span
-                class="w-5 h-5 rounded-full border flex items-center justify-center shrink-0 mt-0.5"
-                :class="
-                  programForm.major_id === maj.id
-                    ? 'border-[#781D2B] bg-[#781D2B] text-white'
-                    : 'border-[#D1D5DB]'
-                "
-              >
-                <span v-if="programForm.major_id === maj.id" class="text-[11px] font-bold">✓</span>
-              </span>
-            </button>
+              {{ selectedMajorObj.degree_level || "Bachelor's Degree" }}
+            </span>
+            <span
+              v-for="mode in availableStudyModesForSelectedMajor"
+              :key="mode"
+              class="text-[11.5px] font-medium px-2 py-0.5 rounded-md bg-white text-[#781D2B] border border-[#EBCFD4]"
+            >
+              {{ mode }}
+            </span>
           </div>
         </div>
 
@@ -1037,24 +1145,50 @@ function paymentMethodLabel(code?: string | null): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Full Name in Khmer <span class="text-[#781D2B]">*</span>
+                Last Name in Khmer <span class="text-[#781D2B]">*</span>
               </label>
               <input
-                v-model="infoForm.full_name_khmer"
+                v-model="infoForm.khmer_last_name"
                 type="text"
-                placeholder="ឧ. ចាន់ សុខា"
+                placeholder="ឧ. ចាន់"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
               />
             </div>
 
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Full Name in English <span class="text-[#781D2B]">*</span>
+                First Name in Khmer <span class="text-[#781D2B]">*</span>
               </label>
               <input
-                v-model="infoForm.full_name_english"
+                v-model="infoForm.khmer_first_name"
                 type="text"
-                placeholder="e.g. CHAN SOKHA"
+                placeholder="ឧ. សុខា"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Last Name in English <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.english_last_name"
+                type="text"
+                placeholder="e.g. CHAN"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                First Name in English <span class="text-[#781D2B]">*</span>
+              </label>
+              <input
+                v-model="infoForm.english_first_name"
+                type="text"
+                placeholder="e.g. SOKHA"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
               />
             </div>
@@ -1100,12 +1234,14 @@ function paymentMethodLabel(code?: string | null): string {
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
                 Nationality <span class="text-[#781D2B]">*</span>
               </label>
-              <input
+              <select
                 v-model="infoForm.nationality"
-                type="text"
-                placeholder="e.g. Cambodian"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
+              >
+                <option v-for="nat in nationalityOptions" :key="nat" :value="nat">
+                  {{ nat }}
+                </option>
+              </select>
             </div>
 
             <div>
@@ -1201,10 +1337,10 @@ function paymentMethodLabel(code?: string | null): string {
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Father's Full Name
+                Father's Last Name
               </label>
               <input
-                v-model="infoForm.father_full_name"
+                v-model="infoForm.father_last_name"
                 type="text"
                 placeholder="Optional"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
@@ -1213,10 +1349,36 @@ function paymentMethodLabel(code?: string | null): string {
 
             <div>
               <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Mother's Full Name
+                Father's First Name
               </label>
               <input
-                v-model="infoForm.mother_full_name"
+                v-model="infoForm.father_first_name"
+                type="text"
+                placeholder="Optional"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Mother's Last Name
+              </label>
+              <input
+                v-model="infoForm.mother_last_name"
+                type="text"
+                placeholder="Optional"
+                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+              />
+            </div>
+
+            <div>
+              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                Mother's First Name
+              </label>
+              <input
+                v-model="infoForm.mother_first_name"
                 type="text"
                 placeholder="Optional"
                 class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
@@ -1766,7 +1928,7 @@ function paymentMethodLabel(code?: string | null): string {
                 2. Applicant &amp; High School
               </span>
               <p class="text-[14.5px] font-bold text-[#111827] mt-0.5">
-                {{ infoForm.full_name_khmer || '—' }} ({{ infoForm.full_name_english || '—' }})
+                {{ combinedKhmerFullName || '—' }} ({{ combinedEnglishFullName || '—' }})
               </p>
               <p class="text-[12.5px] text-[#4B5563]">
                 {{ infoForm.gender }} · DOB: {{ infoForm.date_of_birth || '—' }} · Phone:
