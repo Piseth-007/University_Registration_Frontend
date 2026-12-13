@@ -1,6 +1,10 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
-import { forgotPasswordApi } from '../services/authService'
+import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import {
+  forgotPasswordApi,
+  resetPasswordApi,
+  verifyResetOtpApi,
+} from '../services/authService'
 import { ApiError } from '../services/api'
 import { useI18n } from '../i18n'
 import { navigateTo, useRoute } from '../router'
@@ -33,10 +37,20 @@ if (isAuthenticated.value) {
   navigateTo(getDefaultRouteForUser(authUser.value))
 }
 
-function switchScreen(mode: AuthScreenMode) {
+function switchScreen(mode: AuthScreenMode, preserveSuccessBanner = false) {
   activeScreen.value = mode
   apiError.value = ''
-  forgotSuccess.value = ''
+  fieldErrors.value = {}
+  if (!preserveSuccessBanner) {
+    forgotSuccess.value = ''
+  }
+  if (mode !== 'forgot-password') {
+    forgotStep.value = 'email'
+    resetOtp.value = ''
+    resetPasswordForm.password = ''
+    resetPasswordForm.confirmPassword = ''
+    showResetPassword.value = false
+  }
   const targetRoute =
     mode === 'register'
       ? '/register'
@@ -61,11 +75,49 @@ const registerForm = reactive({
   confirmPassword: '',
 })
 
+type ForgotPasswordStep = 'email' | 'otp' | 'new-password'
+
+const forgotStep = ref<ForgotPasswordStep>('email')
 const forgotEmail = ref('')
+const resetOtp = ref('')
+const resetPasswordForm = reactive({
+  password: '',
+  confirmPassword: '',
+})
 const forgotSuccess = ref('')
+const resendCooldown = ref(0)
+let resendTimer: ReturnType<typeof setInterval> | null = null
+
+function startResendCooldown(seconds: number) {
+  if (resendTimer) {
+    clearInterval(resendTimer)
+    resendTimer = null
+  }
+  resendCooldown.value = Math.max(0, Math.ceil(seconds))
+  if (resendCooldown.value <= 0) return
+  resendTimer = setInterval(() => {
+    if (resendCooldown.value <= 1) {
+      resendCooldown.value = 0
+      if (resendTimer) {
+        clearInterval(resendTimer)
+        resendTimer = null
+      }
+    } else {
+      resendCooldown.value -= 1
+    }
+  }, 1000)
+}
+
+onUnmounted(() => {
+  if (resendTimer) {
+    clearInterval(resendTimer)
+    resendTimer = null
+  }
+})
 
 const showLoginPassword = ref(false)
 const showRegisterPassword = ref(false)
+const showResetPassword = ref(false)
 const isSubmitting = ref(false)
 const isGoogleLoading = ref(false)
 const apiError = ref('')
@@ -179,24 +231,145 @@ async function handleForgotSubmit() {
   forgotSuccess.value = ''
   fieldErrors.value = {}
 
-  if (!forgotEmail.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(forgotEmail.value.trim())) {
+  const email = forgotEmail.value.trim()
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     fieldErrors.value.forgotEmail = 'Please enter your registered email address.'
     return
   }
 
   isSubmitting.value = true
   try {
-    const res = await forgotPasswordApi({ email: forgotEmail.value.trim() })
+    const res = await forgotPasswordApi({ email })
     forgotSuccess.value =
-      res.message || 'Password reset instructions have been sent to your email.'
+      res.message || 'A 6-digit verification code has been sent to your email.'
+    resetOtp.value = ''
+    startResendCooldown(res.retry_after_seconds ?? 60)
+    forgotStep.value = 'otp'
   } catch (error) {
     apiError.value =
       error instanceof ApiError
         ? error.message
-        : 'Unable to send password reset request. Please try again.'
+        : 'Unable to send verification code. Please try again.'
   } finally {
     isSubmitting.value = false
   }
+}
+
+async function handleResendOtp() {
+  if (resendCooldown.value > 0 || isSubmitting.value) return
+  apiError.value = ''
+  forgotSuccess.value = ''
+  fieldErrors.value = {}
+
+  isSubmitting.value = true
+  try {
+    const res = await forgotPasswordApi({ email: forgotEmail.value.trim() })
+    forgotSuccess.value =
+      res.message || 'A new 6-digit verification code has been sent to your email.'
+    resetOtp.value = ''
+    startResendCooldown(res.retry_after_seconds ?? 60)
+  } catch (error) {
+    apiError.value =
+      error instanceof ApiError
+        ? error.message
+        : 'Unable to resend verification code. Please try again.'
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+function handleOtpInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  const digitsOnly = input.value.replace(/\D/g, '').slice(0, 6)
+  resetOtp.value = digitsOnly
+  input.value = digitsOnly
+  clearError('otp')
+}
+
+async function handleVerifyOtpSubmit() {
+  apiError.value = ''
+  forgotSuccess.value = ''
+  fieldErrors.value = {}
+
+  if (!/^\d{6}$/.test(resetOtp.value)) {
+    fieldErrors.value.otp = 'Please enter the 6-digit verification code sent to your email.'
+    return
+  }
+
+  isSubmitting.value = true
+  try {
+    const res = await verifyResetOtpApi({
+      email: forgotEmail.value.trim(),
+      otp: resetOtp.value,
+    })
+    forgotSuccess.value =
+      res.message || 'OTP verified successfully. You may now set a new password.'
+    forgotStep.value = 'new-password'
+  } catch (error) {
+    if (error instanceof ApiError) {
+      apiError.value = error.message
+      if (error.errors?.otp?.[0]) {
+        fieldErrors.value.otp = error.errors.otp[0]
+      }
+    } else {
+      apiError.value = 'Unable to verify OTP code. Please try again.'
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+async function handleResetPasswordSubmit() {
+  apiError.value = ''
+  forgotSuccess.value = ''
+  fieldErrors.value = {}
+
+  if (resetPasswordForm.password.length < 8) {
+    fieldErrors.value.resetPassword = 'Password must be at least 8 characters.'
+  }
+  if (resetPasswordForm.password !== resetPasswordForm.confirmPassword) {
+    fieldErrors.value.resetConfirmPassword = 'Passwords do not match.'
+  }
+  if (Object.keys(fieldErrors.value).length > 0) return
+
+  isSubmitting.value = true
+  try {
+    const email = forgotEmail.value.trim()
+    const res = await resetPasswordApi({
+      email,
+      otp: resetOtp.value,
+      password: resetPasswordForm.password,
+      password_confirmation: resetPasswordForm.confirmPassword,
+    })
+    loginForm.email = email
+    loginForm.password = ''
+    forgotSuccess.value =
+      res.message || 'Your password has been reset successfully. Please sign in.'
+    switchScreen('login', true)
+  } catch (error) {
+    if (error instanceof ApiError) {
+      apiError.value = error.message
+      if (error.errors?.password?.[0]) {
+        fieldErrors.value.resetPassword = error.errors.password[0]
+      }
+      if (error.errors?.otp?.[0]) {
+        fieldErrors.value.otp = error.errors.otp[0]
+        forgotStep.value = 'otp'
+      }
+    } else {
+      apiError.value = 'Unable to reset password. Please try again.'
+    }
+  } finally {
+    isSubmitting.value = false
+  }
+}
+
+function goBackToForgotEmail() {
+  apiError.value = ''
+  forgotSuccess.value = ''
+  fieldErrors.value = {}
+  resetOtp.value = ''
+  forgotStep.value = 'email'
 }
 
 async function handleGoogleSignIn() {
@@ -304,7 +477,11 @@ async function handleGoogleSignIn() {
                 ? 'Welcome back'
                 : activeScreen === 'register'
                   ? 'Start your application'
-                  : 'Reset your password'
+                  : forgotStep === 'otp'
+                    ? 'Enter verification code'
+                    : forgotStep === 'new-password'
+                      ? 'Set a new password'
+                      : 'Reset your password'
             }}
           </h1>
           <p class="text-[13.5px] text-[#6B7280] mt-1 leading-relaxed">
@@ -313,7 +490,11 @@ async function handleGoogleSignIn() {
                 ? 'Sign in to complete your application, upload payment, or view your Exam Code.'
                 : activeScreen === 'register'
                   ? 'Create an account in seconds to fill out your form and receive your Exam Pass.'
-                  : 'Enter your email address and we will send you a reset link.'
+                  : forgotStep === 'otp'
+                    ? `We sent a 6-digit OTP code to ${forgotEmail.trim()}. Enter it below within 10 minutes.`
+                    : forgotStep === 'new-password'
+                      ? 'Your OTP is verified. Choose a strong new password for your account.'
+                      : 'Enter your registered email address and we will send you a 6-digit OTP code.'
             }}
           </p>
         </div>
@@ -596,44 +777,248 @@ async function handleGoogleSignIn() {
           </button>
         </form>
 
-        <!-- 3. FORGOT PASSWORD FORM -->
-        <form
-          v-else
-          class="space-y-4"
-          novalidate
-          @submit.prevent="handleForgotSubmit"
-        >
-          <div>
-            <label for="portal-forgot-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Registered Email Address
-            </label>
-            <input
-              id="portal-forgot-email"
-              v-model="forgotEmail"
-              type="email"
-              inputmode="email"
-              autocomplete="email"
-              placeholder="you@example.com"
-              class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
+        <!-- 3. FORGOT / RESET PASSWORD (3-STEP OTP FLOW) -->
+        <div v-else class="space-y-4">
+          <!-- Step Indicator -->
+          <div class="grid grid-cols-3 gap-2 mb-1">
+            <div
+              class="flex items-center gap-1.5 text-[11.5px] font-semibold"
+              :class="forgotStep === 'email' ? 'text-[#781D2B]' : 'text-[#166534]'"
+            >
+              <span
+                class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0"
+                :class="
+                  forgotStep === 'email'
+                    ? 'bg-[#781D2B] text-white'
+                    : 'bg-[#DCFCE7] text-[#166534]'
+                "
+              >
+                1
+              </span>
+              <span class="truncate">Email</span>
+            </div>
+            <div
+              class="flex items-center gap-1.5 text-[11.5px] font-semibold"
               :class="
-                fieldErrors.forgotEmail
-                  ? 'border-[#DC2626] bg-[#FEF2F2]/30 focus:border-[#781D2B]'
-                  : 'border-[#D1D5DB] focus:border-[#781D2B]'
+                forgotStep === 'otp'
+                  ? 'text-[#781D2B]'
+                  : forgotStep === 'new-password'
+                    ? 'text-[#166534]'
+                    : 'text-[#9CA3AF]'
               "
-              @input="clearError('forgotEmail')"
-            />
-            <p v-if="fieldErrors.forgotEmail" class="mt-1 text-[12px] text-[#DC2626]">
-              {{ fieldErrors.forgotEmail }}
-            </p>
+            >
+              <span
+                class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0"
+                :class="
+                  forgotStep === 'otp'
+                    ? 'bg-[#781D2B] text-white'
+                    : forgotStep === 'new-password'
+                      ? 'bg-[#DCFCE7] text-[#166534]'
+                      : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                "
+              >
+                2
+              </span>
+              <span class="truncate">Verify OTP</span>
+            </div>
+            <div
+              class="flex items-center gap-1.5 text-[11.5px] font-semibold"
+              :class="forgotStep === 'new-password' ? 'text-[#781D2B]' : 'text-[#9CA3AF]'"
+            >
+              <span
+                class="w-5 h-5 rounded-full flex items-center justify-center text-[11px] shrink-0"
+                :class="
+                  forgotStep === 'new-password'
+                    ? 'bg-[#781D2B] text-white'
+                    : 'bg-[#F3F4F6] text-[#9CA3AF]'
+                "
+              >
+                3
+              </span>
+              <span class="truncate">New Password</span>
+            </div>
           </div>
 
-          <button
-            type="submit"
-            :disabled="isSubmitting"
-            class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
+          <!-- Step 1: Enter Email -->
+          <form
+            v-if="forgotStep === 'email'"
+            class="space-y-4"
+            novalidate
+            @submit.prevent="handleForgotSubmit"
           >
-            {{ isSubmitting ? 'Sending...' : 'Send Reset Link' }}
-          </button>
+            <div>
+              <label for="portal-forgot-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
+                Registered Email Address
+              </label>
+              <input
+                id="portal-forgot-email"
+                v-model="forgotEmail"
+                type="email"
+                inputmode="email"
+                autocomplete="email"
+                placeholder="you@example.com"
+                class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
+                :class="
+                  fieldErrors.forgotEmail
+                    ? 'border-[#DC2626] bg-[#FEF2F2]/30 focus:border-[#781D2B]'
+                    : 'border-[#D1D5DB] focus:border-[#781D2B]'
+                "
+                @input="clearError('forgotEmail')"
+              />
+              <p v-if="fieldErrors.forgotEmail" class="mt-1 text-[12px] text-[#DC2626]">
+                {{ fieldErrors.forgotEmail }}
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              :disabled="isSubmitting"
+              class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {{ isSubmitting ? 'Sending OTP...' : 'Send 6-Digit OTP' }}
+            </button>
+          </form>
+
+          <!-- Step 2: Enter 6-Digit OTP -->
+          <form
+            v-else-if="forgotStep === 'otp'"
+            class="space-y-4"
+            novalidate
+            @submit.prevent="handleVerifyOtpSubmit"
+          >
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="portal-reset-otp" class="text-[13px] font-semibold text-[#374151]">
+                  6-Digit Verification Code
+                </label>
+                <button
+                  type="button"
+                  class="text-[12px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
+                  @click="goBackToForgotEmail"
+                >
+                  Change email
+                </button>
+              </div>
+              <input
+                id="portal-reset-otp"
+                :value="resetOtp"
+                type="text"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                maxlength="6"
+                placeholder="000000"
+                class="w-full h-13 px-4 rounded-xl border text-center font-mono text-[22px] font-bold tracking-[0.45em] text-[#111827] bg-white focus:outline-none transition-colors"
+                :class="
+                  fieldErrors.otp
+                    ? 'border-[#DC2626] bg-[#FEF2F2]/30 focus:border-[#781D2B]'
+                    : 'border-[#D1D5DB] focus:border-[#781D2B]'
+                "
+                @input="handleOtpInput"
+              />
+              <p v-if="fieldErrors.otp" class="mt-1 text-[12px] text-[#DC2626]">
+                {{ fieldErrors.otp }}
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              :disabled="isSubmitting || resetOtp.length !== 6"
+              class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {{ isSubmitting ? 'Verifying...' : 'Verify OTP Code' }}
+            </button>
+
+            <div class="text-center">
+              <button
+                type="button"
+                :disabled="resendCooldown > 0 || isSubmitting"
+                class="text-[13px] font-semibold transition-colors cursor-pointer disabled:cursor-not-allowed"
+                :class="
+                  resendCooldown > 0
+                    ? 'text-[#9CA3AF]'
+                    : 'text-[#781D2B] hover:underline'
+                "
+                @click="handleResendOtp"
+              >
+                {{
+                  resendCooldown > 0
+                    ? `Resend OTP in ${resendCooldown}s`
+                    : 'Didn’t receive the code? Resend OTP'
+                }}
+              </button>
+            </div>
+          </form>
+
+          <!-- Step 3: Set New Password -->
+          <form
+            v-else
+            class="space-y-4"
+            novalidate
+            @submit.prevent="handleResetPasswordSubmit"
+          >
+            <div>
+              <label for="portal-reset-password" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
+                New Password
+              </label>
+              <div class="relative">
+                <input
+                  id="portal-reset-password"
+                  v-model="resetPasswordForm.password"
+                  :type="showResetPassword ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder="Minimum 8 characters"
+                  class="w-full h-12 pl-3.5 pr-12 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
+                  :class="
+                    fieldErrors.resetPassword
+                      ? 'border-[#DC2626] bg-[#FEF2F2]/30 focus:border-[#781D2B]'
+                      : 'border-[#D1D5DB] focus:border-[#781D2B]'
+                  "
+                  @input="clearError('resetPassword')"
+                />
+                <button
+                  type="button"
+                  class="absolute inset-y-0 right-0 px-3.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+                  @click="showResetPassword = !showResetPassword"
+                >
+                  {{ showResetPassword ? 'Hide' : 'Show' }}
+                </button>
+              </div>
+              <p v-if="fieldErrors.resetPassword" class="mt-1 text-[12px] text-[#DC2626]">
+                {{ fieldErrors.resetPassword }}
+              </p>
+            </div>
+
+            <div>
+              <label for="portal-reset-confirm" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
+                Confirm New Password
+              </label>
+              <input
+                id="portal-reset-confirm"
+                v-model="resetPasswordForm.confirmPassword"
+                :type="showResetPassword ? 'text' : 'password'"
+                autocomplete="new-password"
+                placeholder="Re-enter new password"
+                class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
+                :class="
+                  fieldErrors.resetConfirmPassword
+                    ? 'border-[#DC2626] bg-[#FEF2F2]/30 focus:border-[#781D2B]'
+                    : 'border-[#D1D5DB] focus:border-[#781D2B]'
+                "
+                @input="clearError('resetConfirmPassword')"
+              />
+              <p v-if="fieldErrors.resetConfirmPassword" class="mt-1 text-[12px] text-[#DC2626]">
+                {{ fieldErrors.resetConfirmPassword }}
+              </p>
+            </div>
+
+            <button
+              type="submit"
+              :disabled="isSubmitting"
+              class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
+            >
+              {{ isSubmitting ? 'Updating password...' : 'Update Password' }}
+            </button>
+          </form>
 
           <button
             type="button"
@@ -642,7 +1027,7 @@ async function handleGoogleSignIn() {
           >
             ← Back to Sign In
           </button>
-        </form>
+        </div>
       </section>
 
       <!-- Staff / Admin hint -->

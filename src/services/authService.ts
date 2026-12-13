@@ -110,17 +110,43 @@ export interface ForgotPasswordApiPayload {
   email: string
 }
 
-export interface ResetPasswordApiPayload {
-  token: string
+export interface ForgotPasswordResponse {
+  message: string
+  expires_in_minutes?: number
+  retry_after_seconds?: number
+}
+
+export interface VerifyResetOtpApiPayload {
   email: string
+  otp: string
+}
+
+export interface VerifyResetOtpResponse {
+  message: string
+  verified: boolean
+}
+
+export interface ResetPasswordApiPayload {
+  email: string
+  otp: string
   password: string
   password_confirmation: string
 }
 
 export function forgotPasswordApi(
   payload: ForgotPasswordApiPayload,
-): Promise<{ message: string }> {
-  return apiRequest<{ message: string }>('/auth/forgot-password', {
+): Promise<ForgotPasswordResponse> {
+  return apiRequest<ForgotPasswordResponse>('/auth/forgot-password', {
+    method: 'POST',
+    body: JSON.stringify(payload),
+    skipAuth: true,
+  })
+}
+
+export function verifyResetOtpApi(
+  payload: VerifyResetOtpApiPayload,
+): Promise<VerifyResetOtpResponse> {
+  return apiRequest<VerifyResetOtpResponse>('/auth/verify-reset-otp', {
     method: 'POST',
     body: JSON.stringify(payload),
     skipAuth: true,

@@ -842,7 +842,6 @@ function paymentMethodLabel(code?: string | null): string {
                   ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
                   : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB]'
             "
-            @click="goToStep(step.num)"
           >
             <span class="text-[11px] font-bold leading-none mb-1">
               {{ stepCompletion[step.num] && currentStep !== step.num ? '✓' : step.num }}
