@@ -10,7 +10,7 @@ function getInitialLang(): LanguageCode {
       return saved
     }
   }
-  return 'EN'
+  return 'KH'
 }
 
 export const activeLang = ref<LanguageCode>(getInitialLang())
@@ -38,14 +38,16 @@ export async function ensureKhmerDictionaryLoaded(): Promise<void> {
     import('./khmerTranslationsPart3'),
     import('./khmerTranslationsPart4'),
     import('./khmerTranslationsPart5'),
+    import('./khmerTranslationsStudentPortal'),
   ])
-    .then(([p1, p2, p3, p4, p5]) => {
+    .then(([p1, p2, p3, p4, p5, studentPortal]) => {
       const merged: Record<string, string> = {
         ...p1.khmerTranslationsPart1,
         ...p2.khmerTranslationsPart2,
         ...p3.khmerTranslationsPart3,
         ...p4.khmerTranslationsPart4,
         ...p5.khmerTranslationsPart5,
+        ...studentPortal.khmerTranslationsStudentPortal,
       }
 
       for (const [en, kh] of Object.entries(merged)) {
@@ -170,7 +172,18 @@ const PHRASE_REPLACEMENTS: Array<[RegExp, string]> = [
 ]
 
 const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
+  [/^Step\s+(\d+)\s+of\s+(\d+)\s*[—-]\s*(.+)$/i, (_, a, b, rest) => `ជំហានទី ${a} នៃ ${b} — ${translateToKhmer(rest ?? '')}`],
   [/^Step\s+(\d+)\s+of\s+(\d+)$/i, (_, a, b) => `ជំហានទី ${a} នៃ ${b}`],
+  [/^(\d+)\/(\d+)\s+Ready$/i, (_, a, b) => `រួចរាល់ ${a}/${b}`],
+  [/^(\d+)\s+majors?\s+available\s+in\s+this\s+faculty$/i, (_, n) => `មានជំនាញចំនួន ${n} នៅក្នុងមហាវិទ្យាល័យនេះ`],
+  [/^(\d+)\s+study\s+modes?\s+available\s+for\s+this\s+major$/i, (_, n) => `មានវេនសិក្សាចំនួន ${n} សម្រាប់ជំនាញនេះ`],
+  [/^Please\s+upload\s+required\s+documents\s+before\s+continuing:\s*(.+)$/i, (_, rest) => `សូមផ្ទុកឡើងឯកសារតម្រូវមុនពេលបន្ត៖ ${translateToKhmer(rest ?? '')}`],
+  [/^Item\s+to\s+fix:\s*(.+)$/i, (_, rest) => `ចំណុចដែលត្រូវកែតម្រូវ៖ ${translateToKhmer(rest ?? '')}`],
+  [/^Deadline:\s*(.+)$/i, (_, rest) => `ថ្ងៃផុតកំណត់៖ ${rest}`],
+  [/^Officer\s+note:\s*(.+)$/i, (_, rest) => `កំណត់ចំណាំរបស់មន្ត្រី៖ ${rest}`],
+  [/^Accepted:\s*(.+)$/i, (_, rest) => `ឯកសារដែលទទួលយក៖ ${rest}`],
+  [/^Submitted\s+for\s+(.+)$/i, (_, rest) => `បានដាក់ស្នើសម្រាប់ ${translateToKhmer(rest ?? '')}`],
+  [/^Slip\s+Submitted\s*\((.+)\)$/i, (_, rest) => `បានផ្ញើវិក្កយបត្រ (${translateToKhmer(rest ?? '')})`],
   [/^Step\s+(\d+)\s*[•—-]\s*(.+)$/i, (_, num, rest) => `ជំហានទី ${num} • ${translateToKhmer(rest ?? '')}`],
   [/^(\d+)\.\s+(.+)$/, (_, num, rest) => `${num}. ${translateToKhmer(rest ?? '')}`],
   [/^Page\s+(\d+)\s+of\s+(\d+)$/i, (_, a, b) => `ទំព័រទី ${a} នៃ ${b}`],

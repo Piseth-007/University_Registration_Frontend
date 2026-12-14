@@ -133,7 +133,7 @@ onMounted(() => {
   void loadApplication()
 })
 
-const personal = computed(() => (application.value?.personal_info || {}) as Record<string, string | null | undefined>)
+const personal = computed(() => (application.value?.personal_info || {}) as Record<string, string | number | null | undefined>)
 const academic = computed(() => (application.value?.academic_background || {}) as Record<string, string | number | null | undefined>)
 
 const isFinalized = computed(
@@ -419,26 +419,93 @@ function formatDate(iso: string | null | undefined): string {
                 <dd class="font-medium text-[#252525] mt-0.5">{{ fullAddress }}</dd>
               </div>
               <div>
-                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Father's Name &amp; Occupation</dt>
-                <dd class="font-medium text-[#252525] mt-0.5">
-                  {{ personal.father_full_name || '—' }}
-                  <span v-if="personal.father_occupation" class="text-[#6B7280]">
-                    ({{ personal.father_occupation }})
-                  </span>
-                </dd>
-              </div>
-              <div>
-                <dt class="text-[11.5px] font-semibold text-[#6B7280]">Mother's Name &amp; Occupation</dt>
-                <dd class="font-medium text-[#252525] mt-0.5">
-                  {{ personal.mother_full_name || '—' }}
-                  <span v-if="personal.mother_occupation" class="text-[#6B7280]">
-                    ({{ personal.mother_occupation }})
-                  </span>
-                </dd>
-              </div>
-              <div>
                 <dt class="text-[11.5px] font-semibold text-[#6B7280]">Emergency Contact Phone</dt>
                 <dd class="font-medium text-[#252525] mt-0.5">{{ personal.emergency_contact_phone || '—' }}</dd>
+              </div>
+              <div class="sm:col-span-2 pt-2 border-t border-[#F3F4F6]">
+                <dt class="text-[11.5px] font-bold uppercase tracking-wider text-[#781D2B] mb-2">
+                  Sibling Information
+                </dt>
+                <dd class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[12.5px]">
+                  <div class="rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] px-3 py-2">
+                    <span class="block text-[11px] text-[#6B7280]">Total</span>
+                    <span class="font-semibold text-[#111827]">{{ personal.siblings_total ?? '—' }}</span>
+                  </div>
+                  <div class="rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] px-3 py-2">
+                    <span class="block text-[11px] text-[#6B7280]">Birth Order</span>
+                    <span class="font-semibold text-[#111827]">{{ personal.birth_order ?? '—' }}</span>
+                  </div>
+                  <div class="rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] px-3 py-2">
+                    <span class="block text-[11px] text-[#6B7280]">Male</span>
+                    <span class="font-semibold text-[#111827]">{{ personal.siblings_male ?? '—' }}</span>
+                  </div>
+                  <div class="rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] px-3 py-2">
+                    <span class="block text-[11px] text-[#6B7280]">Female</span>
+                    <span class="font-semibold text-[#111827]">{{ personal.siblings_female ?? '—' }}</span>
+                  </div>
+                </dd>
+              </div>
+              <div class="sm:col-span-2 pt-2 border-t border-[#F3F4F6]">
+                <dt class="text-[11.5px] font-bold uppercase tracking-wider text-[#781D2B] mb-2">
+                  Father's Information
+                </dt>
+                <dd class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[12.5px]">
+                  <div>
+                    <span class="text-[#6B7280]">Name (Khmer / English):</span>
+                    <span class="font-medium text-[#252525] ml-1">
+                      {{ [personal.father_name_khmer, personal.father_full_name].filter(Boolean).join(' / ') || '—' }}
+                    </span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Status:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.father_status || '—' }}</span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Date of Birth:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.father_date_of_birth || '—' }}</span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Nationality / Ethnicity:</span>
+                    <span class="font-medium text-[#252525] ml-1">
+                      {{ [personal.father_nationality, personal.father_ethnicity].filter(Boolean).join(' / ') || '—' }}
+                    </span>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <span class="text-[#6B7280]">Occupation:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.father_occupation || '—' }}</span>
+                  </div>
+                </dd>
+              </div>
+              <div class="sm:col-span-2 pt-2 border-t border-[#F3F4F6]">
+                <dt class="text-[11.5px] font-bold uppercase tracking-wider text-[#781D2B] mb-2">
+                  Mother's Information
+                </dt>
+                <dd class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-2 text-[12.5px]">
+                  <div>
+                    <span class="text-[#6B7280]">Name (Khmer / English):</span>
+                    <span class="font-medium text-[#252525] ml-1">
+                      {{ [personal.mother_name_khmer, personal.mother_full_name].filter(Boolean).join(' / ') || '—' }}
+                    </span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Status:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.mother_status || '—' }}</span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Date of Birth:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.mother_date_of_birth || '—' }}</span>
+                  </div>
+                  <div>
+                    <span class="text-[#6B7280]">Nationality / Ethnicity:</span>
+                    <span class="font-medium text-[#252525] ml-1">
+                      {{ [personal.mother_nationality, personal.mother_ethnicity].filter(Boolean).join(' / ') || '—' }}
+                    </span>
+                  </div>
+                  <div class="sm:col-span-2">
+                    <span class="text-[#6B7280]">Occupation:</span>
+                    <span class="font-medium text-[#252525] ml-1">{{ personal.mother_occupation || '—' }}</span>
+                  </div>
+                </dd>
               </div>
             </dl>
           </section>

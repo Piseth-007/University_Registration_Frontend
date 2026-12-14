@@ -107,13 +107,37 @@ watch(path, () => {
 
       <!-- Right Controls: Language & Logout -->
       <div class="flex items-center gap-2 shrink-0">
-        <button
-          type="button"
-          class="h-8 px-2.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] text-[11.5px] font-bold text-[#374151] hover:border-[#D1D5DB] cursor-pointer"
-          @click="setLanguage(activeLang === 'EN' ? 'KH' : 'EN')"
+        <div
+          data-no-i18n="true"
+          class="inline-flex items-center p-0.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB]"
+          role="group"
+          aria-label="Language Switcher"
         >
-          {{ activeLang === 'EN' ? 'ខ្មែរ' : 'EN' }}
-        </button>
+          <button
+            type="button"
+            class="h-7 px-2 rounded-md text-[11.5px] font-bold transition-colors cursor-pointer"
+            :class="
+              activeLang === 'KH'
+                ? 'bg-[#781D2B] text-white shadow-2xs'
+                : 'text-[#4B5563] hover:text-[#111827]'
+            "
+            @click="setLanguage('KH')"
+          >
+            ខ្មែរ
+          </button>
+          <button
+            type="button"
+            class="h-7 px-2 rounded-md text-[11.5px] font-bold transition-colors cursor-pointer"
+            :class="
+              activeLang === 'EN'
+                ? 'bg-[#781D2B] text-white shadow-2xs'
+                : 'text-[#4B5563] hover:text-[#111827]'
+            "
+            @click="setLanguage('EN')"
+          >
+            EN
+          </button>
+        </div>
 
         <button
           type="button"

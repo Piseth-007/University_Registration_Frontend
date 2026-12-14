@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import BakongKhqrCard from '../components/payment/BakongKhqrCard.vue'
+import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
   fetchApplicationDocumentsApi,
@@ -109,11 +110,13 @@ const PAYMENT_METHODS: Array<{
   },
 ]
 
+const { t } = useI18n()
+
 const isLoading = ref(true)
 const loadError = ref('')
 const isSaving = ref(false)
-const saveBanner = ref('')
-const errorBanner = ref('')
+const toast = ref<{ type: 'success' | 'error'; message: string } | null>(null)
+let toastTimer: ReturnType<typeof setTimeout> | null = null
 const copiedKey = ref('')
 const showSubmittedDetails = ref(false)
 
@@ -194,11 +197,26 @@ const infoForm = reactive({
   commune_sangkat: '',
   village: '',
   current_address: '',
-  father_last_name: '',
-  father_first_name: '',
+  // Sibling Information
+  siblings_total: '' as string | number,
+  birth_order: '' as string | number,
+  siblings_male: '' as string | number,
+  siblings_female: '' as string | number,
+  // Father's Information
+  father_name_khmer: '',
+  father_full_name: '',
+  father_status: 'Alive' as '' | 'Alive' | 'Deceased',
+  father_date_of_birth: '',
+  father_nationality: 'Cambodian',
+  father_ethnicity: 'Khmer',
   father_occupation: '',
-  mother_last_name: '',
-  mother_first_name: '',
+  // Mother's Information
+  mother_name_khmer: '',
+  mother_full_name: '',
+  mother_status: 'Alive' as '' | 'Alive' | 'Deceased',
+  mother_date_of_birth: '',
+  mother_nationality: 'Cambodian',
+  mother_ethnicity: 'Khmer',
   mother_occupation: '',
   emergency_contact_phone: '',
   // High School
@@ -275,13 +293,11 @@ const combinedEnglishFullName = computed(() =>
   joinFullName(infoForm.english_last_name, infoForm.english_first_name),
 )
 
-const combinedFatherFullName = computed(() =>
-  joinFullName(infoForm.father_last_name, infoForm.father_first_name),
-)
-
-const combinedMotherFullName = computed(() =>
-  joinFullName(infoForm.mother_last_name, infoForm.mother_first_name),
-)
+function toNullableInt(value: string | number): number | null {
+  if (value === '' || value === null || value === undefined) return null
+  const parsed = Number(value)
+  return Number.isFinite(parsed) && Number.isInteger(parsed) ? parsed : null
+}
 
 const activePaymentMethodDetails = computed(() => {
   const base =
@@ -362,8 +378,6 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   const p = app.personal_info
   const khmerNameParts = splitFullName(p?.full_name_khmer)
   const englishNameParts = splitFullName(p?.full_name_english || authUser.value?.name)
-  const fatherNameParts = splitFullName(p?.father_full_name)
-  const motherNameParts = splitFullName(p?.mother_full_name)
 
   infoForm.khmer_last_name = khmerNameParts.lastName
   infoForm.khmer_first_name = khmerNameParts.firstName
@@ -380,11 +394,23 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   infoForm.commune_sangkat = p?.commune_sangkat || ''
   infoForm.village = p?.village || ''
   infoForm.current_address = p?.current_address || ''
-  infoForm.father_last_name = fatherNameParts.lastName
-  infoForm.father_first_name = fatherNameParts.firstName
+  infoForm.siblings_total = p?.siblings_total ?? ''
+  infoForm.birth_order = p?.birth_order ?? ''
+  infoForm.siblings_male = p?.siblings_male ?? ''
+  infoForm.siblings_female = p?.siblings_female ?? ''
+  infoForm.father_name_khmer = p?.father_name_khmer || ''
+  infoForm.father_full_name = p?.father_full_name || ''
+  infoForm.father_status = (p?.father_status as '' | 'Alive' | 'Deceased') || 'Alive'
+  infoForm.father_date_of_birth = p?.father_date_of_birth ? p.father_date_of_birth.slice(0, 10) : ''
+  infoForm.father_nationality = p?.father_nationality || 'Cambodian'
+  infoForm.father_ethnicity = p?.father_ethnicity || 'Khmer'
   infoForm.father_occupation = p?.father_occupation || ''
-  infoForm.mother_last_name = motherNameParts.lastName
-  infoForm.mother_first_name = motherNameParts.firstName
+  infoForm.mother_name_khmer = p?.mother_name_khmer || ''
+  infoForm.mother_full_name = p?.mother_full_name || ''
+  infoForm.mother_status = (p?.mother_status as '' | 'Alive' | 'Deceased') || 'Alive'
+  infoForm.mother_date_of_birth = p?.mother_date_of_birth ? p.mother_date_of_birth.slice(0, 10) : ''
+  infoForm.mother_nationality = p?.mother_nationality || 'Cambodian'
+  infoForm.mother_ethnicity = p?.mother_ethnicity || 'Khmer'
   infoForm.mother_occupation = p?.mother_occupation || ''
   infoForm.emergency_contact_phone = p?.emergency_contact_phone || ''
 
@@ -521,23 +547,39 @@ function handleMajorSelectChange(event: Event) {
   selectMajor(major)
 }
 
-function clearBanners() {
-  saveBanner.value = ''
-  errorBanner.value = ''
+function dismissToast() {
+  if (toastTimer) {
+    clearTimeout(toastTimer)
+    toastTimer = null
+  }
+  toast.value = null
 }
 
+function showToast(type: 'success' | 'error', message: string) {
+  dismissToast()
+  toast.value = { type, message }
+  toastTimer = setTimeout(() => {
+    toast.value = null
+    toastTimer = null
+  }, type === 'error' ? 5500 : 4000)
+}
+
+onBeforeUnmount(() => {
+  dismissToast()
+})
+
 function goToStep(step: WizardStep) {
-  clearBanners()
+  dismissToast()
   currentStep.value = step
   window.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
 async function saveStep1Program(advance = true) {
   if (!application.value) return
-  clearBanners()
+  dismissToast()
 
   if (!programForm.faculty_id || !programForm.major_id) {
-    errorBanner.value = 'Please select a faculty and major to continue.'
+    showToast('error', 'Please select a faculty and major to continue.')
     return
   }
 
@@ -545,7 +587,7 @@ async function saveStep1Program(advance = true) {
     availableStudyModesForSelectedMajor.value.length > 0 &&
     !availableStudyModesForSelectedMajor.value.includes(programForm.study_mode)
   ) {
-    errorBanner.value = 'Please select one of the available study modes for this major.'
+    showToast('error', 'Please select one of the available study modes for this major.')
     return
   }
 
@@ -562,11 +604,13 @@ async function saveStep1Program(advance = true) {
     if (advance) {
       goToStep(2)
     } else {
-      saveBanner.value = 'Program selection saved.'
+      showToast('success', 'Program selection saved.')
     }
   } catch (error) {
-    errorBanner.value =
-      error instanceof ApiError ? error.message : 'Could not save program selection.'
+    showToast(
+      'error',
+      error instanceof ApiError ? error.message : 'Could not save program selection.',
+    )
   } finally {
     isSaving.value = false
   }
@@ -574,7 +618,7 @@ async function saveStep1Program(advance = true) {
 
 async function saveStep2Info(asDraft = false) {
   if (!application.value) return
-  clearBanners()
+  dismissToast()
 
   if (!asDraft) {
     if (
@@ -583,31 +627,31 @@ async function saveStep2Info(asDraft = false) {
       !infoForm.english_last_name.trim() ||
       !infoForm.english_first_name.trim()
     ) {
-      errorBanner.value = 'Please enter your first name and last name in both Khmer and English.'
+      showToast('error', 'Please enter your first name and last name in both Khmer and English.')
       return
     }
     if (!infoForm.date_of_birth) {
-      errorBanner.value = 'Please select your date of birth.'
+      showToast('error', 'Please select your date of birth.')
       return
     }
     if (!infoForm.phone.trim()) {
-      errorBanner.value = 'Please enter your phone number.'
+      showToast('error', 'Please enter your phone number.')
       return
     }
     if (!infoForm.district_khan.trim() || !infoForm.current_address.trim()) {
-      errorBanner.value = 'Please enter your district/khan and current address.'
+      showToast('error', 'Please enter your district/khan and current address.')
       return
     }
     if (!infoForm.emergency_contact_phone.trim()) {
-      errorBanner.value = 'Please enter an emergency contact phone number.'
+      showToast('error', 'Please enter an emergency contact phone number.')
       return
     }
     if (!infoForm.high_school_name_khmer.trim()) {
-      errorBanner.value = 'Please enter your high school name.'
+      showToast('error', 'Please enter your high school name.')
       return
     }
     if (!infoForm.examination_place.trim()) {
-      errorBanner.value = 'Please enter your BacII examination place.'
+      showToast('error', 'Please enter your BacII examination place.')
       return
     }
   }
@@ -629,9 +673,23 @@ async function saveStep2Info(asDraft = false) {
       commune_sangkat: infoForm.commune_sangkat.trim() || null,
       village: infoForm.village.trim() || null,
       current_address: infoForm.current_address.trim() || null,
-      father_full_name: combinedFatherFullName.value || null,
+      siblings_total: toNullableInt(infoForm.siblings_total),
+      birth_order: toNullableInt(infoForm.birth_order),
+      siblings_male: toNullableInt(infoForm.siblings_male),
+      siblings_female: toNullableInt(infoForm.siblings_female),
+      father_name_khmer: infoForm.father_name_khmer.trim() || null,
+      father_full_name: infoForm.father_full_name.trim() || null,
+      father_status: infoForm.father_status || null,
+      father_date_of_birth: infoForm.father_date_of_birth || null,
+      father_nationality: infoForm.father_nationality.trim() || null,
+      father_ethnicity: infoForm.father_ethnicity.trim() || null,
       father_occupation: infoForm.father_occupation.trim() || null,
-      mother_full_name: combinedMotherFullName.value || null,
+      mother_name_khmer: infoForm.mother_name_khmer.trim() || null,
+      mother_full_name: infoForm.mother_full_name.trim() || null,
+      mother_status: infoForm.mother_status || null,
+      mother_date_of_birth: infoForm.mother_date_of_birth || null,
+      mother_nationality: infoForm.mother_nationality.trim() || null,
+      mother_ethnicity: infoForm.mother_ethnicity.trim() || null,
       mother_occupation: infoForm.mother_occupation.trim() || null,
       emergency_contact_phone: infoForm.emergency_contact_phone.trim() || null,
     })
@@ -658,15 +716,17 @@ async function saveStep2Info(asDraft = false) {
     hydrateFormsFromApplication(acadRes.data)
 
     if (asDraft) {
-      saveBanner.value = 'Draft saved. You can continue anytime.'
+      showToast('success', 'Draft saved. You can continue anytime.')
     } else {
       goToStep(3)
     }
   } catch (error) {
-    errorBanner.value =
+    showToast(
+      'error',
       error instanceof ApiError
         ? error.message
-        : 'Please check all required fields and try again.'
+        : 'Please check all required fields and try again.',
+    )
   } finally {
     isSaving.value = false
   }
@@ -677,7 +737,7 @@ async function handleFileUpload(documentType: string, event: Event) {
   const file = input.files?.[0]
   if (!file || !application.value) return
 
-  clearBanners()
+  dismissToast()
   uploadingType.value = documentType
   try {
     const res = await uploadApplicationDocumentApi(application.value.id, documentType, file)
@@ -695,20 +755,22 @@ async function handleFileUpload(documentType: string, event: Event) {
         rejection_reason: null,
         uploaded_at: new Date().toISOString(),
       }
-      saveBanner.value = 'Payment slip uploaded successfully.'
+      showToast('success', 'Payment slip uploaded successfully.')
     } else {
       const docsRes = await fetchApplicationDocumentsApi(application.value.id)
       docSlots.value = docsRes.data.slots
       if (application.value) {
         application.value.progress = docsRes.data.progress
       }
-      saveBanner.value = 'Document uploaded.'
+      showToast('success', 'Document uploaded.')
     }
   } catch (error) {
-    errorBanner.value =
+    showToast(
+      'error',
       error instanceof ApiError
         ? error.message
-        : 'Upload failed. Please use JPG, PNG, or PDF under 5 MB.'
+        : 'Upload failed. Please use JPG, PNG, or PDF under 5 MB.',
+    )
   } finally {
     uploadingType.value = null
     input.value = ''
@@ -716,7 +778,7 @@ async function handleFileUpload(documentType: string, event: Event) {
 }
 
 function proceedFromStep3() {
-  clearBanners()
+  dismissToast()
   const missingRequired = docSlots.value.filter(
     (s) =>
       s.required &&
@@ -726,7 +788,7 @@ function proceedFromStep3() {
   )
   if (missingRequired.length > 0) {
     const names = missingRequired.map((s) => s.title || s.label || s.document_type).join(', ')
-    errorBanner.value = `Please upload required documents before continuing: ${names}.`
+    showToast('error', `Please upload required documents before continuing: ${names}.`)
     return
   }
   goToStep(4)
@@ -734,15 +796,15 @@ function proceedFromStep3() {
 
 async function saveStep4Payment(advance = true) {
   if (!application.value) return
-  clearBanners()
+  dismissToast()
 
   if (!paymentReceipt.value || paymentReceipt.value.status === 'rejected' || paymentReceipt.value.status === 'needs_replacement') {
-    errorBanner.value = 'Please upload a screenshot or photo of your payment slip first.'
+    showToast('error', 'Please upload a screenshot or photo of your payment slip first.')
     return
   }
 
   if (!paymentForm.payment_reference.trim() || paymentForm.payment_reference.trim().length < 3) {
-    errorBanner.value = 'Please enter the Transaction / Reference ID from your bank receipt.'
+    showToast('error', 'Please enter the Transaction / Reference ID from your bank receipt.')
     return
   }
 
@@ -758,11 +820,13 @@ async function saveStep4Payment(advance = true) {
     if (advance) {
       goToStep(5)
     } else {
-      saveBanner.value = 'Payment details saved.'
+      showToast('success', 'Payment details saved.')
     }
   } catch (error) {
-    errorBanner.value =
-      error instanceof ApiError ? error.message : 'Unable to save payment details.'
+    showToast(
+      'error',
+      error instanceof ApiError ? error.message : 'Unable to save payment details.',
+    )
   } finally {
     isSaving.value = false
   }
@@ -770,30 +834,30 @@ async function saveStep4Payment(advance = true) {
 
 async function handleFinalSubmit() {
   if (!application.value) return
-  clearBanners()
+  dismissToast()
 
   if (!stepCompletion.value[1]) {
-    errorBanner.value = 'Please select your faculty and major in Step 1.'
+    showToast('error', 'Please select your faculty and major in Step 1.')
     currentStep.value = 1
     return
   }
   if (!stepCompletion.value[2]) {
-    errorBanner.value = 'Please complete your personal and high school information in Step 2.'
+    showToast('error', 'Please complete your personal and high school information in Step 2.')
     currentStep.value = 2
     return
   }
   if (!stepCompletion.value[3]) {
-    errorBanner.value = 'Please upload all 4 required documents in Step 3.'
+    showToast('error', 'Please upload all 4 required documents in Step 3.')
     currentStep.value = 3
     return
   }
   if (!stepCompletion.value[4]) {
-    errorBanner.value = 'Please upload your payment slip and transaction ID in Step 4.'
+    showToast('error', 'Please upload your payment slip and transaction ID in Step 4.')
     currentStep.value = 4
     return
   }
   if (!declarationAccepted.value) {
-    errorBanner.value = 'Please tick the confirmation checkbox before submitting.'
+    showToast('error', 'Please tick the confirmation checkbox before submitting.')
     return
   }
 
@@ -803,8 +867,10 @@ async function handleFinalSubmit() {
     application.value = res.data
     window.scrollTo({ top: 0, behavior: 'smooth' })
   } catch (error) {
-    errorBanner.value =
-      error instanceof ApiError ? error.message : 'Unable to submit application.'
+    showToast(
+      'error',
+      error instanceof ApiError ? error.message : 'Unable to submit application.',
+    )
   } finally {
     isSaving.value = false
   }
@@ -850,6 +916,72 @@ function paymentMethodLabel(code?: string | null): string {
 
 <template>
   <main class="max-w-3xl mx-auto px-4 pt-4 pb-28 sm:py-8">
+    <!-- Feedback Toast -->
+    <Teleport to="body">
+      <Transition
+        enter-active-class="transition duration-200 ease-out"
+        enter-from-class="opacity-0 -translate-y-2 sm:translate-y-0 sm:translate-x-4"
+        enter-to-class="opacity-100 translate-y-0 sm:translate-x-0"
+        leave-active-class="transition duration-150 ease-in"
+        leave-from-class="opacity-100 translate-y-0 sm:translate-x-0"
+        leave-to-class="opacity-0 -translate-y-2 sm:translate-y-0 sm:translate-x-4"
+      >
+        <div
+          v-if="toast"
+          :role="toast.type === 'error' ? 'alert' : 'status'"
+          :aria-live="toast.type === 'error' ? 'assertive' : 'polite'"
+          class="print:hidden fixed top-4 left-4 right-4 sm:left-auto sm:right-5 sm:top-5 sm:w-full sm:max-w-sm z-50 flex items-start gap-3 p-3.5 rounded-xl border shadow-lg text-[13px] font-medium"
+          :class="
+            toast.type === 'error'
+              ? 'bg-[#FEF2F2] border-[#FECACA] text-[#B91C1C]'
+              : 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
+          "
+        >
+          <svg
+            v-if="toast.type === 'error'"
+            class="w-5 h-5 shrink-0 mt-0.5 text-[#DC2626]"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16ZM8.28 7.22a.75.75 0 0 0-1.06 1.06L8.94 10l-1.72 1.72a.75.75 0 1 0 1.06 1.06L10 11.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L11.06 10l1.72-1.72a.75.75 0 0 0-1.06-1.06L10 8.94 8.28 7.22Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+          <svg
+            v-else
+            class="w-5 h-5 shrink-0 mt-0.5 text-[#16A34A]"
+            viewBox="0 0 20 20"
+            fill="currentColor"
+            aria-hidden="true"
+          >
+            <path
+              fill-rule="evenodd"
+              d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z"
+              clip-rule="evenodd"
+            />
+          </svg>
+
+          <span class="flex-1 leading-snug">{{ t(toast.message) }}</span>
+
+          <button
+            type="button"
+            aria-label="Dismiss notification"
+            class="shrink-0 p-0.5 rounded-lg opacity-70 hover:opacity-100 transition-opacity cursor-pointer"
+            @click="dismissToast"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </Transition>
+    </Teleport>
+
     <!-- Loading State -->
     <div
       v-if="isLoading"
@@ -955,22 +1087,6 @@ function paymentMethodLabel(code?: string | null): string {
             </span>
           </button>
         </div>
-      </div>
-
-      <!-- Feedback Banners -->
-      <div
-        v-if="errorBanner"
-        role="alert"
-        class="mb-4 p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] text-[13px] font-medium"
-      >
-        {{ errorBanner }}
-      </div>
-      <div
-        v-if="saveBanner"
-        role="status"
-        class="mb-4 p-3.5 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-[#166534] text-[13px] font-medium"
-      >
-        {{ saveBanner }}
       </div>
 
       <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
@@ -1334,58 +1450,6 @@ function paymentMethodLabel(code?: string | null): string {
             />
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Father's Last Name
-              </label>
-              <input
-                v-model="infoForm.father_last_name"
-                type="text"
-                placeholder="Optional"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Father's First Name
-              </label>
-              <input
-                v-model="infoForm.father_first_name"
-                type="text"
-                placeholder="Optional"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-          </div>
-
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Mother's Last Name
-              </label>
-              <input
-                v-model="infoForm.mother_last_name"
-                type="text"
-                placeholder="Optional"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-
-            <div>
-              <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
-                Mother's First Name
-              </label>
-              <input
-                v-model="infoForm.mother_first_name"
-                type="text"
-                placeholder="Optional"
-                class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
-              />
-            </div>
-          </div>
-
           <div>
             <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
               Emergency Contact Phone <span class="text-[#781D2B]">*</span>
@@ -1397,6 +1461,273 @@ function paymentMethodLabel(code?: string | null): string {
               placeholder="e.g. 012 999 888"
               class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
             />
+          </div>
+        </div>
+
+        <!-- Card B2: Family Information -->
+        <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5">
+          <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
+            Family Information
+          </h2>
+
+          <!-- Sibling Information -->
+          <div class="space-y-3">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#781D2B]">
+              Sibling Information
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Total Siblings
+                </label>
+                <input
+                  v-model="infoForm.siblings_total"
+                  type="number"
+                  min="0"
+                  max="50"
+                  inputmode="numeric"
+                  placeholder="e.g. 3"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Birth Order
+                </label>
+                <input
+                  v-model="infoForm.birth_order"
+                  type="number"
+                  min="1"
+                  max="50"
+                  inputmode="numeric"
+                  placeholder="e.g. 1"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Male
+                </label>
+                <input
+                  v-model="infoForm.siblings_male"
+                  type="number"
+                  min="0"
+                  max="50"
+                  inputmode="numeric"
+                  placeholder="e.g. 1"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Female
+                </label>
+                <input
+                  v-model="infoForm.siblings_female"
+                  type="number"
+                  min="0"
+                  max="50"
+                  inputmode="numeric"
+                  placeholder="e.g. 2"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Father's Information -->
+          <div class="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#781D2B]">
+              Father's Information
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Full Name (Khmer)
+                </label>
+                <input
+                  v-model="infoForm.father_name_khmer"
+                  type="text"
+                  placeholder="ឧ. លៀង សុន"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Full Name (English)
+                </label>
+                <input
+                  v-model="infoForm.father_full_name"
+                  type="text"
+                  placeholder="e.g. LEANG SON"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Status
+                </label>
+                <select
+                  v-model="infoForm.father_status"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option value="Alive">Alive (រស់រានមានជីវិត)</option>
+                  <option value="Deceased">Deceased (ទទួលមរណភាព)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Date of Birth
+                </label>
+                <input
+                  v-model="infoForm.father_date_of_birth"
+                  type="date"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Nationality
+                </label>
+                <input
+                  v-model="infoForm.father_nationality"
+                  type="text"
+                  placeholder="e.g. Cambodian / ខ្មែរ"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Ethnicity
+                </label>
+                <input
+                  v-model="infoForm.father_ethnicity"
+                  type="text"
+                  placeholder="e.g. Khmer / ខ្មែរ"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Occupation
+                </label>
+                <input
+                  v-model="infoForm.father_occupation"
+                  type="text"
+                  placeholder="e.g. កសិករ / Farmer"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+          </div>
+
+          <!-- Mother's Information -->
+          <div class="space-y-3 pt-2 border-t border-[#F3F4F6]">
+            <p class="text-[12px] font-bold uppercase tracking-wider text-[#781D2B]">
+              Mother's Information
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Full Name (Khmer)
+                </label>
+                <input
+                  v-model="infoForm.mother_name_khmer"
+                  type="text"
+                  placeholder="ឧ. អម អាង"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Full Name (English)
+                </label>
+                <input
+                  v-model="infoForm.mother_full_name"
+                  type="text"
+                  placeholder="e.g. ORM ANG"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Status
+                </label>
+                <select
+                  v-model="infoForm.mother_status"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                >
+                  <option value="Alive">Alive (រស់រានមានជីវិត)</option>
+                  <option value="Deceased">Deceased (ទទួលមរណភាព)</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Date of Birth
+                </label>
+                <input
+                  v-model="infoForm.mother_date_of_birth"
+                  type="date"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Nationality
+                </label>
+                <input
+                  v-model="infoForm.mother_nationality"
+                  type="text"
+                  placeholder="e.g. Cambodian / ខ្មែរ"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Ethnicity
+                </label>
+                <input
+                  v-model="infoForm.mother_ethnicity"
+                  type="text"
+                  placeholder="e.g. Khmer / ខ្មែរ"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+
+              <div>
+                <label class="block text-[12.5px] font-semibold text-[#374151] mb-1.5">
+                  Occupation
+                </label>
+                <input
+                  v-model="infoForm.mother_occupation"
+                  type="text"
+                  placeholder="e.g. កសិករ / Farmer"
+                  class="w-full h-12 px-3.5 rounded-xl border border-[#D1D5DB] text-[15px] bg-white focus:outline-none focus:border-[#781D2B]"
+                />
+              </div>
+            </div>
           </div>
         </div>
 
@@ -1759,7 +2090,7 @@ function paymentMethodLabel(code?: string | null): string {
                   :reference-number="application.reference_number"
                   :payment-status="application.payment_status"
                   @loaded="handleKhqrLoaded"
-                  @verified="(updatedApp) => { application = updatedApp; hydrateFormsFromApplication(updatedApp); saveBanner = 'Bakong KHQR payment verified automatically!' }"
+                  @verified="(updatedApp) => { application = updatedApp; hydrateFormsFromApplication(updatedApp); showToast('success', 'Bakong KHQR payment verified automatically!') }"
                 />
               </div>
 

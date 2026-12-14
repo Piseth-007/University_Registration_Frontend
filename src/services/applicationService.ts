@@ -14,9 +14,23 @@ export interface ApiPersonalInfo {
   district_khan: string | null
   commune_sangkat: string | null
   village: string | null
+  siblings_total: number | null
+  birth_order: number | null
+  siblings_male: number | null
+  siblings_female: number | null
+  father_name_khmer: string | null
   father_full_name: string | null
+  father_status: 'Alive' | 'Deceased' | string | null
+  father_date_of_birth: string | null
+  father_nationality: string | null
+  father_ethnicity: string | null
   father_occupation: string | null
+  mother_name_khmer: string | null
   mother_full_name: string | null
+  mother_status: 'Alive' | 'Deceased' | string | null
+  mother_date_of_birth: string | null
+  mother_nationality: string | null
+  mother_ethnicity: string | null
   mother_occupation: string | null
   emergency_contact_phone: string | null
 }
