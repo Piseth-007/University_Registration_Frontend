@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
+import ModalTransition from '../common/ModalTransition.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import PageSideBySide from '../common/PageSideBySide.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
@@ -955,15 +956,16 @@ function studyModeChipClass(mode: string): string {
     </div>
 
     <!-- Create / Edit Faculty Modal -->
-    <div
-      v-if="facultyModalOpen"
-      class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
-      @click.self="closeFacultyModal"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-lg overflow-hidden"
-        @submit.prevent="handleSubmitFaculty"
+    <ModalTransition>
+      <div
+        v-if="facultyModalOpen"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        @click.self="closeFacultyModal"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-lg overflow-hidden"
+          @submit.prevent="handleSubmitFaculty"
+        >
         <div class="px-6 py-4 border-b border-[#EBECEF] flex items-center justify-between">
           <div>
             <h3 class="text-[17px] font-bold text-[#252525]">
@@ -1055,19 +1057,21 @@ function studyModeChipClass(mode: string): string {
             }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
 
     <!-- Create / Edit Major Modal -->
-    <div
-      v-if="majorModalOpen"
-      class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
-      @click.self="closeMajorModal"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-lg overflow-hidden"
-        @submit.prevent="handleSubmitMajor"
+    <ModalTransition>
+      <div
+        v-if="majorModalOpen"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        @click.self="closeMajorModal"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-lg overflow-hidden"
+          @submit.prevent="handleSubmitMajor"
+        >
         <div class="px-6 py-4 border-b border-[#EBECEF] flex items-center justify-between">
           <div>
             <h3 class="text-[17px] font-bold text-[#252525]">
@@ -1204,8 +1208,9 @@ function studyModeChipClass(mode: string): string {
             }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
 
     <!-- Confirm Delete Verification Modal -->
     <ConfirmDeleteModal

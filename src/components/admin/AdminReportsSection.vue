@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
+import PageSideBySide from '../common/PageSideBySide.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import { navigateTo } from '../../router'
 import { ApiError } from '../../services/api'
 import { fetchAdminReportsApi, type ApiUniversityReport } from '../../services/adminPanelService'
@@ -217,6 +219,21 @@ const monthlyAreaPath = computed(() => {
 
 // --- Live Faculties & Majors Directory ---
 const dashboardFacultyFilter = ref<number | 'ALL'>('ALL')
+const facultyTabDirection = ref<'forward' | 'backward'>('forward')
+
+watch(dashboardFacultyFilter, (next, prev) => {
+  if (next === 'ALL') {
+    facultyTabDirection.value = 'backward'
+    return
+  }
+  if (prev === 'ALL') {
+    facultyTabDirection.value = 'forward'
+    return
+  }
+  const prevIdx = props.faculties.findIndex((f) => f.id === prev)
+  const nextIdx = props.faculties.findIndex((f) => f.id === next)
+  facultyTabDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
+})
 const dashboardCatalogSearch = ref('')
 
 const majorsCountByFaculty = computed(() => {
@@ -654,83 +671,99 @@ onMounted(() => {
       </div>
 
       <template v-else>
-        <div class="flex flex-wrap gap-2">
+        <SlidingTabs
+          :model-value="dashboardFacultyFilter"
+          indicator-class="bg-[#781D2B] rounded-xl shadow-2xs"
+          class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F5F6F8] border border-[#E2E4E9] rounded-2xl"
+          role="tablist"
+          aria-label="Filter majors by faculty"
+        >
           <button
             type="button"
-            class="px-3 py-1.5 rounded-xl text-[12px] font-semibold border transition-colors cursor-pointer"
+            role="tab"
+            :aria-selected="dashboardFacultyFilter === 'ALL'"
+            :data-tab-active="dashboardFacultyFilter === 'ALL' ? 'true' : undefined"
+            class="t-tab px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
             :class="
               dashboardFacultyFilter === 'ALL'
-                ? 'bg-[#781D2B] text-white border-[#781D2B]'
-                : 'bg-[#F9FAFB] text-[#252525] border-[#E2E4E9] hover:border-[#781D2B]/40'
+                ? 'text-white'
+                : 'text-[#252525] hover:text-[#781D2B]'
             "
             @click="dashboardFacultyFilter = 'ALL'"
           >
-            All Faculties ({{ faculties.length }})
+            All Faculties (<NumberPopIn :value="faculties.length" />)
           </button>
           <button
             v-for="fac in faculties"
             :key="fac.id"
             type="button"
-            class="px-3 py-1.5 rounded-xl text-[12px] font-semibold border transition-colors cursor-pointer inline-flex items-center gap-1.5"
+            role="tab"
+            :aria-selected="dashboardFacultyFilter === fac.id"
+            :data-tab-active="dashboardFacultyFilter === fac.id ? 'true' : undefined"
+            class="t-tab px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer inline-flex items-center gap-1.5"
             :class="
               dashboardFacultyFilter === fac.id
-                ? 'bg-[#781D2B] text-white border-[#781D2B]'
-                : 'bg-white text-[#252525] border-[#E2E4E9] hover:border-[#781D2B]/40'
+                ? 'text-white'
+                : 'text-[#252525] hover:text-[#781D2B]'
             "
             @click="dashboardFacultyFilter = fac.id"
           >
             <span>{{ fac.short_name || fac.name }}</span>
             <span
-              class="px-1.5 py-0.25 rounded-full text-[10.5px]"
+              class="px-1.5 py-0.25 rounded-full text-[10.5px] transition-colors"
               :class="
                 dashboardFacultyFilter === fac.id
                   ? 'bg-white/20 text-white'
-                  : 'bg-[#F3F4F6] text-[#555555]'
+                  : 'bg-white text-[#555555] border border-[#E2E4E9]'
               "
             >
-              {{ majorsCountByFaculty.get(fac.id) ?? fac.majors_count ?? 0 }}
+              <NumberPopIn :value="majorsCountByFaculty.get(fac.id) ?? fac.majors_count ?? 0" />
             </span>
           </button>
-        </div>
+        </SlidingTabs>
 
-        <div v-if="filteredDashboardMajors.length === 0" class="py-5 text-center text-[13px] text-[#6B7280]">
-          No majors found for the selected faculty or search query.
-        </div>
-        <div v-else class="overflow-x-auto">
-          <table class="w-full text-left text-[13px]">
-            <thead class="bg-[#F5F6F8] text-[#555555] text-[11.5px] uppercase">
-              <tr>
-                <th class="px-4 py-2.5">Major</th>
-                <th class="px-4 py-2.5">Faculty</th>
-                <th class="px-4 py-2.5">Degree Level</th>
-                <th class="px-4 py-2.5">Study Modes</th>
-                <th class="px-4 py-2.5">Status</th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-[#EBECEF]">
-              <tr v-for="maj in filteredDashboardMajors" :key="maj.id">
-                <td class="px-4 py-3 font-semibold text-[#252525]">{{ maj.name }}</td>
-                <td class="px-4 py-3 text-[#555555]">{{ maj.faculty?.name || '—' }}</td>
-                <td class="px-4 py-3 text-[#555555]">{{ maj.degree_level }}</td>
-                <td class="px-4 py-3 text-[#555555]">
-                  {{ (maj.study_modes ?? []).join(', ') || '—' }}
-                </td>
-                <td class="px-4 py-3">
-                  <span
-                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                    :class="
-                      maj.is_active
-                        ? 'bg-[#F0FDF4] text-[#166534]'
-                        : 'bg-[#F3F4F6] text-[#6B7280]'
-                    "
-                  >
-                    {{ maj.is_active ? 'Active' : 'Inactive' }}
-                  </span>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
+        <PageSideBySide :direction="facultyTabDirection">
+          <div :key="String(dashboardFacultyFilter)">
+            <div v-if="filteredDashboardMajors.length === 0" class="py-5 text-center text-[13px] text-[#6B7280]">
+              No majors found for the selected faculty or search query.
+            </div>
+            <div v-else class="overflow-x-auto">
+              <table class="w-full text-left text-[13px]">
+                <thead class="bg-[#F5F6F8] text-[#555555] text-[11.5px] uppercase">
+                  <tr>
+                    <th class="px-4 py-2.5">Major</th>
+                    <th class="px-4 py-2.5">Faculty</th>
+                    <th class="px-4 py-2.5">Degree Level</th>
+                    <th class="px-4 py-2.5">Study Modes</th>
+                    <th class="px-4 py-2.5">Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EBECEF]">
+                  <tr v-for="maj in filteredDashboardMajors" :key="maj.id">
+                    <td class="px-4 py-3 font-semibold text-[#252525]">{{ maj.name }}</td>
+                    <td class="px-4 py-3 text-[#555555]">{{ maj.faculty?.name || '—' }}</td>
+                    <td class="px-4 py-3 text-[#555555]">{{ maj.degree_level }}</td>
+                    <td class="px-4 py-3 text-[#555555]">
+                      {{ (maj.study_modes ?? []).join(', ') || '—' }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                        :class="
+                          maj.is_active
+                            ? 'bg-[#F0FDF4] text-[#166534]'
+                            : 'bg-[#F3F4F6] text-[#6B7280]'
+                        "
+                      >
+                        {{ maj.is_active ? 'Active' : 'Inactive' }}
+                      </span>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </PageSideBySide>
       </template>
     </div>
 

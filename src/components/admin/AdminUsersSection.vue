@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
+import ModalTransition from '../common/ModalTransition.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import PageSideBySide from '../common/PageSideBySide.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
@@ -804,15 +805,16 @@ onMounted(() => {
     </div>
 
     <!-- Create / Edit User Popup Modal -->
-    <div
-      v-if="isUserModalOpen"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4"
-      role="dialog"
-      aria-modal="true"
-      :aria-label="editingUserId !== null ? 'Edit User Account' : 'Create User Account'"
-      @click.self="closeUserModal"
-    >
-      <div class="bg-white border border-[#E2E4E9] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
+    <ModalTransition>
+      <div
+        v-if="isUserModalOpen"
+        class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4"
+        role="dialog"
+        aria-modal="true"
+        :aria-label="editingUserId !== null ? 'Edit User Account' : 'Create User Account'"
+        @click.self="closeUserModal"
+      >
+        <div class="t-modal-panel bg-white border border-[#E2E4E9] rounded-2xl shadow-2xl w-full max-w-lg overflow-hidden">
         <div class="px-5 py-4 border-b border-[#EBECEF] bg-[#FAFAFB] flex items-center justify-between gap-3">
           <div class="flex items-center gap-3">
             <span class="w-9 h-9 rounded-xl bg-[#FDF2F4] text-[#781D2B] flex items-center justify-center shrink-0">
@@ -954,8 +956,9 @@ onMounted(() => {
             </button>
           </div>
         </form>
+        </div>
       </div>
-    </div>
+    </ModalTransition>
 
     <!-- Confirm Delete Verification Modal -->
     <ConfirmDeleteModal
