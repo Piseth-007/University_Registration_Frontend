@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
+import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
   changePasswordApi,
@@ -15,12 +16,28 @@ import {
   userInitials,
 } from '../stores/auth'
 
+const { activeLang, setLanguage } = useI18n()
+
 const isLoading = ref(true)
 
 const fullName = ref(authUser.value?.name || '')
 const email = ref(authUser.value?.email || '')
 const phone = ref('')
-const preferredLanguage = ref<'en' | 'km'>('en')
+const preferredLanguage = ref<'en' | 'km'>(activeLang.value === 'KH' ? 'km' : 'en')
+
+watch(activeLang, (lang) => {
+  const mapped: 'en' | 'km' = lang === 'KH' ? 'km' : 'en'
+  if (preferredLanguage.value !== mapped) {
+    preferredLanguage.value = mapped
+  }
+})
+
+watch(preferredLanguage, (pref) => {
+  const target = pref === 'km' ? 'KH' : 'EN'
+  if (activeLang.value !== target) {
+    setLanguage(target)
+  }
+})
 const emailNotifications = ref(true)
 const inAppNotifications = ref(true)
 
@@ -45,7 +62,7 @@ onMounted(async () => {
     fullName.value = res.data.name
     email.value = res.data.email
     phone.value = res.data.contact_info?.phone || ''
-    preferredLanguage.value = res.data.preferences?.preferred_language === 'km' ? 'km' : 'en'
+    preferredLanguage.value = activeLang.value === 'KH' ? 'km' : 'en'
     emailNotifications.value = Boolean(res.data.preferences?.email_notifications ?? true)
     inAppNotifications.value = Boolean(res.data.preferences?.in_app_notifications ?? true)
     if (res.data.avatar !== undefined) {

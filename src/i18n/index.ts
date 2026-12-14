@@ -434,7 +434,7 @@ let isApplyingDomTranslation = false
 
 export function applyDomTranslations(): void {
   if (typeof document === 'undefined') return
-  const root = document.getElementById('app') ?? document.body
+  const root = document.body ?? document.getElementById('app')
   if (!root) return
 
   isApplyingDomTranslation = true
@@ -483,7 +483,7 @@ export function installI18nDomTranslator(): void {
 
   const attachObserver = () => {
     if (isObserving) return
-    const root = document.getElementById('app') ?? document.body
+    const root = document.body ?? document.getElementById('app')
     if (!root) return
     observer.observe(root, {
       childList: true,

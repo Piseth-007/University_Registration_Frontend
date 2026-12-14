@@ -407,19 +407,12 @@ async function handleGoogleSignIn() {
         </div>
       </div>
 
-      <div class="inline-flex items-center bg-white border border-[#E5E7EB] rounded-lg p-0.5 shrink-0">
-        <button
-          type="button"
-          class="px-2.5 py-1 text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer"
-          :class="
-            activeLang === 'EN'
-              ? 'bg-[#781D2B] text-white'
-              : 'text-[#4B5563] hover:text-[#111827]'
-          "
-          @click="setLanguage('EN')"
-        >
-          EN
-        </button>
+      <div
+        data-no-i18n="true"
+        role="group"
+        aria-label="Language Switcher"
+        class="inline-flex items-center bg-white border border-[#E5E7EB] rounded-lg p-0.5 shrink-0"
+      >
         <button
           type="button"
           class="px-2.5 py-1 text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer"
@@ -431,6 +424,18 @@ async function handleGoogleSignIn() {
           @click="setLanguage('KH')"
         >
           ខ្មែរ
+        </button>
+        <button
+          type="button"
+          class="px-2.5 py-1 text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer"
+          :class="
+            activeLang === 'EN'
+              ? 'bg-[#781D2B] text-white'
+              : 'text-[#4B5563] hover:text-[#111827]'
+          "
+          @click="setLanguage('EN')"
+        >
+          EN
         </button>
       </div>
     </div>

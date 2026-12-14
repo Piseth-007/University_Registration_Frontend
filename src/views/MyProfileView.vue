@@ -168,8 +168,7 @@ onMounted(async () => {
     if (profile.contact_info.commune) {
       profileData.contactInfo.commune = profile.contact_info.commune
     }
-    profileData.preferences.language =
-      profile.preferences.preferred_language === 'km' ? 'Khmer' : 'English'
+    profileData.preferences.language = activeLang.value === 'KH' ? 'Khmer' : 'English'
     profileData.preferences.emailNotifications = profile.preferences.email_notifications
     profileData.preferences.inAppNotifications = profile.preferences.in_app_notifications
   } catch {
