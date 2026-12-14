@@ -4,7 +4,10 @@ import BakongKhqrCard from '../components/payment/BakongKhqrCard.vue'
 import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
+  createApplicationDraftApi,
+  fetchApplicationByIdApi,
   fetchApplicationDocumentsApi,
+  fetchMyApplicationsApi,
   getOrCreateCurrentApplicationApi,
   submitApplicationApi,
   updateAcademicBackgroundApi,
@@ -33,7 +36,7 @@ import {
 import { authUser } from '../stores/auth'
 
 type WizardStep = 1 | 2 | 3 | 4 | 5
-type PaymentMethodCode = 'bakong_khqr' | 'aba_khqr' | 'acleda_khqr' | 'wing' | 'bank_transfer'
+type PaymentMethodCode = 'bakong_khqr'
 
 const CAMBODIA_PROVINCES = [
   'Phnom Penh Capital',
@@ -80,34 +83,6 @@ const PAYMENT_METHODS: Array<{
     accountNumber: 'rupp_admissions@aclb',
     bankHint: 'Scan official Bakong KHQR with any Cambodian banking app ($15.00 USD / 60,000 KHR)',
   },
-  {
-    code: 'aba_khqr',
-    label: 'ABA KHQR',
-    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
-    accountNumber: '001 288 999',
-    bankHint: 'Scan KHQR or transfer via ABA Mobile ($15.00 USD)',
-  },
-  {
-    code: 'acleda_khqr',
-    label: 'ACLEDA KHQR',
-    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
-    accountNumber: '0001-20-889911-12',
-    bankHint: 'Scan KHQR or transfer via ACLEDA Mobile ($15.00 USD / 60,000 KHR)',
-  },
-  {
-    code: 'wing',
-    label: 'Wing Bank',
-    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
-    accountNumber: '099 288 999',
-    bankHint: 'Transfer via Wing Bank App ($15.00 USD / 60,000 KHR)',
-  },
-  {
-    code: 'bank_transfer',
-    label: 'Other Bank',
-    accountTitle: 'ROYAL UNIVERSITY OF PHNOM PENH',
-    accountNumber: '001 288 999 (ABA Bakong KHQR)',
-    bankHint: 'Any Bakong member bank via KHQR ($15.00 USD / 60,000 KHR)',
-  },
 ]
 
 const { t } = useI18n()
@@ -115,11 +90,13 @@ const { t } = useI18n()
 const isLoading = ref(true)
 const loadError = ref('')
 const isSaving = ref(false)
+const isCreatingAnother = ref(false)
 const toast = ref<{ type: 'success' | 'error'; message: string } | null>(null)
 let toastTimer: ReturnType<typeof setTimeout> | null = null
 const copiedKey = ref('')
 const showSubmittedDetails = ref(false)
 
+const applications = ref<ApiStudentApplication[]>([])
 const application = ref<ApiStudentApplication | null>(null)
 const faculties = ref<ApiFaculty[]>([])
 const majors = ref<ApiMajor[]>([])
@@ -258,6 +235,30 @@ const isEditable = computed(() => {
   return !status || status === 'draft' || status === 'need_correction'
 })
 
+const existingDraftApp = computed(
+  () => applications.value.find((app) => app.status === 'draft') || null,
+)
+
+const appliedMajorIds = computed(() => {
+  const set = new Set<number>()
+  for (const app of applications.value) {
+    if (
+      app.id !== application.value?.id &&
+      app.status !== 'rejected' &&
+      app.major_id
+    ) {
+      set.add(app.major_id)
+    }
+  }
+  return set
+})
+
+const showApplicationsBar = computed(
+  () =>
+    applications.value.length > 1 ||
+    (Boolean(application.value) && !isEditable.value),
+)
+
 const filteredMajors = computed(() => {
   if (!programForm.faculty_id) return majors.value.filter((m) => m.is_active !== false)
   return majors.value.filter(
@@ -356,13 +357,9 @@ const wizardSteps = [
 ]
 
 function hydrateFormsFromApplication(app: ApiStudentApplication) {
-  if (app.faculty_id) programForm.faculty_id = app.faculty_id
-  else if (faculties.value[0]?.id && !programForm.faculty_id) {
-    programForm.faculty_id = faculties.value[0].id
-  }
-
-  if (app.major_id) programForm.major_id = app.major_id
-  if (app.degree_level) programForm.degree_level = app.degree_level
+  programForm.faculty_id = app.faculty_id || 0
+  programForm.major_id = app.major_id || 0
+  programForm.degree_level = app.degree_level || "Bachelor's Degree"
 
   const matchedMajor = majors.value.find((m) => m.id === programForm.major_id)
   const majorModes = getMajorStudyModes(matchedMajor)
@@ -373,6 +370,8 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
     programForm.study_mode = matchedMode || majorModes[0] || app.study_mode
   } else if (majorModes[0]) {
     programForm.study_mode = majorModes[0]
+  } else {
+    programForm.study_mode = ''
   }
 
   const p = app.personal_info
@@ -431,19 +430,95 @@ function hydrateFormsFromApplication(app: ApiStudentApplication) {
   infoForm.examination_date = a?.examination_date || ''
   infoForm.certificate_number = a?.certificate_number || ''
 
-  if (app.payment_method) {
-    paymentForm.payment_method = app.payment_method as PaymentMethodCode
-  }
-  if (app.payment_reference) {
-    paymentForm.payment_reference = app.payment_reference
-  }
-  if (app.payment_amount) {
-    paymentForm.payment_amount = Number(app.payment_amount)
-  }
-  if (app.payment_receipt !== undefined) {
-    paymentReceipt.value = app.payment_receipt ?? null
-  }
+  paymentForm.payment_method = 'bakong_khqr'
+  paymentForm.payment_reference = app.payment_reference || ''
+  paymentForm.payment_amount = app.payment_amount ? Number(app.payment_amount) : 15
+  paymentReceipt.value = app.payment_receipt ?? null
   declarationAccepted.value = Boolean(app.declaration_accepted)
+}
+
+function syncApplicationInList(updated: ApiStudentApplication) {
+  const idx = applications.value.findIndex((a) => a.id === updated.id)
+  if (idx >= 0) {
+    applications.value[idx] = updated
+  } else {
+    applications.value = [updated, ...applications.value]
+  }
+}
+
+async function activateApplication(app: ApiStudentApplication, forceStep?: WizardStep) {
+  application.value = app
+  syncApplicationInList(app)
+  liveKhqr.value = null
+  examData.value = null
+  examResult.value = null
+  showSubmittedDetails.value = false
+  hydrateFormsFromApplication(app)
+
+  const docsRes = await fetchApplicationDocumentsApi(app.id)
+  docSlots.value = docsRes.data.slots
+  if (application.value) {
+    application.value.progress = docsRes.data.progress
+  }
+
+  if (isEditable.value) {
+    currentStep.value = forceStep ?? determineInitialWizardStep()
+  } else {
+    const [exRes, resRes] = await Promise.all([
+      fetchStudentExaminationApi(app.id).catch(() => null),
+      fetchStudentExaminationResultApi(app.id).catch(() => null),
+    ])
+    if (exRes) examData.value = exRes.data
+    if (resRes) examResult.value = resRes.data
+  }
+}
+
+async function selectApplication(appId: number) {
+  if (application.value?.id === appId) return
+  dismissToast()
+  isLoading.value = true
+  try {
+    const res = await fetchApplicationByIdApi(appId)
+    await activateApplication(res.data)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  } catch (error) {
+    showToast(
+      'error',
+      error instanceof ApiError ? error.message : 'Unable to switch application.',
+    )
+  } finally {
+    isLoading.value = false
+  }
+}
+
+async function handleApplyAnotherMajor() {
+  dismissToast()
+  if (existingDraftApp.value) {
+    await selectApplication(existingDraftApp.value.id)
+    return
+  }
+
+  isCreatingAnother.value = true
+  try {
+    const res = await createApplicationDraftApi(undefined, application.value?.id)
+    await activateApplication(res.data, 1)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    showToast(
+      'success',
+      res.copied_from_previous
+        ? 'New application created! Your personal info, academic history, and documents were copied automatically.'
+        : 'New application draft created. Please select your new major.',
+    )
+  } catch (error) {
+    showToast(
+      'error',
+      error instanceof ApiError
+        ? error.message
+        : 'Unable to start a new application right now.',
+    )
+  } finally {
+    isCreatingAnother.value = false
+  }
 }
 
 function determineInitialWizardStep(): WizardStep {
@@ -458,34 +533,22 @@ async function loadPortalData() {
   isLoading.value = true
   loadError.value = ''
   try {
-    const [facRes, majRes, app] = await Promise.all([
+    const [facRes, majRes, appsRes] = await Promise.all([
       fetchFacultiesApi().catch(() => ({ data: [] as ApiFaculty[] })),
       fetchMajorsApi().catch(() => ({ data: [] as ApiMajor[] })),
-      getOrCreateCurrentApplicationApi(),
+      fetchMyApplicationsApi().catch(() => ({ message: '', data: [] as ApiStudentApplication[] })),
     ])
 
     faculties.value = facRes.data.filter((f) => f.is_active !== false)
     majors.value = majRes.data.filter((m) => m.is_active !== false)
-    application.value = app
-    hydrateFormsFromApplication(app)
+    applications.value = appsRes.data
 
-    if (!programForm.major_id && filteredMajors.value[0]?.id) {
-      selectMajor(filteredMajors.value[0])
-    }
+    const activeApp =
+      appsRes.data.length > 0
+        ? (await fetchApplicationByIdApi(appsRes.data[0]!.id)).data
+        : await getOrCreateCurrentApplicationApi()
 
-    const docsRes = await fetchApplicationDocumentsApi(app.id)
-    docSlots.value = docsRes.data.slots
-
-    if (isEditable.value) {
-      currentStep.value = determineInitialWizardStep()
-    } else {
-      const [exRes, resRes] = await Promise.all([
-        fetchStudentExaminationApi(app.id).catch(() => null),
-        fetchStudentExaminationResultApi(app.id).catch(() => null),
-      ])
-      if (exRes) examData.value = exRes.data
-      if (resRes) examResult.value = resRes.data
-    }
+    await activateApplication(activeApp)
   } catch (error) {
     loadError.value =
       error instanceof Error
@@ -600,9 +663,15 @@ async function saveStep1Program(advance = true) {
       study_mode: programForm.study_mode,
     })
     application.value = res.data
+    syncApplicationInList(res.data)
     hydrateFormsFromApplication(res.data)
     if (advance) {
-      goToStep(2)
+      if (stepCompletion.value[2] && stepCompletion.value[3] && !stepCompletion.value[4]) {
+        goToStep(4)
+        showToast('success', 'Program saved! Your personal info and documents are already complete — proceed to payment.')
+      } else {
+        goToStep(2)
+      }
     } else {
       showToast('success', 'Program selection saved.')
     }
@@ -713,6 +782,7 @@ async function saveStep2Info(asDraft = false) {
     })
 
     application.value = acadRes.data
+    syncApplicationInList(acadRes.data)
     hydrateFormsFromApplication(acadRes.data)
 
     if (asDraft) {
@@ -816,6 +886,7 @@ async function saveStep4Payment(advance = true) {
       payment_amount: paymentForm.payment_amount,
     })
     application.value = res.data
+    syncApplicationInList(res.data)
     hydrateFormsFromApplication(res.data)
     if (advance) {
       goToStep(5)
@@ -865,7 +936,9 @@ async function handleFinalSubmit() {
   try {
     const res = await submitApplicationApi(application.value.id, true, true)
     application.value = res.data
+    syncApplicationInList(res.data)
     window.scrollTo({ top: 0, behavior: 'smooth' })
+    showToast('success', 'Application submitted successfully!')
   } catch (error) {
     showToast(
       'error',
@@ -1009,9 +1082,69 @@ function paymentMethodLabel(code?: string | null): string {
     </div>
 
     <!-- ===================================================================== -->
+    <!-- MULTI-APPLICATION SWITCHER & APPLY FOR ANOTHER MAJOR BAR              -->
+    <!-- ===================================================================== -->
+    <div
+      v-if="!isLoading && !loadError && showApplicationsBar"
+      class="print:hidden mb-4 bg-white rounded-2xl border border-[#E5E7EB] p-3.5 sm:p-4 shadow-2xs space-y-3"
+    >
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <span class="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
+          My Applications ({{ applications.length }})
+        </span>
+
+        <button
+          type="button"
+          :disabled="isCreatingAnother"
+          class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white text-[12.5px] font-semibold transition-colors cursor-pointer disabled:opacity-60"
+          @click="handleApplyAnotherMajor"
+        >
+          <span v-if="isCreatingAnother">Creating...</span>
+          <span v-else-if="existingDraftApp && application?.id !== existingDraftApp.id">
+            Continue Draft
+          </span>
+          <span v-else>+ Apply for Another Major</span>
+        </button>
+      </div>
+
+      <div class="flex flex-wrap gap-2">
+        <button
+          v-for="appItem in applications"
+          :key="appItem.id"
+          type="button"
+          class="inline-flex items-center gap-2 px-3 py-2 rounded-xl border text-left text-[12.5px] transition-all cursor-pointer max-w-full"
+          :class="
+            application?.id === appItem.id
+              ? 'bg-[#FDF2F4] border-[#781D2B] text-[#781D2B] font-bold shadow-2xs'
+              : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#374151] hover:border-[#D1D5DB]'
+          "
+          @click="selectApplication(appItem.id)"
+        >
+          <span class="truncate max-w-[180px] sm:max-w-[220px]">
+            {{ appItem.major?.name || 'New Application Draft' }}
+          </span>
+          <span
+            class="text-[10.5px] font-bold px-2 py-0.5 rounded-full shrink-0"
+            :class="
+              appItem.status === 'approved'
+                ? 'bg-[#DCFCE7] text-[#166534]'
+                : appItem.status === 'rejected'
+                  ? 'bg-[#FEE2E2] text-[#991B1B]'
+                  : appItem.status === 'draft'
+                    ? 'bg-[#E5E7EB] text-[#374151]'
+                    : 'bg-[#FEF3C7] text-[#92400E]'
+            "
+          >
+            {{ appItem.status_label }}
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
     <!-- MODE 1: MOBILE-FIRST 5-STEP APPLICATION WIZARD (Draft / Correction)   -->
     <!-- ===================================================================== -->
-    <template v-else-if="application && isEditable">
+    <template v-if="!isLoading && !loadError && application && isEditable">
       <!-- Officer Correction Banner -->
       <div
         v-if="application.status === 'need_correction'"
@@ -1078,6 +1211,7 @@ function paymentMethodLabel(code?: string | null): string {
                   ? 'bg-[#F0FDF4] border-[#BBF7D0] text-[#166534]'
                   : 'bg-[#F9FAFB] border-[#E5E7EB] text-[#6B7280] hover:border-[#D1D5DB]'
             "
+            @click="goToStep(step.num)"
           >
             <span class="text-[11px] font-bold leading-none mb-1">
               {{ stepCompletion[step.num] && currentStep !== step.num ? '✓' : step.num }}
@@ -1094,6 +1228,13 @@ function paymentMethodLabel(code?: string | null): string {
         v-if="currentStep === 1"
         class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
       >
+        <div
+          v-if="applications.length > 1 && stepCompletion[2] && stepCompletion[3]"
+          class="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-2.5 text-[12.5px] font-medium text-[#166534]"
+        >
+          Your personal info, family info, education history, and documents were copied from your previous application. Just pick a new major and complete payment.
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
           <div>
             <label
@@ -1144,8 +1285,13 @@ function paymentMethodLabel(code?: string | null): string {
                       : '-- Choose a major --'
                 }}
               </option>
-              <option v-for="maj in filteredMajors" :key="maj.id" :value="maj.id">
-                {{ maj.name }}
+              <option
+                v-for="maj in filteredMajors"
+                :key="maj.id"
+                :value="maj.id"
+                :disabled="appliedMajorIds.has(maj.id)"
+              >
+                {{ maj.name }}{{ appliedMajorIds.has(maj.id) ? ' (Already Applied)' : '' }}
               </option>
             </select>
             <p
@@ -2058,31 +2204,13 @@ function paymentMethodLabel(code?: string | null): string {
           </div>
 
           <div class="p-4 sm:p-6 space-y-5">
-            <!-- Payment Method Pills -->
+            <!-- 1. Official Bakong KHQR Card & Account Box -->
             <div>
               <label class="block text-[12.5px] font-bold text-[#374151] mb-2">
-                1. Choose How You Paid <span class="text-[#781D2B]">*</span>
+                1. Scan Bakong KHQR to Pay <span class="text-[#781D2B]">*</span>
               </label>
-              <div class="grid grid-cols-2 sm:grid-cols-5 gap-2">
-                <button
-                  v-for="pm in PAYMENT_METHODS"
-                  :key="pm.code"
-                  type="button"
-                  class="py-2.5 px-3 rounded-xl border text-[12.5px] font-semibold transition-all cursor-pointer"
-                  :class="
-                    paymentForm.payment_method === pm.code
-                      ? 'bg-[#781D2B] border-[#781D2B] text-white shadow-2xs'
-                      : 'bg-white border-[#D1D5DB] text-[#374151] hover:border-[#9CA3AF]'
-                  "
-                  @click="paymentForm.payment_method = pm.code"
-                >
-                  {{ pm.label }}
-                </button>
-              </div>
-            </div>
 
-            <!-- Official Bakong KHQR Card & Account Box -->
-            <div class="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 flex flex-col md:flex-row items-center gap-6">
+              <div class="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 flex flex-col md:flex-row items-center gap-6">
               <!-- Live Scannable Official Bakong KHQR Card -->
               <div class="w-full md:w-[290px] shrink-0">
                 <BakongKhqrCard
@@ -2155,6 +2283,7 @@ function paymentMethodLabel(code?: string | null): string {
                 </div>
               </div>
             </div>
+            </div>
 
             <!-- 2. Upload Payment Slip Screenshot -->
             <div>
@@ -2178,7 +2307,7 @@ function paymentMethodLabel(code?: string | null): string {
                     ✓ {{ paymentReceipt.original_name }} ({{ paymentReceipt.formatted_file_size }})
                   </p>
                   <p v-else class="text-[13.5px] font-semibold text-[#1F2937]">
-                    Upload screenshot from ABA / ACLEDA / Wing
+                    Upload Bakong KHQR payment receipt screenshot
                   </p>
                   <p class="text-[12px] text-[#6B7280] mt-0.5">
                     JPG, PNG, or PDF up to 5 MB
@@ -2212,7 +2341,7 @@ function paymentMethodLabel(code?: string | null): string {
                 for="payment-trx-id"
                 class="block text-[12.5px] font-bold text-[#374151] mb-1.5"
               >
-                3. Bank Transaction / Reference ID <span class="text-[#781D2B]">*</span>
+                3. Bakong Transaction / Reference ID <span class="text-[#781D2B]">*</span>
               </label>
               <input
                 id="payment-trx-id"
@@ -2417,7 +2546,7 @@ function paymentMethodLabel(code?: string | null): string {
     <!-- ===================================================================== -->
     <!-- MODE 2: SUBMITTED STATUS TRACKER & OFFICIAL EXAM CODE / EXAM PASS     -->
     <!-- ===================================================================== -->
-    <template v-else-if="application">
+    <template v-else-if="!isLoading && !loadError && application">
       <div class="space-y-4">
         <!-- A. APPROVED: OFFICIAL EXAM CODE & EXAM PASS CARD -->
         <section

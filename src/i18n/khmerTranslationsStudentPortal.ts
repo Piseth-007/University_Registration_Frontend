@@ -137,6 +137,7 @@ export const khmerTranslationsStudentPortal: Record<string, string> = {
 
   // Step 4: Payment & Bakong KHQR
   'Application & Entrance Exam Fee': 'ថ្លៃដាក់ពាក្យ និងប្រឡងចូលរៀន',
+  '1. Scan Bakong KHQR to Pay': '១. ស្កេន Bakong KHQR ដើម្បីបង់ប្រាក់',
   '1. Choose How You Paid': '១. ជ្រើសរើសវិធីសាស្ត្របង់ប្រាក់',
   'Other Bank': 'ធនាគារផ្សេងទៀត',
   'Official Bakong Universal QR': 'បាគង KHQR ផ្លូវការ',
@@ -146,11 +147,13 @@ export const khmerTranslationsStudentPortal: Record<string, string> = {
   'Copied!': 'បានចម្លង!',
   'Payment Remark / Bill Ref:': 'លេខយោងការបង់ប្រាក់៖',
   '2. Upload Payment Slip Screenshot': '២. ផ្ទុកឡើងរូបភាពវិក្កយបត្របង់ប្រាក់',
+  'Upload Bakong KHQR payment receipt screenshot': 'ផ្ទុកឡើងរូបភាពវិក្កយបត្របង់ប្រាក់ Bakong KHQR',
   'Upload screenshot from ABA / ACLEDA / Wing': 'ផ្ទុកឡើងរូបភាពវិក្កយបត្រពី ABA / ACLEDA / Wing',
   'JPG, PNG, or PDF up to 5 MB': 'ឯកសារ JPG, PNG ឬ PDF ទំហំអតិបរមា 5 MB',
   'Uploading slip...': 'កំពុងផ្ទុកឡើងវិក្កយបត្រ...',
   'Replace Slip': 'ផ្លាស់ប្តូរវិក្កយបត្រ',
   'Upload Payment Slip': 'ផ្ទុកឡើងវិក្កយបត្របង់ប្រាក់',
+  '3. Bakong Transaction / Reference ID': '៣. លេខប្រតិបត្តិការ Bakong / លេខយោង',
   '3. Bank Transaction / Reference ID': '៣. លេខប្រតិបត្តិការធនាគារ / លេខយោង',
   'e.g. 948271635 (shown on your payment receipt)': 'ឧ. 948271635 (មានបង្ហាញលើវិក្កយបត្របង់ប្រាក់)',
   'Expired': 'ផុតកំណត់',
@@ -266,6 +269,26 @@ export const khmerTranslationsStudentPortal: Record<string, string> = {
     'សូមធីកប្រអប់បញ្ជាក់មុនពេលដាក់ស្នើពាក្យ។',
   'Unable to submit application.': 'មិនអាចដាក់ស្នើពាក្យសុំចូលរៀនបានទេ។',
   'Bakong KHQR payment verified automatically!': 'បានផ្ទៀងផ្ទាត់ការបង់ប្រាក់ Bakong KHQR ដោយស្វ័យប្រវត្តិ!',
+  'Application submitted successfully!': 'បានដាក់ស្នើពាក្យសុំចូលរៀនដោយជោគជ័យ!',
+
+  // Multi-Major Application
+  '+ Apply for Another Major': '+ ដាក់ពាក្យជំនាញផ្សេងទៀត',
+  'Continue Draft': 'បន្តពាក្យព្រាង',
+  'Creating...': 'កំពុងបង្កើត...',
+  'New Application Draft': 'ពាក្យព្រាងថ្មី',
+  'Draft': 'ព្រាង',
+  'Your personal info, family info, education history, and documents were copied from your previous application. Just pick a new major and complete payment.':
+    'ព័ត៌មានផ្ទាល់ខ្លួន ព័ត៌មានគ្រួសារ ប្រវត្តិការសិក្សា និងឯកសាររបស់អ្នកត្រូវបានចម្លងពីពាក្យសុំមុនរួចរាល់។ សូមជ្រើសរើសជំនាញថ្មី និងបង់ប្រាក់ជាការស្រេច។',
+  'New application created! Your personal info, academic history, and documents were copied automatically.':
+    'បានបង្កើតពាក្យសុំថ្មី! ព័ត៌មានផ្ទាល់ខ្លួន ប្រវត្តិការសិក្សា និងឯកសាររបស់អ្នកត្រូវបានចម្លងដោយស្វ័យប្រវត្តិ។',
+  'New application draft created. Please select your new major.':
+    'បានបង្កើតពាក្យសុំព្រាងថ្មី។ សូមជ្រើសរើសជំនាញថ្មីរបស់អ្នក។',
+  'Program saved! Your personal info and documents are already complete — proceed to payment.':
+    'បានរក្សាទុកជំនាញ! ព័ត៌មានផ្ទាល់ខ្លួន និងឯកសាររបស់អ្នកបានបំពេញរួចរាល់ — សូមបន្តទៅការបង់ប្រាក់។',
+  'Unable to switch application.': 'មិនអាចប្តូរពាក្យសុំបានទេ។',
+  'Unable to start a new application right now.': 'មិនអាចបង្កើតពាក្យសុំថ្មីបានទេនៅពេលនេះ។',
+  'You have already applied for this major in the current academic year. Please choose a different major.':
+    'អ្នកបានដាក់ពាក្យជំនាញនេះរួចហើយក្នុងឆ្នាំសិក្សាបច្ចុប្បន្ន។ សូមជ្រើសរើសជំនាញផ្សេង។',
 
   // Cambodia Provinces
   'Phnom Penh Capital': 'រាជធានីភ្នំពេញ',

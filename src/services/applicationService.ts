@@ -182,6 +182,27 @@ export interface ApiApplicationStatusData {
   }>
 }
 
+export function fetchMyApplicationsApi(): Promise<{
+  message: string
+  data: ApiStudentApplication[]
+}> {
+  return apiRequest<{ message: string; data: ApiStudentApplication[] }>('/applications', {
+    method: 'GET',
+  })
+}
+
+export function fetchApplicationByIdApi(applicationId: number): Promise<{
+  message: string
+  data: ApiStudentApplication
+}> {
+  return apiRequest<{ message: string; data: ApiStudentApplication }>(
+    `/applications/${applicationId}`,
+    {
+      method: 'GET',
+    },
+  )
+}
+
 export function fetchCurrentApplicationApi(): Promise<{
   message: string
   data: ApiStudentApplication
@@ -193,10 +214,18 @@ export function fetchCurrentApplicationApi(): Promise<{
 
 export function createApplicationDraftApi(
   academicYear?: string,
-): Promise<{ message: string; data: ApiStudentApplication }> {
-  return apiRequest<{ message: string; data: ApiStudentApplication }>('/applications', {
+  copyFromApplicationId?: number,
+): Promise<{ message: string; copied_from_previous?: boolean; data: ApiStudentApplication }> {
+  const body: Record<string, string | number> = {}
+  if (academicYear) body.academic_year = academicYear
+  if (copyFromApplicationId) body.copy_from_application_id = copyFromApplicationId
+  return apiRequest<{
+    message: string
+    copied_from_previous?: boolean
+    data: ApiStudentApplication
+  }>('/applications', {
     method: 'POST',
-    body: JSON.stringify(academicYear ? { academic_year: academicYear } : {}),
+    body: JSON.stringify(body),
   })
 }
 

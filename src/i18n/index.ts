@@ -184,6 +184,7 @@ const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
   [/^Accepted:\s*(.+)$/i, (_, rest) => `ឯកសារដែលទទួលយក៖ ${rest}`],
   [/^Submitted\s+for\s+(.+)$/i, (_, rest) => `បានដាក់ស្នើសម្រាប់ ${translateToKhmer(rest ?? '')}`],
   [/^Slip\s+Submitted\s*\((.+)\)$/i, (_, rest) => `បានផ្ញើវិក្កយបត្រ (${translateToKhmer(rest ?? '')})`],
+  [/^My\s+Applications\s*\((\d+)\)$/i, (_, n) => `ពាក្យសុំចូលរៀនរបស់ខ្ញុំ (${n})`],
   [/^Step\s+(\d+)\s*[•—-]\s*(.+)$/i, (_, num, rest) => `ជំហានទី ${num} • ${translateToKhmer(rest ?? '')}`],
   [/^(\d+)\.\s+(.+)$/, (_, num, rest) => `${num}. ${translateToKhmer(rest ?? '')}`],
   [/^Page\s+(\d+)\s+of\s+(\d+)$/i, (_, a, b) => `ទំព័រទី ${a} នៃ ${b}`],
