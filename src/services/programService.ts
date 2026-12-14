@@ -77,8 +77,17 @@ export interface MajorFilterParams {
   include_inactive?: boolean
 }
 
-const facultiesCache = new Map<string, ApiCollectionResponse<ApiFaculty>>()
-const majorsCache = new Map<string, ApiCollectionResponse<ApiMajor>>()
+const CATALOG_CACHE_TTL_MS = 5 * 60 * 1000
+
+interface TimedCacheEntry<T> {
+  data: T
+  expiresAt: number
+}
+
+const facultiesCache = new Map<string, TimedCacheEntry<ApiCollectionResponse<ApiFaculty>>>()
+const majorsCache = new Map<string, TimedCacheEntry<ApiCollectionResponse<ApiMajor>>>()
+const facultiesInFlight = new Map<string, Promise<ApiCollectionResponse<ApiFaculty>>>()
+const majorsInFlight = new Map<string, Promise<ApiCollectionResponse<ApiMajor>>>()
 
 export async function fetchFacultiesApi(
   searchOrFilters?: string | FacultyFilterParams,
@@ -93,16 +102,34 @@ export async function fetchFacultiesApi(
   }
   const query = params.toString() ? `?${params.toString()}` : ''
 
-  if (!forceRefresh && facultiesCache.has(query)) {
-    return facultiesCache.get(query)!
+  if (!forceRefresh) {
+    const cached = facultiesCache.get(query)
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data
+    }
+    const pending = facultiesInFlight.get(query)
+    if (pending) {
+      return pending
+    }
   }
 
-  const response = await apiRequest<ApiCollectionResponse<ApiFaculty>>(`/faculties${query}`, {
+  const request = apiRequest<ApiCollectionResponse<ApiFaculty>>(`/faculties${query}`, {
     method: 'GET',
     skipAuth: true,
   })
-  facultiesCache.set(query, response)
-  return response
+    .then((response) => {
+      facultiesCache.set(query, {
+        data: response,
+        expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
+      })
+      return response
+    })
+    .finally(() => {
+      facultiesInFlight.delete(query)
+    })
+
+  facultiesInFlight.set(query, request)
+  return request
 }
 
 export function fetchFacultyByIdApi(id: number | string): Promise<ApiItemResponse<ApiFaculty>> {
@@ -135,16 +162,34 @@ export async function fetchMajorsApi(
 
   const query = params.toString() ? `?${params.toString()}` : ''
 
-  if (!forceRefresh && majorsCache.has(query)) {
-    return majorsCache.get(query)!
+  if (!forceRefresh) {
+    const cached = majorsCache.get(query)
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data
+    }
+    const pending = majorsInFlight.get(query)
+    if (pending) {
+      return pending
+    }
   }
 
-  const response = await apiRequest<ApiCollectionResponse<ApiMajor>>(`/majors${query}`, {
+  const request = apiRequest<ApiCollectionResponse<ApiMajor>>(`/majors${query}`, {
     method: 'GET',
     skipAuth: true,
   })
-  majorsCache.set(query, response)
-  return response
+    .then((response) => {
+      majorsCache.set(query, {
+        data: response,
+        expiresAt: Date.now() + CATALOG_CACHE_TTL_MS,
+      })
+      return response
+    })
+    .finally(() => {
+      majorsInFlight.delete(query)
+    })
+
+  majorsInFlight.set(query, request)
+  return request
 }
 
 export function fetchMajorByIdApi(id: number | string): Promise<ApiItemResponse<ApiMajor>> {
@@ -157,6 +202,8 @@ export function fetchMajorByIdApi(id: number | string): Promise<ApiItemResponse<
 export function clearProgramCatalogCache(): void {
   facultiesCache.clear()
   majorsCache.clear()
+  facultiesInFlight.clear()
+  majorsInFlight.clear()
 }
 
 export async function createFacultyApi(payload: {

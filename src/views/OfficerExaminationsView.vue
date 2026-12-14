@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
-import PageSideBySide from '../components/common/PageSideBySide.vue'
-import { ApiError } from '../services/api'
+import SkeletonReveal from '../components/common/SkeletonReveal.vue'
+import { ApiError, isAbortError } from '../services/api'
 import {
   assignExaminationApplicantsApi,
   createAdminExaminationApi,
   deleteAdminExaminationApi,
+  fetchAdminExaminationAssignmentsApi,
   fetchAdminExaminationByIdApi,
   fetchAdminExaminationsApi,
   publishExaminationResultsApi,
@@ -29,9 +30,15 @@ const toastMessage = ref('')
 
 const examinations = ref<ApiAdminExamination[]>([])
 const selectedExam = ref<ApiAdminExamination | null>(null)
+const rosterAssignments = ref<ApiAdminExaminationAssignment[]>([])
+const rosterMeta = ref({ current_page: 1, last_page: 1, per_page: 25, total: 0 })
+const rosterSearch = ref('')
+const rosterPage = ref(1)
 const isLoadingRoster = ref(false)
 const majors = ref<ApiMajor[]>([])
 const approvedApps = ref<ApiAdminApplication[]>([])
+let rosterAbortController: AbortController | null = null
+let rosterSearchTimer: ReturnType<typeof setTimeout> | null = null
 
 // Create / Edit Examination Modal
 const examModalOpen = ref(false)
@@ -96,18 +103,64 @@ async function loadExaminations(keepSelectedId?: number) {
   }
 }
 
-async function selectExamination(examId: number) {
+async function selectExamination(examId: number, resetPage = true) {
+  if (resetPage) {
+    rosterPage.value = 1
+    rosterSearch.value = ''
+  }
   isLoadingRoster.value = true
   try {
-    const res = await fetchAdminExaminationByIdApi(examId)
-    selectedExam.value = res.data
+    const [examRes, assignmentsRes] = await Promise.all([
+      fetchAdminExaminationByIdApi(examId),
+      fetchAdminExaminationAssignmentsApi(examId, {
+        search: rosterSearch.value.trim() || undefined,
+        page: rosterPage.value,
+        per_page: 25,
+      }),
+    ])
+    selectedExam.value = examRes.data
+    rosterAssignments.value = assignmentsRes.data
+    rosterMeta.value = assignmentsRes.meta
   } catch (error) {
+    if (isAbortError(error)) return
     errorMessage.value =
       error instanceof ApiError ? error.message : 'Unable to load examination roster.'
   } finally {
     isLoadingRoster.value = false
   }
 }
+
+async function loadRosterPage(page = rosterPage.value) {
+  if (!selectedExam.value) return
+  rosterAbortController?.abort()
+  rosterAbortController = new AbortController()
+  rosterPage.value = page
+  isLoadingRoster.value = true
+  try {
+    const res = await fetchAdminExaminationAssignmentsApi(selectedExam.value.id, {
+      search: rosterSearch.value.trim() || undefined,
+      page: rosterPage.value,
+      per_page: 25,
+      signal: rosterAbortController.signal,
+    })
+    rosterAssignments.value = res.data
+    rosterMeta.value = res.meta
+  } catch (error) {
+    if (isAbortError(error)) return
+    errorMessage.value =
+      error instanceof ApiError ? error.message : 'Unable to load examination roster.'
+  } finally {
+    isLoadingRoster.value = false
+  }
+}
+
+watch(rosterSearch, () => {
+  if (!selectedExam.value) return
+  if (rosterSearchTimer) clearTimeout(rosterSearchTimer)
+  rosterSearchTimer = setTimeout(() => {
+    void loadRosterPage(1)
+  }, 300)
+})
 
 async function loadHelpers() {
   try {
@@ -206,7 +259,7 @@ async function handleDeleteExam(exam: ApiAdminExamination) {
 function openAssignModal() {
   assignAppId.value = ''
   assignRoomNumber.value = selectedExam.value?.room_number || ''
-  const nextSeatNum = (selectedExam.value?.assignments?.length ?? 0) + 1
+  const nextSeatNum = (selectedExam.value?.assignments_count ?? rosterMeta.value.total) + 1
   assignSeatNumber.value = `S-${String(nextSeatNum).padStart(3, '0')}`
   assignModalOpen.value = true
 }
@@ -363,14 +416,25 @@ function examStatusBadge(status: string): string {
           Scheduled Examinations (<NumberPopIn :value="examinations.length" />)
         </div>
 
-        <div v-if="isLoading" class="p-8 text-center text-[13px] text-[#6B7280]">
-          Loading examinations…
-        </div>
-        <div v-else-if="examinations.length === 0" class="p-8 text-center text-[13px] text-[#6B7280]">
-          No examinations scheduled yet. Click "+ Schedule Exam" to create one.
-        </div>
+        <SkeletonReveal :loading="isLoading" aria-label="Loading scheduled examinations">
+          <template #skeleton>
+            <div class="divide-y divide-[#EBECEF]">
+              <div v-for="i in 4" :key="i" class="p-4 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="t-skel-bar h-3.5 w-44"></span>
+                  <span class="t-skel-bar h-4 w-16 rounded-full"></span>
+                </div>
+                <span class="t-skel-bar h-3 w-36"></span>
+                <span class="t-skel-bar h-2.5 w-32"></span>
+              </div>
+            </div>
+          </template>
 
-        <ul v-else class="divide-y divide-[#EBECEF]">
+          <div v-if="examinations.length === 0" class="p-8 text-center text-[13px] text-[#6B7280]">
+            No examinations scheduled yet. Click "+ Schedule Exam" to create one.
+          </div>
+
+          <ul v-else class="divide-y divide-[#EBECEF]">
           <li
             v-for="exam in examinations"
             :key="exam.id"
@@ -393,18 +457,18 @@ function examStatusBadge(status: string): string {
             <p class="text-[11.5px] text-[#6B7280] mt-0.5">
               {{ exam.building }} / Room {{ exam.room_number }} • {{ exam.assignments_count ?? 0 }} assigned
             </p>
-          </li>
-        </ul>
+            </li>
+          </ul>
+        </SkeletonReveal>
       </div>
 
       <!-- Selected Examination Roster & Controls -->
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] p-6">
-        <PageSideBySide>
-          <div v-if="!selectedExam" key="exam-empty" class="py-16 text-center text-[13.5px] text-[#6B7280]">
-            Select an examination on the left to manage seat assignments and scores.
-          </div>
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-5">
+        <div v-if="!selectedExam" class="py-16 text-center text-[13.5px] text-[#6B7280]">
+          Select an examination on the left to manage seat assignments and scores.
+        </div>
 
-          <div v-else :key="selectedExam.id" class="space-y-5">
+        <template v-else>
           <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EBECEF]">
             <div>
               <h2 class="text-[18px] font-bold text-[#252525]">{{ selectedExam.name }}</h2>
@@ -447,74 +511,142 @@ function examStatusBadge(status: string): string {
             </div>
           </div>
 
+          <!-- Roster Filter & Summary -->
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2 text-[12px] text-[#6B7280]">
+              <span class="px-2.5 py-1 rounded-lg bg-[#F5F6F8] font-semibold text-[#252525]">
+                Assigned: {{ selectedExam.assignments_count ?? rosterMeta.total }}
+              </span>
+              <span v-if="selectedExam.graded_count != null" class="px-2.5 py-1 rounded-lg bg-[#EFF6FF] font-semibold text-[#1D4ED8]">
+                Graded: {{ selectedExam.graded_count }}
+              </span>
+              <span v-if="selectedExam.accepted_count != null" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] font-semibold text-[#166534]">
+                Accepted: {{ selectedExam.accepted_count }}
+              </span>
+            </div>
+            <input
+              v-model="rosterSearch"
+              type="search"
+              placeholder="Search seat, name, or reference…"
+              class="h-9 w-full sm:w-64 px-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[12.5px]"
+            />
+          </div>
+
           <!-- Roster Table -->
-          <div v-if="isLoadingRoster" class="py-10 text-center text-[13px] text-[#6B7280]">
-            Loading examination roster…
+          <SkeletonReveal :loading="isLoadingRoster" aria-label="Loading examination roster">
+            <template #skeleton>
+              <div class="divide-y divide-[#EBECEF] border border-[#EBECEF] rounded-xl overflow-hidden">
+                <div v-for="i in 5" :key="i" class="px-4 py-3.5 grid grid-cols-12 gap-3 items-center">
+                  <div class="col-span-2 space-y-1.5">
+                    <span class="t-skel-bar h-3.5 w-14"></span>
+                    <span class="t-skel-bar h-2.5 w-16"></span>
+                  </div>
+                  <div class="col-span-4 space-y-1.5">
+                    <span class="t-skel-bar h-3.5 w-36"></span>
+                    <span class="t-skel-bar h-2.5 w-28"></span>
+                  </div>
+                  <span class="t-skel-bar col-span-2 h-3.5 w-16"></span>
+                  <span class="t-skel-bar col-span-2 h-3.5 w-14"></span>
+                  <div class="col-span-2 flex justify-end">
+                    <span class="t-skel-box h-8 w-24"></span>
+                  </div>
+                </div>
+              </div>
+            </template>
+
+            <div v-if="rosterAssignments.length === 0" class="py-10 text-center text-[13px] text-[#6B7280]">
+              No applicants match this examination roster.
+            </div>
+            <div v-else class="space-y-3">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-[#FAFAFB] border-b border-[#EBECEF] text-[11px] font-bold uppercase text-[#6B7280]">
+                    <th class="px-4 py-3">Seat / Room</th>
+                    <th class="px-4 py-3">Applicant</th>
+                    <th class="px-4 py-3">Attendance</th>
+                    <th class="px-4 py-3">Score</th>
+                    <th class="px-4 py-3">Result</th>
+                    <th class="px-4 py-3 text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-[#EBECEF] text-[13px]">
+                  <tr v-for="a in rosterAssignments" :key="a.id">
+                    <td class="px-4 py-3 font-mono text-[12px] font-bold text-[#781D2B]">
+                      {{ a.seat_number }}
+                      <span class="block text-[11px] font-normal text-[#6B7280]">
+                        Room {{ a.room_number || selectedExam.room_number }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3">
+                      <p class="font-semibold text-[#252525]">
+                        {{ a.application?.personal_info?.full_name_english || a.application?.user?.name || 'Applicant' }}
+                      </p>
+                      <p class="font-mono text-[11px] text-[#6B7280]">
+                        {{ a.application?.reference_number }}
+                      </p>
+                    </td>
+                    <td class="px-4 py-3 capitalize text-[12.5px]">{{ a.attendance_status }}</td>
+                    <td class="px-4 py-3 font-semibold">
+                      {{ a.total_score != null ? `${a.total_score} / ${a.max_total_score}` : '—' }}
+                    </td>
+                    <td class="px-4 py-3">
+                      <span
+                        class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize"
+                        :class="
+                          a.result_status === 'accepted'
+                            ? 'bg-[#ECFDF5] text-[#166534]'
+                            : a.result_status === 'not_accepted'
+                              ? 'bg-[#FEF2F2] text-[#991B1B]'
+                              : 'bg-[#F3F4F6] text-[#4B5563]'
+                        "
+                      >
+                        {{ a.result_status_label || a.result_status.replace('_', ' ') }}
+                      </span>
+                    </td>
+                    <td class="px-4 py-3 text-right">
+                      <button
+                        type="button"
+                        class="px-3 py-1.5 rounded-xl bg-[#781D2B] text-white text-[12px] font-semibold hover:bg-[#5E1621] cursor-pointer"
+                        @click="openScoreModal(a)"
+                      >
+                        Record Scores
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div
+              v-if="rosterMeta.last_page > 1"
+              class="flex items-center justify-between pt-2 border-t border-[#EBECEF] text-[12.5px] text-[#6B7280]"
+            >
+              <span>
+                Page {{ rosterMeta.current_page }} of {{ rosterMeta.last_page }} ({{ rosterMeta.total }} candidates)
+              </span>
+              <div class="flex items-center gap-2">
+                <button
+                  type="button"
+                  :disabled="rosterMeta.current_page <= 1"
+                  class="px-3 py-1.5 rounded-lg border border-[#E2E4E9] font-semibold text-[#252525] disabled:opacity-40 cursor-pointer"
+                  @click="loadRosterPage(rosterMeta.current_page - 1)"
+                >
+                  Previous
+                </button>
+                <button
+                  type="button"
+                  :disabled="rosterMeta.current_page >= rosterMeta.last_page"
+                  class="px-3 py-1.5 rounded-lg border border-[#E2E4E9] font-semibold text-[#252525] disabled:opacity-40 cursor-pointer"
+                  @click="loadRosterPage(rosterMeta.current_page + 1)"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
           </div>
-          <div v-else-if="!selectedExam.assignments || selectedExam.assignments.length === 0" class="py-10 text-center text-[13px] text-[#6B7280]">
-            No applicants assigned to this exam yet.
-          </div>
-          <div v-else class="overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead>
-                <tr class="bg-[#FAFAFB] border-b border-[#EBECEF] text-[11px] font-bold uppercase text-[#6B7280]">
-                  <th class="px-4 py-3">Seat / Room</th>
-                  <th class="px-4 py-3">Applicant</th>
-                  <th class="px-4 py-3">Attendance</th>
-                  <th class="px-4 py-3">Score</th>
-                  <th class="px-4 py-3">Result</th>
-                  <th class="px-4 py-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-[#EBECEF] text-[13px]">
-                <tr v-for="a in selectedExam.assignments" :key="a.id">
-                  <td class="px-4 py-3 font-mono text-[12px] font-bold text-[#781D2B]">
-                    {{ a.seat_number }}
-                    <span class="block text-[11px] font-normal text-[#6B7280]">
-                      Room {{ a.room_number || selectedExam.room_number }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3">
-                    <p class="font-semibold text-[#252525]">
-                      {{ a.application?.personal_info?.full_name_english || a.application?.user?.name || 'Applicant' }}
-                    </p>
-                    <p class="font-mono text-[11px] text-[#6B7280]">
-                      {{ a.application?.reference_number }}
-                    </p>
-                  </td>
-                  <td class="px-4 py-3 capitalize text-[12.5px]">{{ a.attendance_status }}</td>
-                  <td class="px-4 py-3 font-semibold">
-                    {{ a.total_score != null ? `${a.total_score} / ${a.max_total_score}` : '—' }}
-                  </td>
-                  <td class="px-4 py-3">
-                    <span
-                      class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold capitalize"
-                      :class="
-                        a.result_status === 'accepted'
-                          ? 'bg-[#ECFDF5] text-[#166534]'
-                          : a.result_status === 'not_accepted'
-                            ? 'bg-[#FEF2F2] text-[#991B1B]'
-                            : 'bg-[#F3F4F6] text-[#4B5563]'
-                      "
-                    >
-                      {{ a.result_status_label || a.result_status.replace('_', ' ') }}
-                    </span>
-                  </td>
-                  <td class="px-4 py-3 text-right">
-                    <button
-                      type="button"
-                      class="px-3 py-1.5 rounded-xl bg-[#781D2B] text-white text-[12px] font-semibold hover:bg-[#5E1621] cursor-pointer"
-                      @click="openScoreModal(a)"
-                    >
-                      Record Scores
-                    </button>
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-          </div>
-        </PageSideBySide>
+          </SkeletonReveal>
+        </template>
       </div>
     </section>
 

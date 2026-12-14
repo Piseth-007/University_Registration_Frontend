@@ -1,0 +1,145 @@
+/*
+ * transitions.dev — Skeleton loader and reveal
+ * Docs: https://transitions.dev/detail.html?t=skeleton-loader-and-reveal
+ *
+ * Pulses a placeholder skeleton while data fetches, then cross-fades and
+ * cross-blurs into the revealed content with zero layout shift. Motion tokens
+ * are exposed as CSS custom properties on :root and can be overridden locally.
+ */
+
+:root {
+  --pulse-dur: 1000ms;
+  --pulse-count: infinite;
+  --pulse-min: 0.45;
+  --reveal-dur: 240ms;
+  --reveal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --reveal-distance: 4px;
+  --reveal-blur: 1.5px;
+  --reveal-scale: 0.995;
+  --skel-bg: #e5e7eb;
+  --skel-bg-subtle: #f1f3f5;
+}
+
+@keyframes t-skel-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: var(--pulse-min);
+  }
+}
+
+@keyframes t-skel-content-in {
+  0% {
+    opacity: 0;
+    transform: translateY(var(--reveal-distance)) scale(var(--reveal-scale));
+    filter: blur(var(--reveal-blur));
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* --- Stacked (zero-CLS simultaneous cross-fade + cross-blur) --- */
+
+.t-skel-wrap {
+  position: relative;
+  display: grid;
+}
+
+.t-skel-wrap > .t-skel,
+.t-skel-wrap > .t-content {
+  grid-area: 1 / 1;
+}
+
+.t-skel {
+  will-change: opacity, filter;
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease),
+    visibility var(--reveal-dur) var(--reveal-ease);
+}
+
+.t-skel-wrap[data-state='loading'] > .t-skel,
+.t-skel.is-pulsing {
+  opacity: 1;
+  filter: blur(0);
+  visibility: visible;
+  animation: t-skel-pulse var(--pulse-dur) ease-in-out var(--pulse-count);
+}
+
+.t-skel-wrap[data-state='loaded'] > .t-skel {
+  opacity: 0;
+  filter: blur(var(--reveal-blur));
+  visibility: hidden;
+  pointer-events: none;
+  animation: none;
+}
+
+.t-skel-wrap > .t-content {
+  will-change: opacity, transform, filter;
+  transition:
+    opacity var(--reveal-dur) var(--reveal-ease),
+    transform var(--reveal-dur) var(--reveal-ease),
+    filter var(--reveal-dur) var(--reveal-ease);
+}
+
+.t-skel-wrap[data-state='loading'] > .t-content {
+  opacity: 0;
+  transform: translateY(var(--reveal-distance)) scale(var(--reveal-scale));
+  filter: blur(var(--reveal-blur));
+  pointer-events: none;
+  user-select: none;
+}
+
+.t-skel-wrap[data-state='loaded'] > .t-content,
+.t-content.is-revealed {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+/* --- Conditional swap reveal (immediate mount, zero leave blocking) --- */
+
+.t-content.is-swap-revealed {
+  animation: t-skel-content-in var(--reveal-dur) var(--reveal-ease) both;
+  will-change: opacity, transform, filter;
+}
+
+/* --- Skeleton block primitives --- */
+
+.t-skel-bar {
+  display: block;
+  border-radius: 6px;
+  background-color: var(--skel-bg);
+}
+
+.t-skel-circle {
+  display: block;
+  border-radius: 9999px;
+  background-color: var(--skel-bg);
+}
+
+.t-skel-box {
+  display: block;
+  border-radius: 12px;
+  background-color: var(--skel-bg-subtle);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-skel-wrap *,
+  .t-skel,
+  .t-content,
+  .t-content.is-swap-revealed {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .t-content {
+    transform: none !important;
+    filter: none !important;
+  }
+}

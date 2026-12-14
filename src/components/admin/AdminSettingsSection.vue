@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import CheckboxCheck from '../common/CheckboxCheck.vue'
 import { ApiError } from '../../services/api'
 import { fetchAdminSettingsApi, updateAdminSettingsApi } from '../../services/adminPanelService'
 
@@ -170,11 +171,7 @@ onMounted(() => {
               Allow prospective students to create and submit applications for this intake.
             </p>
           </div>
-          <input
-            v-model="settings.applications_open"
-            type="checkbox"
-            class="w-4 h-4 accent-[#781D2B]"
-          />
+          <CheckboxCheck v-model="settings.applications_open" />
         </label>
 
         <label class="flex items-center justify-between p-3.5 bg-[#F9FAFB] border border-[#EBECEF] rounded-xl cursor-pointer">
@@ -184,11 +181,7 @@ onMounted(() => {
               Make published examination and admission results visible publicly.
             </p>
           </div>
-          <input
-            v-model="settings.results_publicly_visible"
-            type="checkbox"
-            class="w-4 h-4 accent-[#781D2B]"
-          />
+          <CheckboxCheck v-model="settings.results_publicly_visible" />
         </label>
 
         <label class="flex items-center justify-between p-3.5 bg-[#FEF2F2]/60 border border-[#FECACA] rounded-xl cursor-pointer">
@@ -198,11 +191,7 @@ onMounted(() => {
               Temporarily flag the registration portal as under maintenance.
             </p>
           </div>
-          <input
-            v-model="settings.maintenance_mode"
-            type="checkbox"
-            class="w-4 h-4 accent-[#B91C1C]"
-          />
+          <CheckboxCheck v-model="settings.maintenance_mode" accent="#B91C1C" />
         </label>
       </div>
 

@@ -2,7 +2,6 @@
 import { navigateTo } from '../../router'
 import ModalTransition from '../common/ModalTransition.vue'
 import NotificationBadge from '../common/NotificationBadge.vue'
-import PageSideBySide from '../common/PageSideBySide.vue'
 import type { PortalNotificationItem } from '../../types/admissions'
 
 defineProps<{
@@ -52,8 +51,7 @@ const emit = defineEmits<{
     </div>
 
     <!-- Selected Notification Detail View -->
-    <PageSideBySide>
-      <div v-if="selectedItem" :key="selectedItem.id" class="space-y-4">
+    <div v-if="selectedItem" class="space-y-4">
       <!-- Category & Sender Header -->
       <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -175,12 +173,11 @@ const emit = defineEmits<{
     </div>
 
     <!-- No Notification Selected Placeholder -->
-      <div v-else key="notif-empty" class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
-        <p class="text-[13.5px] font-semibold text-[#252525]">
-          Select any notification from the list to inspect its full details and quick actions.
-        </p>
-      </div>
-    </PageSideBySide>
+    <div v-else class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
+      <p class="text-[13.5px] font-semibold text-[#252525]">
+        Select any notification from the list to inspect its full details and quick actions.
+      </p>
+    </div>
 
     <!-- 6. Delete Notification Confirmation Dialog -->
     <ModalTransition>

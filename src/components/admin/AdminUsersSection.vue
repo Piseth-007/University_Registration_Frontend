@@ -4,7 +4,6 @@ import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
 import ModalTransition from '../common/ModalTransition.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
-import PageSideBySide from '../common/PageSideBySide.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
@@ -133,12 +132,7 @@ async function loadUsers(page = 1) {
   }
 }
 
-const roleTabDirection = ref<'forward' | 'backward'>('forward')
-
 function selectRoleTab(role: 'ALL' | 'admin' | 'staff' | 'student') {
-  const prevIdx = roleTabs.findIndex((t) => t.id === roleFilter.value)
-  const nextIdx = roleTabs.findIndex((t) => t.id === role)
-  roleTabDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
   roleFilter.value = role
   void loadUsers(1)
 }
@@ -570,9 +564,7 @@ onMounted(() => {
       </div>
 
       <!-- Users Table -->
-      <PageSideBySide :direction="roleTabDirection">
-        <div :key="roleFilter">
-          <div v-if="isLoading" class="py-10 text-center text-[13px] text-[#6B7280]">
+      <div v-if="isLoading" class="py-10 text-center text-[13px] text-[#6B7280]">
         Loading user directory...
       </div>
       <div v-else-if="users.length === 0" class="py-10 px-5 text-center space-y-3">
@@ -701,8 +693,6 @@ onMounted(() => {
           </tbody>
         </table>
       </div>
-        </div>
-      </PageSideBySide>
 
       <!-- Pagination Footer -->
       <div

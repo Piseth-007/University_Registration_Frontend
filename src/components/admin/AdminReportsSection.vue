@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
-import PageSideBySide from '../common/PageSideBySide.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
 import { navigateTo } from '../../router'
 import { ApiError } from '../../services/api'
@@ -219,21 +218,6 @@ const monthlyAreaPath = computed(() => {
 
 // --- Live Faculties & Majors Directory ---
 const dashboardFacultyFilter = ref<number | 'ALL'>('ALL')
-const facultyTabDirection = ref<'forward' | 'backward'>('forward')
-
-watch(dashboardFacultyFilter, (next, prev) => {
-  if (next === 'ALL') {
-    facultyTabDirection.value = 'backward'
-    return
-  }
-  if (prev === 'ALL') {
-    facultyTabDirection.value = 'forward'
-    return
-  }
-  const prevIdx = props.faculties.findIndex((f) => f.id === prev)
-  const nextIdx = props.faculties.findIndex((f) => f.id === next)
-  facultyTabDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
-})
 const dashboardCatalogSearch = ref('')
 
 const majorsCountByFaculty = computed(() => {
@@ -722,48 +706,44 @@ onMounted(() => {
           </button>
         </SlidingTabs>
 
-        <PageSideBySide :direction="facultyTabDirection">
-          <div :key="String(dashboardFacultyFilter)">
-            <div v-if="filteredDashboardMajors.length === 0" class="py-5 text-center text-[13px] text-[#6B7280]">
-              No majors found for the selected faculty or search query.
-            </div>
-            <div v-else class="overflow-x-auto">
-              <table class="w-full text-left text-[13px]">
-                <thead class="bg-[#F5F6F8] text-[#555555] text-[11.5px] uppercase">
-                  <tr>
-                    <th class="px-4 py-2.5">Major</th>
-                    <th class="px-4 py-2.5">Faculty</th>
-                    <th class="px-4 py-2.5">Degree Level</th>
-                    <th class="px-4 py-2.5">Study Modes</th>
-                    <th class="px-4 py-2.5">Status</th>
-                  </tr>
-                </thead>
-                <tbody class="divide-y divide-[#EBECEF]">
-                  <tr v-for="maj in filteredDashboardMajors" :key="maj.id">
-                    <td class="px-4 py-3 font-semibold text-[#252525]">{{ maj.name }}</td>
-                    <td class="px-4 py-3 text-[#555555]">{{ maj.faculty?.name || '—' }}</td>
-                    <td class="px-4 py-3 text-[#555555]">{{ maj.degree_level }}</td>
-                    <td class="px-4 py-3 text-[#555555]">
-                      {{ (maj.study_modes ?? []).join(', ') || '—' }}
-                    </td>
-                    <td class="px-4 py-3">
-                      <span
-                        class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
-                        :class="
-                          maj.is_active
-                            ? 'bg-[#F0FDF4] text-[#166534]'
-                            : 'bg-[#F3F4F6] text-[#6B7280]'
-                        "
-                      >
-                        {{ maj.is_active ? 'Active' : 'Inactive' }}
-                      </span>
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </PageSideBySide>
+        <div v-if="filteredDashboardMajors.length === 0" class="py-5 text-center text-[13px] text-[#6B7280]">
+          No majors found for the selected faculty or search query.
+        </div>
+        <div v-else class="overflow-x-auto">
+          <table class="w-full text-left text-[13px]">
+            <thead class="bg-[#F5F6F8] text-[#555555] text-[11.5px] uppercase">
+              <tr>
+                <th class="px-4 py-2.5">Major</th>
+                <th class="px-4 py-2.5">Faculty</th>
+                <th class="px-4 py-2.5">Degree Level</th>
+                <th class="px-4 py-2.5">Study Modes</th>
+                <th class="px-4 py-2.5">Status</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EBECEF]">
+              <tr v-for="maj in filteredDashboardMajors" :key="maj.id">
+                <td class="px-4 py-3 font-semibold text-[#252525]">{{ maj.name }}</td>
+                <td class="px-4 py-3 text-[#555555]">{{ maj.faculty?.name || '—' }}</td>
+                <td class="px-4 py-3 text-[#555555]">{{ maj.degree_level }}</td>
+                <td class="px-4 py-3 text-[#555555]">
+                  {{ (maj.study_modes ?? []).join(', ') || '—' }}
+                </td>
+                <td class="px-4 py-3">
+                  <span
+                    class="px-2 py-0.5 rounded-full text-[11px] font-semibold"
+                    :class="
+                      maj.is_active
+                        ? 'bg-[#F0FDF4] text-[#166534]'
+                        : 'bg-[#F3F4F6] text-[#6B7280]'
+                    "
+                  >
+                    {{ maj.is_active ? 'Active' : 'Inactive' }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </template>
     </div>
 

@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
+import SkeletonReveal from '../components/common/SkeletonReveal.vue'
 import { navigateTo } from '../router'
-import { ApiError } from '../services/api'
+import { ApiError, isAbortError } from '../services/api'
 import {
   fetchAdminApplicationsApi,
   type AdminApplicationListResponse,
@@ -24,7 +25,7 @@ const perPage = 15
 const isLoading = ref(true)
 const errorMessage = ref('')
 const applications = ref<ApiAdminApplication[]>([])
-const summary = ref<AdminApplicationListResponse['summary']>({
+const summary = ref<NonNullable<AdminApplicationListResponse['summary']>>({
   total: 0,
   draft: 0,
   submitted: 0,
@@ -34,6 +35,7 @@ const summary = ref<AdminApplicationListResponse['summary']>({
   approved: 0,
   rejected: 0,
 })
+const hasLoadedSummary = ref(false)
 const meta = ref({
   current_page: 1,
   last_page: 1,
@@ -43,8 +45,11 @@ const meta = ref({
 const majors = ref<ApiMajor[]>([])
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+let activeAbortController: AbortController | null = null
 
-async function loadApplications() {
+async function loadApplications(refreshSummary = !hasLoadedSummary.value) {
+  activeAbortController?.abort()
+  activeAbortController = new AbortController()
   isLoading.value = true
   errorMessage.value = ''
   try {
@@ -58,11 +63,17 @@ async function loadApplications() {
       sort: sortDirection.value,
       page: currentPage.value,
       per_page: perPage,
+      include_summary: refreshSummary,
+      signal: activeAbortController.signal,
     })
     applications.value = res.data
-    summary.value = res.summary
+    if (res.summary) {
+      summary.value = res.summary
+      hasLoadedSummary.value = true
+    }
     meta.value = res.meta
   } catch (error) {
+    if (isAbortError(error)) return
     errorMessage.value =
       error instanceof ApiError
         ? error.message
@@ -252,7 +263,7 @@ const kpiCards = computed(() => [
         <button
           type="button"
           class="h-10 px-4 rounded-xl bg-[#781D2B] text-white text-[13px] font-semibold hover:bg-[#5E1621] transition-colors cursor-pointer"
-          @click="loadApplications"
+          @click="loadApplications(true)"
         >
           Refresh
         </button>
@@ -361,30 +372,60 @@ const kpiCards = computed(() => [
         </select>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left border-collapse">
-          <thead>
-            <tr class="bg-[#FAFAFB] border-b border-[#EBECEF] text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
-              <th class="px-5 py-3.5">Application</th>
-              <th class="px-5 py-3.5">Applicant</th>
-              <th class="px-5 py-3.5">Program &amp; Mode</th>
-              <th class="px-5 py-3.5">BacII / School</th>
-              <th class="px-5 py-3.5">Payment</th>
-              <th class="px-5 py-3.5">Status</th>
-              <th class="px-5 py-3.5 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-[#EBECEF] text-[13px]">
-            <tr v-if="isLoading">
-              <td colspan="7" class="px-5 py-10 text-center text-[#6B7280]">
-                Loading applications…
-              </td>
-            </tr>
-            <tr v-else-if="applications.length === 0">
-              <td colspan="7" class="px-5 py-10 text-center text-[#6B7280]">
-                No applications match your current filters.
-              </td>
-            </tr>
+      <SkeletonReveal :loading="isLoading" aria-label="Loading applications">
+        <template #skeleton>
+          <div class="divide-y divide-[#EBECEF]">
+            <div
+              v-for="i in 6"
+              :key="i"
+              class="px-5 py-4 grid grid-cols-12 gap-4 items-center"
+            >
+              <div class="col-span-2 space-y-1.5">
+                <span class="t-skel-bar h-3.5 w-24"></span>
+                <span class="t-skel-bar h-2.5 w-16"></span>
+              </div>
+              <div class="col-span-3 space-y-1.5">
+                <span class="t-skel-bar h-3.5 w-36"></span>
+                <span class="t-skel-bar h-2.5 w-44"></span>
+              </div>
+              <div class="col-span-2 space-y-1.5">
+                <span class="t-skel-bar h-3.5 w-28"></span>
+                <span class="t-skel-bar h-2.5 w-16"></span>
+              </div>
+              <div class="col-span-2 space-y-1.5">
+                <span class="t-skel-bar h-3.5 w-14"></span>
+                <span class="t-skel-bar h-2.5 w-28"></span>
+              </div>
+              <div class="col-span-2 flex gap-2">
+                <span class="t-skel-bar h-5 w-16 rounded-full"></span>
+                <span class="t-skel-bar h-5 w-20 rounded-full"></span>
+              </div>
+              <div class="col-span-1 flex justify-end">
+                <span class="t-skel-box h-8 w-20"></span>
+              </div>
+            </div>
+          </div>
+        </template>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-[#FAFAFB] border-b border-[#EBECEF] text-[11px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
+                <th class="px-5 py-3.5">Application</th>
+                <th class="px-5 py-3.5">Applicant</th>
+                <th class="px-5 py-3.5">Program &amp; Mode</th>
+                <th class="px-5 py-3.5">BacII / School</th>
+                <th class="px-5 py-3.5">Payment</th>
+                <th class="px-5 py-3.5">Status</th>
+                <th class="px-5 py-3.5 text-right">Action</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-[#EBECEF] text-[13px]">
+              <tr v-if="applications.length === 0">
+                <td colspan="7" class="px-5 py-10 text-center text-[#6B7280]">
+                  No applications match your current filters.
+                </td>
+              </tr>
             <tr
               v-for="app in applications"
               :key="app.id"
@@ -453,9 +494,10 @@ const kpiCards = computed(() => [
                 </button>
               </td>
             </tr>
-          </tbody>
-        </table>
-      </div>
+            </tbody>
+          </table>
+        </div>
+      </SkeletonReveal>
 
       <!-- Pagination -->
       <div

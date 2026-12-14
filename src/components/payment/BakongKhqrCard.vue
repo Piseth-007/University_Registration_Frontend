@@ -2,6 +2,7 @@
 import QRCode from 'qrcode'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
+import SkeletonReveal from '../common/SkeletonReveal.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
@@ -361,12 +362,8 @@ onBeforeUnmount(() => {
 
       <!-- Real Scannable QR Matrix + Centered Bakong Currency Emblem -->
       <div class="px-6 py-5 flex flex-col items-center">
-        <div v-if="isLoading" class="w-[216px] h-[216px] rounded-xl bg-[#F3F4F6] animate-pulse flex items-center justify-center text-[12px] text-[#6B7280]">
-          Generating Dynamic KHQR…
-        </div>
-
         <div
-          v-else-if="errorMessage"
+          v-if="errorMessage && !isLoading"
           class="w-full p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#991B1B] text-[12px] text-center"
         >
           <p>{{ errorMessage }}</p>
@@ -379,42 +376,69 @@ onBeforeUnmount(() => {
           </button>
         </div>
 
-        <div v-else class="relative w-[216px] h-[216px] flex items-center justify-center">
-          <img
-            :src="qrDataUrl"
-            :alt="`Dynamic Bakong KHQR for ${referenceNumber}`"
-            class="w-full h-full object-contain rounded-lg transition-opacity"
-            :class="isExpired ? 'opacity-20 blur-[2px]' : ''"
-          />
+        <SkeletonReveal
+          v-else
+          mode="stack"
+          :loading="isLoading"
+          aria-label="Generating dynamic Bakong KHQR"
+        >
+          <template #skeleton>
+            <div class="w-[216px] h-[216px] rounded-xl bg-[#F3F4F6] p-4 flex flex-col items-center justify-center gap-3">
+              <div class="grid grid-cols-3 gap-2 w-28 h-28">
+                <span class="t-skel-box"></span>
+                <span class="t-skel-bar h-full"></span>
+                <span class="t-skel-box"></span>
+                <span class="t-skel-bar h-full"></span>
+                <span class="t-skel-circle w-8 h-8 m-auto"></span>
+                <span class="t-skel-bar h-full"></span>
+                <span class="t-skel-box"></span>
+                <span class="t-skel-bar h-full"></span>
+                <span class="t-skel-box"></span>
+              </div>
+              <span class="text-[11.5px] font-medium text-[#6B7280]">
+                Generating Dynamic KHQR…
+              </span>
+            </div>
+          </template>
 
-          <!-- Centered Circular Currency Emblem ($ or ៛) -->
-          <div
-            v-if="!isExpired"
-            class="absolute w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-xs"
-            aria-hidden="true"
-          >
-            <span
-              class="w-8 h-8 rounded-full bg-[#111827] text-white text-[15px] font-extrabold flex items-center justify-center leading-none"
-            >
-              {{ currencySymbol }}
-            </span>
-          </div>
+          <div class="relative w-[216px] h-[216px] flex items-center justify-center">
+            <img
+              v-if="qrDataUrl"
+              :src="qrDataUrl"
+              :alt="`Dynamic Bakong KHQR for ${referenceNumber}`"
+              class="w-full h-full object-contain rounded-lg transition-opacity"
+              :class="isExpired ? 'opacity-20 blur-[2px]' : ''"
+            />
 
-          <!-- Expired Dynamic QR Overlay -->
-          <div
-            v-if="isExpired"
-            class="absolute inset-0 flex flex-col items-center justify-center text-center p-3"
-          >
-            <p class="text-[12.5px] font-bold text-[#991B1B]">Dynamic QR Expired</p>
-            <button
-              type="button"
-              class="mt-2 px-3.5 py-2 rounded-xl bg-[#E21A1A] hover:bg-[#B91C1C] text-white text-[12px] font-bold shadow-sm cursor-pointer"
-              @click="loadKhqr"
+            <!-- Centered Circular Currency Emblem ($ or ៛) -->
+            <div
+              v-if="qrDataUrl && !isExpired"
+              class="absolute w-10 h-10 rounded-full bg-white flex items-center justify-center shadow-xs"
+              aria-hidden="true"
             >
-              Regenerate KHQR
-            </button>
+              <span
+                class="w-8 h-8 rounded-full bg-[#111827] text-white text-[15px] font-extrabold flex items-center justify-center leading-none"
+              >
+                {{ currencySymbol }}
+              </span>
+            </div>
+
+            <!-- Expired Dynamic QR Overlay -->
+            <div
+              v-if="isExpired"
+              class="absolute inset-0 flex flex-col items-center justify-center text-center p-3"
+            >
+              <p class="text-[12.5px] font-bold text-[#991B1B]">Dynamic QR Expired</p>
+              <button
+                type="button"
+                class="mt-2 px-3.5 py-2 rounded-xl bg-[#E21A1A] hover:bg-[#B91C1C] text-white text-[12px] font-bold shadow-sm cursor-pointer"
+                @click="loadKhqr"
+              >
+                Regenerate KHQR
+              </button>
+            </div>
           </div>
-        </div>
+        </SkeletonReveal>
 
         <p class="text-[11px] font-medium text-[#6B7280] mt-3 text-center">
           Dynamic KHQR • Scan with <strong class="text-[#111827]">Bakong</strong>, ABA, ACLEDA, or Wing

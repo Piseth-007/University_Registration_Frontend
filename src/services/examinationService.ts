@@ -223,6 +223,9 @@ export interface ApiAdminExamination {
   status_label?: string
   published_at: string | null
   assignments_count?: number
+  graded_count?: number
+  accepted_count?: number
+  not_accepted_count?: number
   faculty?: { id: number; name: string; slug: string } | null
   major?: { id: number; name: string; slug: string } | null
   creator?: { id: number; name: string } | null
@@ -272,8 +275,46 @@ export function fetchAdminExaminationsApi(filters?: {
 
 export function fetchAdminExaminationByIdApi(
   examinationId: number,
+  options?: { include_assignments?: boolean; signal?: AbortSignal },
 ): Promise<{ message: string; data: ApiAdminExamination }> {
-  return apiRequest(`/admin/examinations/${examinationId}`, { method: 'GET' })
+  const query = options?.include_assignments ? '?include_assignments=1' : ''
+  return apiRequest(`/admin/examinations/${examinationId}${query}`, {
+    method: 'GET',
+    signal: options?.signal,
+  })
+}
+
+export function fetchAdminExaminationAssignmentsApi(
+  examinationId: number,
+  filters?: {
+    search?: string
+    result_status?: string
+    attendance_status?: string
+    page?: number
+    per_page?: number
+    signal?: AbortSignal
+  },
+): Promise<{
+  message: string
+  data: ApiAdminExaminationAssignment[]
+  meta: PaginationMeta
+}> {
+  const params = new URLSearchParams()
+  if (filters?.search?.trim()) params.set('search', filters.search.trim())
+  if (filters?.result_status && filters.result_status !== 'ALL') {
+    params.set('result_status', filters.result_status)
+  }
+  if (filters?.attendance_status && filters.attendance_status !== 'ALL') {
+    params.set('attendance_status', filters.attendance_status)
+  }
+  if (filters?.page) params.set('page', String(filters.page))
+  if (filters?.per_page) params.set('per_page', String(filters.per_page))
+
+  const query = params.toString() ? `?${params.toString()}` : ''
+  return apiRequest(`/admin/examinations/${examinationId}/assignments${query}`, {
+    method: 'GET',
+    signal: filters?.signal,
+  })
 }
 
 export function createAdminExaminationApi(

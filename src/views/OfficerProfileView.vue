@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import CheckboxCheck from '../components/common/CheckboxCheck.vue'
 import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
@@ -252,12 +253,12 @@ async function handleChangePassword() {
             </select>
           </div>
           <div class="pt-1 space-y-2">
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input v-model="inAppNotifications" type="checkbox" class="rounded border-[#D1D5DB]" />
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <CheckboxCheck v-model="inAppNotifications" size="sm" />
               <span class="text-[#374151]">Enable in-app portal alerts</span>
             </label>
-            <label class="flex items-center gap-2 cursor-pointer">
-              <input v-model="emailNotifications" type="checkbox" class="rounded border-[#D1D5DB]" />
+            <label class="flex items-center gap-2.5 cursor-pointer">
+              <CheckboxCheck v-model="emailNotifications" size="sm" />
               <span class="text-[#374151]">Enable email notifications</span>
             </label>
           </div>

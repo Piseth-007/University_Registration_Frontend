@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
-import PageSideBySide from '../common/PageSideBySide.vue'
 import type {
   HelpSupportInteractionState,
   SupportTicketItem,
@@ -212,12 +211,10 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </span>
       </div>
 
-      <PageSideBySide>
-        <div
-          v-if="selectedTicket && !isEmptyTicketsDemo"
-          :key="selectedTicket.id"
-          class="space-y-4 text-[13px]"
-        >
+      <div
+        v-if="selectedTicket && !isEmptyTicketsDemo"
+        class="space-y-4 text-[13px]"
+      >
         <!-- Ticket Metadata Header -->
         <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1.5">
           <div class="flex items-center justify-between text-[12px]">
@@ -323,14 +320,12 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </div>
       </div>
 
-        <div
-          v-else
-          key="ticket-empty"
-          class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl text-[13px] text-[#555555]"
-        >
-          Select a ticket from "My Support Requests" to inspect its conversation history.
-        </div>
-      </PageSideBySide>
+      <div
+        v-else
+        class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl text-[13px] text-[#555555]"
+      >
+        Select a ticket from "My Support Requests" to inspect its conversation history.
+      </div>
     </section>
   </div>
 </template>

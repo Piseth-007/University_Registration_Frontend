@@ -27,6 +27,13 @@ export function getStoredAuthToken(): string | null {
   )
 }
 
+export function isAbortError(error: unknown): boolean {
+  return (
+    (error instanceof DOMException && error.name === 'AbortError') ||
+    (error instanceof Error && error.name === 'AbortError')
+  )
+}
+
 export interface ApiRequestOptions extends RequestInit {
   token?: string | null
   skipAuth?: boolean
@@ -63,7 +70,10 @@ export async function apiRequest<T>(
       headers,
       body,
     })
-  } catch {
+  } catch (error) {
+    if (isAbortError(error)) {
+      throw error
+    }
     throw new ApiError(
       0,
       'Unable to connect to the authentication server. Please verify that the backend API is running.',

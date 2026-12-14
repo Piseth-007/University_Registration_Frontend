@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
 import BakongKhqrCard from '../components/payment/BakongKhqrCard.vue'
+import AccordionPanel from '../components/common/AccordionPanel.vue'
+import CheckboxCheck from '../components/common/CheckboxCheck.vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
-import PageSideBySide from '../components/common/PageSideBySide.vue'
 import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
@@ -110,11 +111,6 @@ const examData = ref<ApiStudentExaminationData | null>(null)
 const examResult = ref<ApiStudentExaminationResultData | null>(null)
 
 const currentStep = ref<WizardStep>(1)
-const stepDirection = ref<'forward' | 'backward'>('forward')
-
-watch(currentStep, (next, prev) => {
-  stepDirection.value = next < prev ? 'backward' : 'forward'
-})
 
 // Step 1: Program Form
 const programForm = reactive({
@@ -1230,13 +1226,11 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </div>
 
-      <PageSideBySide :direction="stepDirection">
-        <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
-        <section
-          v-if="currentStep === 1"
-          key="step-1"
-          class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
-        >
+      <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
+      <section
+        v-if="currentStep === 1"
+        class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
+      >
         <div
           v-if="applications.length > 1 && stepCompletion[2] && stepCompletion[3]"
           class="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-2.5 text-[12.5px] font-medium text-[#166534]"
@@ -1405,8 +1399,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-        <!-- ================= STEP 2: PERSONAL & HIGH SCHOOL INFO ================= -->
-        <section v-else-if="currentStep === 2" key="step-2" class="space-y-4">
+      <!-- ================= STEP 2: PERSONAL & HIGH SCHOOL INFO ================= -->
+      <section v-else-if="currentStep === 2" class="space-y-4">
         <!-- Card A: Basic Identity -->
         <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
           <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
@@ -2114,8 +2108,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-        <!-- ================= STEP 3: UPLOAD DOCUMENTS ================= -->
-        <section v-else-if="currentStep === 3" key="step-3" class="space-y-3">
+      <!-- ================= STEP 3: UPLOAD DOCUMENTS ================= -->
+      <section v-else-if="currentStep === 3" class="space-y-3">
         <div class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-3.5 text-[12.5px] text-[#4B5563]">
           Take a clear photo with your phone or choose a PDF/image (max 5 MB each). Items marked
           <span class="text-[#781D2B] font-bold">Required</span> must be uploaded.
@@ -2189,8 +2183,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-        <!-- ================= STEP 4: APPLICATION FEE PAYMENT ================= -->
-        <section v-else-if="currentStep === 4" key="step-4" class="space-y-4">
+      <!-- ================= STEP 4: APPLICATION FEE PAYMENT ================= -->
+      <section v-else-if="currentStep === 4" class="space-y-4">
         <!-- KHQR & School Account Card -->
         <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
           <div class="bg-[#781D2B] text-white px-4 sm:px-6 py-4 flex items-center justify-between">
@@ -2367,8 +2361,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-        <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
-        <section v-else-if="currentStep === 5" key="step-5" class="space-y-4">
+      <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
+      <section v-else-if="currentStep === 5" class="space-y-4">
         <div class="bg-white rounded-2xl border border-[#E5E7EB] divide-y divide-[#F3F4F6]">
           <!-- 1. Program Summary -->
           <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
@@ -2468,18 +2462,17 @@ function paymentMethodLabel(code?: string | null): string {
         <label
           class="bg-white rounded-2xl border border-[#E5E7EB] p-4 flex items-start gap-3 cursor-pointer select-none"
         >
-          <input
+          <CheckboxCheck
             v-model="declarationAccepted"
-            type="checkbox"
-            class="w-5 h-5 mt-0.5 accent-[#781D2B] rounded shrink-0 cursor-pointer"
+            size="lg"
+            class="mt-0.5"
           />
           <span class="text-[13px] text-[#374151] leading-relaxed">
             I confirm that all my information, uploaded documents, and application fee payment slip
             are true and accurate.
           </span>
         </label>
-        </section>
-      </PageSideBySide>
+      </section>
 
       <!-- Sticky Mobile Bottom Action Bar -->
       <div
@@ -2827,44 +2820,64 @@ function paymentMethodLabel(code?: string | null): string {
         </section>
 
         <!-- Collapsible Submitted Application Details -->
-        <div class="print:hidden bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
-          <button
-            type="button"
-            class="w-full px-5 py-3.5 flex items-center justify-between text-[13.5px] font-bold text-[#374151] hover:bg-[#F9FAFB] cursor-pointer"
-            @click="showSubmittedDetails = !showSubmittedDetails"
-          >
-            <span>View My Submitted Information</span>
-            <span>{{ showSubmittedDetails ? '▲' : '▼' }}</span>
-          </button>
+        <AccordionPanel
+          :open="showSubmittedDetails"
+          panel-id="submitted-application-details-panel"
+          content-class="px-5 pb-5 pt-3 border-t border-[#F3F4F6] space-y-2.5 text-[13px] text-[#4B5563]"
+          class="print:hidden bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden"
+        >
+          <template #trigger="{ open }">
+            <button
+              type="button"
+              :aria-expanded="open"
+              aria-controls="submitted-application-details-panel"
+              class="w-full px-5 py-3.5 flex items-center justify-between text-[13.5px] font-bold text-[#374151] hover:bg-[#F9FAFB] transition-colors cursor-pointer"
+              @click="showSubmittedDetails = !showSubmittedDetails"
+            >
+              <span>View My Submitted Information</span>
+              <span class="t-acc-chevron text-[#6B7280]" aria-hidden="true">
+                <svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                >
+                  <path d="m6 9 6 6 6-6" vector-effect="non-scaling-stroke" />
+                </svg>
+              </span>
+            </button>
+          </template>
 
-          <div v-if="showSubmittedDetails" class="px-5 pb-5 pt-2 border-t border-[#F3F4F6] space-y-2.5 text-[13px] text-[#4B5563]">
-            <p>
-              <strong class="text-[#111827]">Program:</strong>
-              {{ application.major?.name || '—' }} ({{ application.faculty?.name || '—' }})
-            </p>
-            <p>
-              <strong class="text-[#111827]">Applicant:</strong>
-              {{ application.personal_info?.full_name_khmer || '—' }} /
-              {{ application.personal_info?.full_name_english || '—' }}
-            </p>
-            <p>
-              <strong class="text-[#111827]">Phone &amp; Email:</strong>
-              {{ application.personal_info?.phone || '—' }} ·
-              {{ application.personal_info?.email || authUser?.email }}
-            </p>
-            <p>
-              <strong class="text-[#111827]">High School:</strong>
-              {{ application.academic_background?.high_school_name_khmer || '—' }} ({{
-                application.academic_background?.high_school_graduation_year || '—'
-              }})
-            </p>
-            <p>
-              <strong class="text-[#111827]">Payment Reference:</strong>
-              {{ paymentMethodLabel(application.payment_method) }} ·
-              {{ application.payment_reference || '—' }}
-            </p>
-          </div>
-        </div>
+          <p>
+            <strong class="text-[#111827]">Program:</strong>
+            {{ application.major?.name || '—' }} ({{ application.faculty?.name || '—' }})
+          </p>
+          <p>
+            <strong class="text-[#111827]">Applicant:</strong>
+            {{ application.personal_info?.full_name_khmer || '—' }} /
+            {{ application.personal_info?.full_name_english || '—' }}
+          </p>
+          <p>
+            <strong class="text-[#111827]">Phone &amp; Email:</strong>
+            {{ application.personal_info?.phone || '—' }} ·
+            {{ application.personal_info?.email || authUser?.email }}
+          </p>
+          <p>
+            <strong class="text-[#111827]">High School:</strong>
+            {{ application.academic_background?.high_school_name_khmer || '—' }} ({{
+              application.academic_background?.high_school_graduation_year || '—'
+            }})
+          </p>
+          <p>
+            <strong class="text-[#111827]">Payment Reference:</strong>
+            {{ paymentMethodLabel(application.payment_method) }} ·
+            {{ application.payment_reference || '—' }}
+          </p>
+        </AccordionPanel>
       </div>
     </template>
   </main>

@@ -1,0 +1,131 @@
+/*
+ * transitions.dev — Checkbox check
+ * Docs: https://transitions.dev/detail.html?t=checkbox-check
+ *
+ * Tactile check/uncheck sequence: box fills first with a subtle tactile
+ * pop, then the SVG checkmark draws via stroke-dashoffset; unchecking
+ * reverses briskly without delay. Motion tokens are exposed on :root.
+ */
+
+:root {
+  --check-box: 150ms;
+  --check-draw: 320ms;
+  --check-delay: 50ms;
+  --check-uncheck: 150ms;
+  --check-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --check-scale: 0.9;
+  --check-distance: 0px;
+  --check-blur: 0px;
+  --check-accent: #781d2b;
+  --check-border: #d1d5db;
+  --check-size: 18px;
+}
+
+@keyframes t-check-pop {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(var(--check-scale));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.t-check-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  vertical-align: middle;
+}
+
+.t-check-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.t-check-box {
+  width: var(--check-size);
+  height: var(--check-size);
+  border-radius: 5px;
+  border: 1.5px solid var(--check-border);
+  background-color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition:
+    background-color var(--check-uncheck) var(--check-ease),
+    border-color var(--check-uncheck) var(--check-ease),
+    box-shadow var(--check-uncheck) var(--check-ease);
+  will-change: transform, background-color, border-color;
+}
+
+.t-check-wrap:hover .t-check-input:not(:disabled):not(:checked) + .t-check-box {
+  border-color: var(--check-accent);
+}
+
+.t-check-input:focus-visible + .t-check-box {
+  outline: none;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--check-accent) 22%, transparent);
+  border-color: var(--check-accent);
+}
+
+.t-check-input:disabled + .t-check-box {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.t-check-input:checked + .t-check-box {
+  background-color: var(--check-accent);
+  border-color: var(--check-accent);
+  transition:
+    background-color var(--check-box) var(--check-ease),
+    border-color var(--check-box) var(--check-ease),
+    box-shadow var(--check-box) var(--check-ease);
+  animation: t-check-pop var(--check-box) var(--check-ease);
+}
+
+.t-check-svg {
+  width: 72%;
+  height: 72%;
+  overflow: visible;
+}
+
+.t-check-path {
+  stroke: #ffffff;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset var(--check-uncheck) var(--check-ease) 0ms,
+    opacity var(--check-uncheck) var(--check-ease) 0ms;
+}
+
+.t-check-input:checked + .t-check-box .t-check-path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition:
+    stroke-dashoffset var(--check-draw) var(--check-ease) var(--check-delay),
+    opacity 60ms ease var(--check-delay);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-check-box,
+  .t-check-input:checked + .t-check-box,
+  .t-check-path,
+  .t-check-input:checked + .t-check-box .t-check-path {
+    animation: none !important;
+    transition: none !important;
+  }
+}

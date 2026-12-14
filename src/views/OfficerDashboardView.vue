@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
+import SkeletonReveal from '../components/common/SkeletonReveal.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -15,12 +16,15 @@ const isLoading = ref(true)
 const errorMessage = ref('')
 const dashboardData = ref<OfficerDashboardData | null>(null)
 
-async function loadDashboard() {
-  isLoading.value = true
+async function loadDashboard(forceRefresh = false) {
+  if (!dashboardData.value) {
+    isLoading.value = true
+  }
   errorMessage.value = ''
   try {
     const res = await fetchOfficerDashboardApi(
       academicYearFilter.value === 'ALL' ? undefined : academicYearFilter.value,
+      forceRefresh,
     )
     dashboardData.value = res.data
   } catch (error) {
@@ -97,20 +101,34 @@ const statusSegments = computed(() => {
   })
 })
 
-const monthlySubmissions = computed(() => dashboardData.value?.monthly_submissions ?? [])
+const monthlySubmissions = computed(() =>
+  Array.isArray(dashboardData.value?.monthly_submissions)
+    ? dashboardData.value.monthly_submissions
+    : [],
+)
 const maxMonthlyCount = computed(() =>
   Math.max(1, ...monthlySubmissions.value.map((m) => m.count)),
 )
 
-const majorBreakdown = computed(() => dashboardData.value?.major_breakdown ?? [])
+const majorBreakdown = computed(() =>
+  Array.isArray(dashboardData.value?.major_breakdown)
+    ? dashboardData.value.major_breakdown
+    : [],
+)
 const maxMajorCount = computed(() =>
   Math.max(1, ...majorBreakdown.value.map((m) => m.count)),
 )
 
-const recentActivities = computed(() => dashboardData.value?.recent_activities ?? [])
+const recentActivities = computed(() =>
+  Array.isArray(dashboardData.value?.recent_activities)
+    ? dashboardData.value.recent_activities
+    : [],
+)
 
 const filteredRecentApps = computed(() => {
-  const apps = dashboardData.value?.recent_applications ?? []
+  const apps = Array.isArray(dashboardData.value?.recent_applications)
+    ? dashboardData.value.recent_applications
+    : []
   const q = officerGlobalSearchQuery.value.trim().toLowerCase()
   if (!q) return apps
   return apps.filter(
@@ -222,25 +240,47 @@ function formatDateTime(iso: string | null | undefined): string {
       <button
         type="button"
         class="px-3 py-1 rounded-lg bg-white border border-[#FECACA] text-[12px] font-semibold hover:bg-[#FEE2E2] cursor-pointer"
-        @click="loadDashboard"
+        @click="loadDashboard(true)"
       >
         Retry
       </button>
     </div>
 
-    <!-- Loading Skeleton -->
-    <div v-if="isLoading" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-      <div
-        v-for="i in 4"
-        :key="i"
-        class="h-28 bg-white rounded-2xl border border-[#E2E4E9] animate-pulse p-5"
-      >
-        <div class="h-3 w-28 bg-[#E5E7EB] rounded"></div>
-        <div class="h-7 w-16 bg-[#E5E7EB] rounded mt-4"></div>
-      </div>
-    </div>
+    <!-- Dashboard Analytics with Skeleton Loader & Reveal -->
+    <SkeletonReveal
+      :loading="isLoading"
+      content-class="space-y-6"
+      skeleton-class="space-y-6"
+      aria-label="Loading officer dashboard analytics"
+    >
+      <template #skeleton>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div
+            v-for="i in 4"
+            :key="i"
+            class="h-28 bg-white rounded-2xl border border-[#E2E4E9] p-5 flex flex-col justify-between"
+          >
+            <span class="t-skel-bar h-3 w-28"></span>
+            <span class="t-skel-bar h-8 w-20"></span>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div
+            v-for="i in 3"
+            :key="`panel-${i}`"
+            class="h-64 bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-4"
+          >
+            <span class="t-skel-bar h-4 w-40"></span>
+            <div class="space-y-3 pt-2">
+              <span class="t-skel-bar h-3 w-full"></span>
+              <span class="t-skel-bar h-3 w-5/6"></span>
+              <span class="t-skel-bar h-3 w-4/6"></span>
+              <span class="t-skel-box h-24 w-full mt-4"></span>
+            </div>
+          </div>
+        </div>
+      </template>
 
-    <template v-else>
       <!-- KPI Stat Cards -->
       <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-5">
@@ -532,6 +572,6 @@ function formatDateTime(iso: string | null | undefined): string {
           </li>
         </ul>
       </section>
-    </template>
+    </SkeletonReveal>
   </div>
 </template>

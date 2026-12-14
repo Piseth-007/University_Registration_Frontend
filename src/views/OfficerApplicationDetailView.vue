@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import OfficerDocumentPreviewModal from '../components/officer-dashboard/OfficerDocumentPreviewModal.vue'
-import PageSideBySide from '../components/common/PageSideBySide.vue'
+import CheckboxCheck from '../components/common/CheckboxCheck.vue'
 import { navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -676,34 +676,32 @@ function formatDate(iso: string | null | undefined): string {
               </div>
 
               <!-- Live Inline Preview -->
-              <PageSideBySide v-if="selectedDoc">
-                <div
-                  :key="selectedDoc.id"
-                  class="rounded-2xl border border-[#E2E4E9] bg-[#F5F6F8] min-h-[260px] flex items-center justify-center p-3 overflow-hidden"
-                >
-                  <div v-if="isLoadingPreview" class="text-[13px] text-[#6B7280] py-12">
-                    Loading secure preview…
-                  </div>
-                  <div v-else-if="previewError" class="text-[13px] text-[#991B1B] py-10 text-center">
-                    {{ previewError }}
-                  </div>
-                  <img
-                    v-else-if="inlinePreviewUrl && inlinePreviewType.startsWith('image/')"
-                    :src="inlinePreviewUrl"
-                    :alt="selectedDoc.original_name"
-                    class="max-h-[340px] rounded-xl object-contain bg-white shadow-sm"
-                  />
-                  <iframe
-                    v-else-if="inlinePreviewUrl && inlinePreviewType.includes('pdf')"
-                    :src="inlinePreviewUrl"
-                    :title="selectedDoc.original_name"
-                    class="w-full h-[340px] rounded-xl bg-white"
-                  ></iframe>
-                  <div v-else class="text-center py-8 text-[13px] text-[#6B7280]">
-                    {{ selectedDoc.original_name }}
-                  </div>
+              <div
+                v-if="selectedDoc"
+                class="rounded-2xl border border-[#E2E4E9] bg-[#F5F6F8] min-h-[260px] flex items-center justify-center p-3 overflow-hidden"
+              >
+                <div v-if="isLoadingPreview" class="text-[13px] text-[#6B7280] py-12">
+                  Loading secure preview…
                 </div>
-              </PageSideBySide>
+                <div v-else-if="previewError" class="text-[13px] text-[#991B1B] py-10 text-center">
+                  {{ previewError }}
+                </div>
+                <img
+                  v-else-if="inlinePreviewUrl && inlinePreviewType.startsWith('image/')"
+                  :src="inlinePreviewUrl"
+                  :alt="selectedDoc.original_name"
+                  class="max-h-[340px] rounded-xl object-contain bg-white shadow-sm"
+                />
+                <iframe
+                  v-else-if="inlinePreviewUrl && inlinePreviewType.includes('pdf')"
+                  :src="inlinePreviewUrl"
+                  :title="selectedDoc.original_name"
+                  class="w-full h-[340px] rounded-xl bg-white"
+                ></iframe>
+                <div v-else class="text-center py-8 text-[13px] text-[#6B7280]">
+                  {{ selectedDoc.original_name }}
+                </div>
+              </div>
 
               <!-- Document Verification Controls -->
               <div v-if="selectedDoc" class="space-y-3 pt-2 border-t border-[#EBECEF]">
@@ -742,8 +740,8 @@ function formatDate(iso: string | null | undefined): string {
                 </div>
 
                 <div class="flex flex-wrap items-center gap-3 text-[12px]">
-                  <label class="inline-flex items-center gap-1.5 cursor-pointer text-[#374151]">
-                    <input v-model="flagAppOnDocReject" type="checkbox" class="rounded border-[#D1D5DB]" />
+                  <label class="inline-flex items-center gap-2 cursor-pointer text-[#374151]">
+                    <CheckboxCheck v-model="flagAppOnDocReject" size="sm" />
                     <span>Also flag application as Need Correction</span>
                   </label>
                   <input

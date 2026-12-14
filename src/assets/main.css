@@ -1,10 +1,12 @@
 @import "tailwindcss";
 @import "./transitions/number-pop-in.css";
-@import "./transitions/page-side-by-side.css";
 @import "./transitions/modal-open-close.css";
 @import "./transitions/notification-badge.css";
 @import "./transitions/tabs-sliding.css";
 @import "./transitions/menu-dropdown.css";
+@import "./transitions/accordion.css";
+@import "./transitions/checkbox-check.css";
+@import "./transitions/skeleton-loader-and-reveal.css";
 
 @theme {
   --color-crimson: #7b1b29;

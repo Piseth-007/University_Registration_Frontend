@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
 import ModalTransition from '../common/ModalTransition.vue'
+import CheckboxCheck from '../common/CheckboxCheck.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
-import PageSideBySide from '../common/PageSideBySide.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
@@ -51,21 +51,6 @@ function showSuccess(message: string) {
 
 // --- Master-Detail Selection & Filters ---
 const selectedFacultyId = ref<number | 'ALL'>('ALL')
-const facultyPanelDirection = ref<'forward' | 'backward'>('forward')
-
-watch(selectedFacultyId, (next, prev) => {
-  if (next === 'ALL') {
-    facultyPanelDirection.value = 'backward'
-    return
-  }
-  if (prev === 'ALL') {
-    facultyPanelDirection.value = 'forward'
-    return
-  }
-  const prevIdx = props.faculties.findIndex((f) => f.id === prev)
-  const nextIdx = props.faculties.findIndex((f) => f.id === next)
-  facultyPanelDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
-})
 const facultySearch = ref('')
 const majorSearch = ref('')
 const majorStatusFilter = ref<'ALL' | 'active' | 'inactive'>('ALL')
@@ -777,8 +762,6 @@ function studyModeChipClass(mode: string): string {
 
       <!-- RIGHT 8 COLS: Majors Workspace -->
       <div class="xl:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] overflow-hidden">
-        <PageSideBySide :direction="facultyPanelDirection">
-          <div :key="String(selectedFacultyId)">
         <!-- Selected Faculty Banner & Toolbar -->
         <div class="p-5 border-b border-[#EBECEF] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -950,8 +933,6 @@ function studyModeChipClass(mode: string): string {
             </tbody>
           </table>
         </div>
-          </div>
-        </PageSideBySide>
       </div>
     </div>
 
@@ -1024,11 +1005,7 @@ function studyModeChipClass(mode: string): string {
           </div>
 
           <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
-            <input
-              v-model="facultyForm.is_active"
-              type="checkbox"
-              class="w-4 h-4 rounded border-[#D1D5DB] accent-[#781D2B]"
-            />
+            <CheckboxCheck v-model="facultyForm.is_active" />
             <span class="font-medium text-[#252525]">
               Active (visible in student application catalog)
             </span>
@@ -1175,11 +1152,7 @@ function studyModeChipClass(mode: string): string {
           </div>
 
           <label class="inline-flex items-center gap-2.5 cursor-pointer pt-1">
-            <input
-              v-model="majorForm.is_active"
-              type="checkbox"
-              class="w-4 h-4 rounded border-[#D1D5DB] accent-[#781D2B]"
-            />
+            <CheckboxCheck v-model="majorForm.is_active" />
             <span class="font-medium text-[#252525]">
               Active (students can apply to this major)
             </span>

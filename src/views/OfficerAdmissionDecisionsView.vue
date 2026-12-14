@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import SkeletonReveal from '../components/common/SkeletonReveal.vue'
 import { navigateTo } from '../router'
-import { ApiError } from '../services/api'
+import { ApiError, isAbortError } from '../services/api'
 import {
   decideApplicationApi,
   fetchAdminApplicationsApi,
@@ -22,7 +23,7 @@ const isLoading = ref(true)
 const errorMessage = ref('')
 const toastMessage = ref('')
 const applications = ref<ApiAdminApplication[]>([])
-const summary = ref<AdminApplicationListResponse['summary']>({
+const summary = ref<NonNullable<AdminApplicationListResponse['summary']>>({
   total: 0,
   draft: 0,
   submitted: 0,
@@ -32,6 +33,7 @@ const summary = ref<AdminApplicationListResponse['summary']>({
   approved: 0,
   rejected: 0,
 })
+const hasLoadedSummary = ref(false)
 const meta = ref({ current_page: 1, last_page: 1, per_page: 12, total: 0 })
 
 // Inline decision modal
@@ -41,8 +43,11 @@ const decisionFeedback = ref('')
 const isSubmitting = ref(false)
 
 let searchTimer: ReturnType<typeof setTimeout> | null = null
+let activeAbortController: AbortController | null = null
 
-async function loadApplications() {
+async function loadApplications(refreshSummary = !hasLoadedSummary.value) {
+  activeAbortController?.abort()
+  activeAbortController = new AbortController()
   isLoading.value = true
   errorMessage.value = ''
   try {
@@ -52,11 +57,17 @@ async function loadApplications() {
       search: combinedSearch || undefined,
       page: currentPage.value,
       per_page: 12,
+      include_summary: refreshSummary,
+      signal: activeAbortController.signal,
     })
     applications.value = res.data
-    summary.value = res.summary
+    if (res.summary) {
+      summary.value = res.summary
+      hasLoadedSummary.value = true
+    }
     meta.value = res.meta
   } catch (error) {
+    if (isAbortError(error)) return
     errorMessage.value =
       error instanceof ApiError ? error.message : 'Unable to load admission decisions.'
   } finally {
@@ -108,7 +119,7 @@ async function confirmDecision() {
       toastMessage.value = ''
     }, 4500)
     decisionTarget.value = null
-    await loadApplications()
+    await loadApplications(true)
     triggerOfficerHeaderRefresh()
   } catch (error) {
     errorMessage.value =
@@ -213,16 +224,43 @@ function statusBadgeClass(status: string): string {
       {{ errorMessage }}
     </div>
 
-    <div v-if="isLoading" class="bg-white rounded-2xl border border-[#E2E4E9] p-10 text-center text-[#6B7280] text-[13.5px]">
-      Loading decision candidates…
-    </div>
+    <SkeletonReveal
+      :loading="isLoading"
+      aria-label="Loading admission decision candidates"
+    >
+      <template #skeleton>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          <div
+            v-for="i in 6"
+            :key="i"
+            class="bg-white rounded-2xl border border-[#E2E4E9] p-5 space-y-4"
+          >
+            <div class="flex items-center justify-between gap-2">
+              <span class="t-skel-bar h-3.5 w-28"></span>
+              <span class="t-skel-bar h-5 w-20 rounded-full"></span>
+            </div>
+            <div class="space-y-2">
+              <span class="t-skel-bar h-4 w-44"></span>
+              <span class="t-skel-bar h-3 w-36"></span>
+            </div>
+            <div class="pt-3 border-t border-[#EBECEF] grid grid-cols-2 gap-3">
+              <span class="t-skel-bar h-8 w-full"></span>
+              <span class="t-skel-bar h-8 w-full"></span>
+            </div>
+            <div class="flex gap-2 pt-2">
+              <span class="t-skel-box h-9 flex-1"></span>
+              <span class="t-skel-box h-9 w-20"></span>
+            </div>
+          </div>
+        </div>
+      </template>
 
-    <div v-else-if="applications.length === 0" class="bg-white rounded-2xl border border-[#E2E4E9] p-10 text-center text-[#6B7280] text-[13.5px]">
-      No applications found in this category.
-    </div>
+      <div v-if="applications.length === 0" class="bg-white rounded-2xl border border-[#E2E4E9] p-10 text-center text-[#6B7280] text-[13.5px]">
+        No applications found in this category.
+      </div>
 
-    <!-- Decision Cards Grid -->
-    <section v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+      <!-- Decision Cards Grid -->
+      <section v-else class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
       <article
         v-for="app in applications"
         :key="app.id"
@@ -296,7 +334,8 @@ function statusBadgeClass(status: string): string {
           </template>
         </div>
       </article>
-    </section>
+      </section>
+    </SkeletonReveal>
 
     <!-- Pagination -->
     <div

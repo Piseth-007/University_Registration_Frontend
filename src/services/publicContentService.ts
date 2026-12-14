@@ -33,7 +33,7 @@ export interface ApiNewsArticle {
   title: string
   category: string
   summary: string
-  content: string
+  content?: string
   image_url: string | null
   author_office: string
   is_featured: boolean
@@ -117,6 +117,8 @@ export function fetchNewsArticlesApi(filters?: {
   featured?: boolean
   page?: number
   per_page?: number
+  include_content?: boolean
+  signal?: AbortSignal
 }): Promise<{
   message: string
   data: ApiNewsArticle[]
@@ -130,10 +132,12 @@ export function fetchNewsArticlesApi(filters?: {
   if (filters?.featured) params.set('featured', 'true')
   if (filters?.page) params.set('page', String(filters.page))
   if (filters?.per_page) params.set('per_page', String(filters.per_page))
+  if (filters?.include_content) params.set('include_content', '1')
 
   const query = params.toString() ? `?${params.toString()}` : ''
   return apiRequest(`/news${query}`, {
     method: 'GET',
     skipAuth: true,
+    signal: filters?.signal,
   })
 }

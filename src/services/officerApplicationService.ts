@@ -57,6 +57,7 @@ export interface ApiAdminApplication {
   personal_info?: Record<string, unknown> | null
   academic_background?: Record<string, unknown> | null
   documents?: ApiApplicationDocumentSummary[]
+  documents_count?: number
   examination_assignment?: {
     id: number
     examination_id: number
@@ -154,7 +155,7 @@ export interface OfficerDashboardData {
 
 export interface AdminApplicationListResponse {
   message: string
-  summary: {
+  summary?: {
     total: number
     draft: number
     submitted: number
@@ -178,21 +179,61 @@ export interface AdminApplicationFilterParams {
   sort?: 'newest' | 'oldest'
   page?: number
   per_page?: number
+  include_summary?: boolean
+  signal?: AbortSignal
+}
+
+const DASHBOARD_CACHE_TTL_MS = 15_000
+const dashboardCache = new Map<
+  string,
+  { data: { message: string; data: OfficerDashboardData }; expiresAt: number }
+>()
+const dashboardInFlight = new Map<string, Promise<{ message: string; data: OfficerDashboardData }>>()
+
+export function clearOfficerDashboardCache(): void {
+  dashboardCache.clear()
+  dashboardInFlight.clear()
 }
 
 export function fetchOfficerDashboardApi(
   academicYear?: string,
+  forceRefresh = false,
 ): Promise<{ message: string; data: OfficerDashboardData }> {
   const query =
     academicYear && academicYear !== 'ALL'
       ? `?academic_year=${encodeURIComponent(academicYear)}`
       : ''
-  return apiRequest<{ message: string; data: OfficerDashboardData }>(
+
+  if (!forceRefresh) {
+    const cached = dashboardCache.get(query)
+    if (cached && cached.expiresAt > Date.now()) {
+      return Promise.resolve(cached.data)
+    }
+    const pending = dashboardInFlight.get(query)
+    if (pending) {
+      return pending
+    }
+  }
+
+  const request = apiRequest<{ message: string; data: OfficerDashboardData }>(
     `/admin/dashboard${query}`,
     {
       method: 'GET',
     },
   )
+    .then((response) => {
+      dashboardCache.set(query, {
+        data: response,
+        expiresAt: Date.now() + DASHBOARD_CACHE_TTL_MS,
+      })
+      return response
+    })
+    .finally(() => {
+      dashboardInFlight.delete(query)
+    })
+
+  dashboardInFlight.set(query, request)
+  return request
 }
 
 export function fetchAdminApplicationsApi(
@@ -216,10 +257,12 @@ export function fetchAdminApplicationsApi(
   if (filters?.sort) params.set('sort', filters.sort)
   if (filters?.page) params.set('page', String(filters.page))
   if (filters?.per_page) params.set('per_page', String(filters.per_page))
+  if (filters?.include_summary === false) params.set('include_summary', '0')
 
   const query = params.toString() ? `?${params.toString()}` : ''
   return apiRequest<AdminApplicationListResponse>(`/admin/applications${query}`, {
     method: 'GET',
+    signal: filters?.signal,
   })
 }
 
