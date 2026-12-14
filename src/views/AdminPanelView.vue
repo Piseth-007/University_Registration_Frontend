@@ -5,6 +5,7 @@ import AdminProgramsSection from '../components/admin/AdminProgramsSection.vue'
 import AdminReportsSection from '../components/admin/AdminReportsSection.vue'
 import AdminSettingsSection from '../components/admin/AdminSettingsSection.vue'
 import AdminUsersSection from '../components/admin/AdminUsersSection.vue'
+import PageSideBySide from '../components/common/PageSideBySide.vue'
 import DashboardFooter from '../components/dashboard/DashboardFooter.vue'
 import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
@@ -33,7 +34,7 @@ import type {
   OfficerNotificationDropdownItem,
 } from '../types/admissions'
 
-const { path } = useRoute()
+const { path, direction } = useRoute()
 
 function getSectionFromPath(currentPath: string): OfficerNavId {
   if (currentPath === '/admin/programs') return 'admin-programs'
@@ -276,43 +277,48 @@ onMounted(() => {
       />
 
       <main class="flex-1 px-4 sm:px-7 py-6 sm:py-8 max-w-[1440px] w-full mx-auto space-y-6">
-        <!-- 1. FACULTIES & MAJORS -->
-        <AdminProgramsSection
-          v-if="activeSidebarId === 'admin-programs'"
-          :faculties="faculties"
-          :majors="majors"
-          :is-loading="isLoadingCatalog"
-          :initial-error="catalogError"
-          @refresh="loadCatalog(true)"
-        />
+        <PageSideBySide :direction="direction">
+          <!-- 1. FACULTIES & MAJORS -->
+          <AdminProgramsSection
+            v-if="activeSidebarId === 'admin-programs'"
+            key="admin-programs"
+            :faculties="faculties"
+            :majors="majors"
+            :is-loading="isLoadingCatalog"
+            :initial-error="catalogError"
+            @refresh="loadCatalog(true)"
+          />
 
-        <!-- 2. STAFF & STUDENT USERS -->
-        <AdminUsersSection
-          v-else-if="activeSidebarId === 'admin-users'"
-          :faculties="faculties"
-          :all-applications="allApplications"
-        />
+          <!-- 2. STAFF & STUDENT USERS -->
+          <AdminUsersSection
+            v-else-if="activeSidebarId === 'admin-users'"
+            key="admin-users"
+            :faculties="faculties"
+            :all-applications="allApplications"
+          />
 
-        <!-- 3. UNIVERSITY OVERVIEW & REPORTS -->
-        <AdminReportsSection
-          v-else-if="activeSidebarId === 'reports'"
-          :faculties="faculties"
-          :majors="majors"
-          :all-applications="allApplications"
-          :is-loading-catalog="isLoadingCatalog"
-          :catalog-error="catalogError"
-          :global-search-query="globalSearchQuery"
-          @refresh-catalog="loadCatalog(true)"
-        />
+          <!-- 3. UNIVERSITY OVERVIEW & REPORTS -->
+          <AdminReportsSection
+            v-else-if="activeSidebarId === 'reports'"
+            key="reports"
+            :faculties="faculties"
+            :majors="majors"
+            :all-applications="allApplications"
+            :is-loading-catalog="isLoadingCatalog"
+            :catalog-error="catalogError"
+            :global-search-query="globalSearchQuery"
+            @refresh-catalog="loadCatalog(true)"
+          />
 
-        <!-- 4. INTAKE & SYSTEM SETTINGS -->
-        <AdminSettingsSection v-else-if="activeSidebarId === 'admin-settings'" />
+          <!-- 4. INTAKE & SYSTEM SETTINGS -->
+          <AdminSettingsSection v-else-if="activeSidebarId === 'admin-settings'" key="admin-settings" />
 
-        <!-- 5. ADMIN PROFILE & AVATAR -->
-        <OfficerProfileView v-else-if="activeSidebarId === 'my-profile'" />
+          <!-- 5. ADMIN PROFILE & AVATAR -->
+          <OfficerProfileView v-else-if="activeSidebarId === 'my-profile'" key="my-profile" />
 
-        <!-- 6. SYSTEM AUDIT LOGS -->
-        <AdminAuditLogsSection v-else />
+          <!-- 6. SYSTEM AUDIT LOGS -->
+          <AdminAuditLogsSection v-else key="admin-audit" />
+        </PageSideBySide>
       </main>
 
       <DashboardFooter />

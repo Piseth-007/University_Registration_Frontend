@@ -2,6 +2,9 @@
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
+import PageSideBySide from '../common/PageSideBySide.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
   createAdminUserApi,
@@ -129,7 +132,12 @@ async function loadUsers(page = 1) {
   }
 }
 
+const roleTabDirection = ref<'forward' | 'backward'>('forward')
+
 function selectRoleTab(role: 'ALL' | 'admin' | 'staff' | 'student') {
+  const prevIdx = roleTabs.findIndex((t) => t.id === roleFilter.value)
+  const nextIdx = roleTabs.findIndex((t) => t.id === role)
+  roleTabDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
   roleFilter.value = role
   void loadUsers(1)
 }
@@ -404,7 +412,9 @@ onMounted(() => {
             </svg>
           </span>
         </div>
-        <p class="text-[26px] font-bold text-[#252525] mt-2 leading-none">{{ summary.total }}</p>
+        <p class="text-[26px] font-bold text-[#252525] mt-2 leading-none">
+          <NumberPopIn :value="summary.total" />
+        </p>
       
       </div>
 
@@ -419,7 +429,9 @@ onMounted(() => {
             </svg>
           </span>
         </div>
-        <p class="text-[26px] font-bold text-[#781D2B] mt-2 leading-none">{{ summary.admin }}</p>
+        <p class="text-[26px] font-bold text-[#781D2B] mt-2 leading-none">
+          <NumberPopIn :value="summary.admin" />
+        </p>
        
       </div>
 
@@ -437,7 +449,9 @@ onMounted(() => {
             </svg>
           </span>
         </div>
-        <p class="text-[26px] font-bold text-[#B45309] mt-2 leading-none">{{ summary.staff }}</p>
+        <p class="text-[26px] font-bold text-[#B45309] mt-2 leading-none">
+          <NumberPopIn :value="summary.staff" />
+        </p>
        
       </div>
 
@@ -453,7 +467,9 @@ onMounted(() => {
             </svg>
           </span>
         </div>
-        <p class="text-[26px] font-bold text-[#166534] mt-2 leading-none">{{ summary.student }}</p>
+        <p class="text-[26px] font-bold text-[#166534] mt-2 leading-none">
+          <NumberPopIn :value="summary.student" />
+        </p>
 
       </div>
     </div>
@@ -492,22 +508,27 @@ onMounted(() => {
       <div class="p-5 border-b border-[#EBECEF] space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <!-- Segmented Role Filter Buttons -->
-          <div class="inline-flex flex-wrap items-center gap-1.5 p-1 bg-[#F5F6F8] rounded-xl border border-[#E5E7EB]">
+          <SlidingTabs
+            :model-value="roleFilter"
+            indicator-class="bg-[#781D2B] rounded-lg shadow-2xs"
+            class="inline-flex flex-wrap items-center gap-1.5 p-1 bg-[#F5F6F8] rounded-xl border border-[#E5E7EB]"
+          >
             <button
               v-for="tab in roleTabs"
               :key="tab.id"
               type="button"
-              class="px-3 py-1.5 text-[12.5px] font-semibold rounded-lg transition-colors cursor-pointer"
+              :data-tab-active="roleFilter === tab.id ? 'true' : undefined"
+              class="t-tab px-3 py-1.5 text-[12.5px] font-semibold rounded-lg transition-colors cursor-pointer"
               :class="
                 roleFilter === tab.id
-                  ? 'bg-[#781D2B] text-white shadow-2xs'
-                  : 'text-[#555555] hover:text-[#252525] hover:bg-white'
+                  ? 'text-white'
+                  : 'text-[#555555] hover:text-[#252525]'
               "
               @click="selectRoleTab(tab.id)"
             >
               {{ tab.label }}
             </button>
-          </div>
+          </SlidingTabs>
 
           <!-- Search & Faculty Filter Controls -->
           <div class="flex flex-wrap items-center gap-2">
@@ -548,7 +569,9 @@ onMounted(() => {
       </div>
 
       <!-- Users Table -->
-      <div v-if="isLoading" class="py-10 text-center text-[13px] text-[#6B7280]">
+      <PageSideBySide :direction="roleTabDirection">
+        <div :key="roleFilter">
+          <div v-if="isLoading" class="py-10 text-center text-[13px] text-[#6B7280]">
         Loading user directory...
       </div>
       <div v-else-if="users.length === 0" class="py-10 px-5 text-center space-y-3">
@@ -677,6 +700,8 @@ onMounted(() => {
           </tbody>
         </table>
       </div>
+        </div>
+      </PageSideBySide>
 
       <!-- Pagination Footer -->
       <div

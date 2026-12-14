@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import QRCode from 'qrcode'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
   fetchApplicationKhqrApi,
@@ -266,13 +268,18 @@ onBeforeUnmount(() => {
   <div class="flex flex-col items-center gap-3 w-full max-w-[300px] mx-auto">
     <!-- Currency Switcher (USD / KHR) & Live Expiry Pill -->
     <div class="w-full flex items-center justify-between gap-2">
-      <div class="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs">
+      <SlidingTabs
+        :model-value="currency"
+        indicator-class="bg-[#E21A1A] rounded-lg"
+        class="inline-flex items-center gap-1 p-1 rounded-xl bg-white border border-[#E5E7EB] shadow-2xs"
+      >
         <button
           type="button"
-          class="px-3 py-1 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer"
+          :data-tab-active="currency === 'USD' ? 'true' : undefined"
+          class="t-tab px-3 py-1 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer"
           :class="
             currency === 'USD'
-              ? 'bg-[#E21A1A] text-white'
+              ? 'text-white'
               : 'text-[#4B5563] hover:text-[#111827]'
           "
           @click="currency = 'USD'"
@@ -281,17 +288,18 @@ onBeforeUnmount(() => {
         </button>
         <button
           type="button"
-          class="px-3 py-1 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer"
+          :data-tab-active="currency === 'KHR' ? 'true' : undefined"
+          class="t-tab px-3 py-1 rounded-lg text-[11.5px] font-bold transition-colors cursor-pointer"
           :class="
             currency === 'KHR'
-              ? 'bg-[#E21A1A] text-white'
+              ? 'text-white'
               : 'text-[#4B5563] hover:text-[#111827]'
           "
           @click="currency = 'KHR'"
         >
           KHR (៛)
         </button>
-      </div>
+      </SlidingTabs>
 
       <span
         v-if="khqr && !isLoading"
@@ -337,7 +345,10 @@ onBeforeUnmount(() => {
         </p>
         <div class="flex items-baseline gap-1.5 mt-1">
           <span class="text-[26px] font-extrabold text-[#111827] leading-none tracking-tight">
-            {{ khqr ? khqr.formatted_amount : currency === 'KHR' ? '60,000' : '15.00' }}
+            <NumberPopIn
+              :value="khqr ? khqr.formatted_amount : currency === 'KHR' ? '60,000' : '15.00'"
+              stagger-mode="decimal"
+            />
           </span>
           <span class="text-[13px] font-bold text-[#4B5563]">
             {{ khqr?.currency || currency }}

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
 import { ApiError } from '../../services/api'
 import { fetchAdminAuditLogsApi, type ApiAuditLog } from '../../services/adminPanelService'
 
@@ -61,7 +62,9 @@ onMounted(() => {
   <section class="bg-white border border-[#E2E4E9] rounded-2xl p-5 space-y-4">
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div>
-        <h2 class="text-[16px] font-bold">System Audit Trail ({{ meta.total }})</h2>
+        <h2 class="text-[16px] font-bold">
+          System Audit Trail (<NumberPopIn :value="meta.total" />)
+        </h2>
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <input

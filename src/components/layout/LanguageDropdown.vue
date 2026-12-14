@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import MenuDropdownTransition from '../common/MenuDropdownTransition.vue'
 import { useI18n } from '../../i18n'
 import type { LanguageCode } from '../../types/admissions'
 
@@ -135,12 +136,13 @@ onBeforeUnmount(() => {
     </button>
 
     <!-- Dropdown Menu -->
-    <div
-      v-if="isOpen"
-      role="listbox"
-      aria-label="Language options"
-      class="absolute right-0 mt-1.5 w-36 bg-white border border-[#E2E4E9] rounded-2xl shadow-[0_8px_24px_rgba(37,37,37,0.12)] py-1 z-50"
-    >
+    <MenuDropdownTransition origin="top right">
+      <div
+        v-if="isOpen"
+        role="listbox"
+        aria-label="Language options"
+        class="absolute right-0 mt-1.5 w-36 bg-white border border-[#E2E4E9] rounded-2xl shadow-[0_8px_24px_rgba(37,37,37,0.12)] py-1 z-50"
+      >
       <button
         v-for="item in languages"
         :key="item.code"
@@ -204,6 +206,7 @@ onBeforeUnmount(() => {
           <path d="M20 6 9 17l-5-5" />
         </svg>
       </button>
-    </div>
+      </div>
+    </MenuDropdownTransition>
   </div>
 </template>

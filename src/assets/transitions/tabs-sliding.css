@@ -1,0 +1,57 @@
+/*
+ * transitions.dev — Tabs sliding
+ * Docs: https://transitions.dev/detail.html?t=tabs-sliding
+ *
+ * Symmetric sliding active-tab indicator (pill or underline) for segmented
+ * controls, navigation tabs, and filter bars. JavaScript writes the active
+ * tab geometry (--tab-x, --tab-y, --tab-w, --tab-h) and CSS owns the tween.
+ */
+
+:root {
+  --tabs-dur: 260ms;
+  --tabs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --tabs-distance: 0px;
+  --tabs-blur: 0px;
+  --tabs-scale: 1;
+}
+
+.t-tabs {
+  position: relative;
+}
+
+.t-tabs-indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(var(--tab-x, 0px), var(--tab-y, 0px), 0) scale(var(--tabs-scale));
+  width: var(--tab-w, 0px);
+  height: var(--tab-h, 0px);
+  filter: blur(var(--tabs-blur));
+  will-change: transform, width, height;
+}
+
+.t-tabs.is-visible .t-tabs-indicator {
+  opacity: 1;
+}
+
+.t-tabs.is-ready .t-tabs-indicator {
+  transition:
+    transform var(--tabs-dur) var(--tabs-ease),
+    width var(--tabs-dur) var(--tabs-ease),
+    height var(--tabs-dur) var(--tabs-ease),
+    opacity var(--tabs-dur) var(--tabs-ease);
+}
+
+.t-tab {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-tabs.is-ready .t-tabs-indicator {
+    transition: none !important;
+  }
+}

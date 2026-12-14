@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
+import PageSideBySide from '../common/PageSideBySide.vue'
 import type {
   HelpSupportInteractionState,
   SupportTicketItem,
@@ -64,7 +66,7 @@ function statusPillClasses(status: SupportTicketStatus): string {
         <span
           class="self-start sm:self-center px-2.5 py-0.5 rounded-full text-[11.5px] font-bold bg-[#F5F6F8] text-[#252525] border border-[#E2E4E9]"
         >
-          {{ isEmptyTicketsDemo ? 0 : tickets.length }} Tickets
+          <NumberPopIn :value="isEmptyTicketsDemo ? 0 : tickets.length" /> Tickets
         </span>
       </div>
 
@@ -210,10 +212,12 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </span>
       </div>
 
-      <div
-        v-if="selectedTicket && !isEmptyTicketsDemo"
-        class="space-y-4 text-[13px]"
-      >
+      <PageSideBySide>
+        <div
+          v-if="selectedTicket && !isEmptyTicketsDemo"
+          :key="selectedTicket.id"
+          class="space-y-4 text-[13px]"
+        >
         <!-- Ticket Metadata Header -->
         <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-1.5">
           <div class="flex items-center justify-between text-[12px]">
@@ -319,12 +323,14 @@ function statusPillClasses(status: SupportTicketStatus): string {
         </div>
       </div>
 
-      <div
-        v-else
-        class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl text-[13px] text-[#555555]"
-      >
-        Select a ticket from "My Support Requests" to inspect its conversation history.
-      </div>
+        <div
+          v-else
+          key="ticket-empty"
+          class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl text-[13px] text-[#555555]"
+        >
+          Select a ticket from "My Support Requests" to inspect its conversation history.
+        </div>
+      </PageSideBySide>
     </section>
   </div>
 </template>

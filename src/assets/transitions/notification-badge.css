@@ -1,0 +1,104 @@
+/*
+ * transitions.dev — Notification badge
+ * Docs: https://transitions.dev/detail.html?t=notification-badge
+ *
+ * Diagonal slide + spring pop-in micro-interaction isolated to the badge
+ * element so the underlying trigger (bell, tab, nav item) stays stationary.
+ * Motion tokens are exposed on :root and can be overridden per badge.
+ */
+
+:root {
+  --badge-dur: 320ms;
+  --badge-exit-dur: 180ms;
+  --badge-ease: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --badge-exit-ease: cubic-bezier(0.4, 0, 1, 1);
+  --badge-distance-x: -4px;
+  --badge-distance-y: 4px;
+  --badge-blur: 2px;
+  --badge-scale: 0.45;
+}
+
+@keyframes t-badge-pop-in {
+  0% {
+    opacity: 0;
+    transform: translate(var(--badge-distance-x), var(--badge-distance-y)) scale(var(--badge-scale));
+    filter: blur(var(--badge-blur));
+  }
+  100% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes t-badge-bump {
+  0% {
+    transform: scale(0.82);
+  }
+  55% {
+    transform: scale(1.14);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Standalone class for plain HTML/CSS usage */
+.t-notification-badge {
+  animation: t-badge-pop-in var(--badge-dur) var(--badge-ease) both;
+  will-change: transform, opacity, filter;
+}
+
+.t-notification-badge-bump {
+  animation: t-badge-bump var(--badge-dur) var(--badge-ease) both;
+  will-change: transform;
+}
+
+/* Vue <Transition name="t-badge"> */
+.t-badge-enter-active {
+  transition:
+    transform var(--badge-dur) var(--badge-ease),
+    opacity var(--badge-dur) var(--badge-ease),
+    filter var(--badge-dur) var(--badge-ease);
+  will-change: transform, opacity, filter;
+}
+
+.t-badge-leave-active {
+  transition:
+    transform var(--badge-exit-dur) var(--badge-exit-ease),
+    opacity var(--badge-exit-dur) var(--badge-exit-ease),
+    filter var(--badge-exit-dur) var(--badge-exit-ease);
+  will-change: transform, opacity, filter;
+}
+
+.t-badge-enter-from,
+.t-badge-leave-to {
+  opacity: 0;
+  transform: translate(var(--badge-distance-x), var(--badge-distance-y)) scale(var(--badge-scale));
+  filter: blur(var(--badge-blur));
+}
+
+.t-badge-enter-to,
+.t-badge-leave-from {
+  opacity: 1;
+  transform: translate(0, 0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-notification-badge,
+  .t-notification-badge-bump {
+    animation: none !important;
+  }
+
+  .t-badge-enter-active,
+  .t-badge-leave-active {
+    transition: opacity 150ms ease !important;
+  }
+
+  .t-badge-enter-from,
+  .t-badge-leave-to {
+    transform: none !important;
+    filter: none !important;
+  }
+}

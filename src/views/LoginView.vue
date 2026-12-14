@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onUnmounted, reactive, ref, watch } from 'vue'
+import PageSideBySide from '../components/common/PageSideBySide.vue'
+import SlidingTabs from '../components/common/SlidingTabs.vue'
 import {
   forgotPasswordApi,
   resetPasswordApi,
@@ -28,6 +30,16 @@ function getScreenFromPath(currentPath: string): AuthScreenMode {
 }
 
 const activeScreen = ref<AuthScreenMode>(getScreenFromPath(path.value))
+const screenOrder: Record<AuthScreenMode, number> = {
+  login: 0,
+  register: 1,
+  'forgot-password': 2,
+}
+const screenDirection = ref<'forward' | 'backward'>('forward')
+
+watch(activeScreen, (next, prev) => {
+  screenDirection.value = screenOrder[next] < screenOrder[prev] ? 'backward' : 'forward'
+})
 
 watch(path, (newPath) => {
   activeScreen.value = getScreenFromPath(newPath)
@@ -78,6 +90,17 @@ const registerForm = reactive({
 type ForgotPasswordStep = 'email' | 'otp' | 'new-password'
 
 const forgotStep = ref<ForgotPasswordStep>('email')
+const forgotStepOrder: Record<ForgotPasswordStep, number> = {
+  email: 0,
+  otp: 1,
+  'new-password': 2,
+}
+const forgotStepDirection = ref<'forward' | 'backward'>('forward')
+
+watch(forgotStep, (next, prev) => {
+  forgotStepDirection.value =
+    forgotStepOrder[next] < forgotStepOrder[prev] ? 'backward' : 'forward'
+})
 const forgotEmail = ref('')
 const resetOtp = ref('')
 const resetPasswordForm = reactive({
@@ -444,16 +467,19 @@ async function handleGoogleSignIn() {
     <div class="w-full max-w-[440px] mx-auto my-auto">
       <section class="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_8px_30px_rgba(17,24,39,0.05)] p-5 sm:p-7">
         <!-- Segmented Switcher (Sign In / Create Account) -->
-        <div
+        <SlidingTabs
           v-if="activeScreen !== 'forgot-password'"
+          :model-value="activeScreen"
+          indicator-class="bg-white rounded-lg shadow-xs"
           class="grid grid-cols-2 gap-1 bg-[#F3F4F6] p-1 rounded-xl mb-5"
         >
           <button
             type="button"
-            class="py-2.5 text-[13.5px] font-semibold rounded-lg transition-all cursor-pointer"
+            :data-tab-active="activeScreen === 'login' ? 'true' : undefined"
+            class="t-tab py-2.5 text-[13.5px] font-semibold rounded-lg transition-colors cursor-pointer"
             :class="
               activeScreen === 'login'
-                ? 'bg-white text-[#781D2B] shadow-xs'
+                ? 'text-[#781D2B]'
                 : 'text-[#6B7280] hover:text-[#1F2937]'
             "
             @click="switchScreen('login')"
@@ -462,17 +488,18 @@ async function handleGoogleSignIn() {
           </button>
           <button
             type="button"
-            class="py-2.5 text-[13.5px] font-semibold rounded-lg transition-all cursor-pointer"
+            :data-tab-active="activeScreen === 'register' ? 'true' : undefined"
+            class="t-tab py-2.5 text-[13.5px] font-semibold rounded-lg transition-colors cursor-pointer"
             :class="
               activeScreen === 'register'
-                ? 'bg-white text-[#781D2B] shadow-xs'
+                ? 'text-[#781D2B]'
                 : 'text-[#6B7280] hover:text-[#1F2937]'
             "
             @click="switchScreen('register')"
           >
             New Applicant
           </button>
-        </div>
+        </SlidingTabs>
 
         <!-- Heading -->
         <div class="mb-5">
@@ -571,13 +598,16 @@ async function handleGoogleSignIn() {
           </div>
         </template>
 
-        <!-- 1. LOGIN FORM -->
-        <form
-          v-if="activeScreen === 'login'"
-          class="space-y-4"
-          novalidate
-          @submit.prevent="handleLoginSubmit"
-        >
+        <!-- 1. LOGIN / REGISTER / FORGOT PASSWORD FORMS -->
+        <PageSideBySide :direction="screenDirection">
+          <!-- 1. LOGIN FORM -->
+          <form
+            v-if="activeScreen === 'login'"
+            key="login"
+            class="space-y-4"
+            novalidate
+            @submit.prevent="handleLoginSubmit"
+          >
           <div>
             <label for="portal-login-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
               Email Address
@@ -662,12 +692,13 @@ async function handleGoogleSignIn() {
         </form>
 
         <!-- 2. REGISTER FORM -->
-        <form
-          v-else-if="activeScreen === 'register'"
-          class="space-y-4"
-          novalidate
-          @submit.prevent="handleRegisterSubmit"
-        >
+          <form
+            v-else-if="activeScreen === 'register'"
+            key="register"
+            class="space-y-4"
+            novalidate
+            @submit.prevent="handleRegisterSubmit"
+          >
           <div>
             <label for="portal-reg-name" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
               Full Name (English)
@@ -783,7 +814,7 @@ async function handleGoogleSignIn() {
         </form>
 
         <!-- 3. FORGOT / RESET PASSWORD (3-STEP OTP FLOW) -->
-        <div v-else class="space-y-4">
+          <div v-else key="forgot-password" class="space-y-4">
           <!-- Step Indicator -->
           <div class="grid grid-cols-3 gap-2 mb-1">
             <div
@@ -844,13 +875,15 @@ async function handleGoogleSignIn() {
             </div>
           </div>
 
-          <!-- Step 1: Enter Email -->
-          <form
-            v-if="forgotStep === 'email'"
-            class="space-y-4"
-            novalidate
-            @submit.prevent="handleForgotSubmit"
-          >
+          <PageSideBySide :direction="forgotStepDirection">
+            <!-- Step 1: Enter Email -->
+            <form
+              v-if="forgotStep === 'email'"
+              key="forgot-email"
+              class="space-y-4"
+              novalidate
+              @submit.prevent="handleForgotSubmit"
+            >
             <div>
               <label for="portal-forgot-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
                 Registered Email Address
@@ -884,13 +917,14 @@ async function handleGoogleSignIn() {
             </button>
           </form>
 
-          <!-- Step 2: Enter 6-Digit OTP -->
-          <form
-            v-else-if="forgotStep === 'otp'"
-            class="space-y-4"
-            novalidate
-            @submit.prevent="handleVerifyOtpSubmit"
-          >
+            <!-- Step 2: Enter 6-Digit OTP -->
+            <form
+              v-else-if="forgotStep === 'otp'"
+              key="forgot-otp"
+              class="space-y-4"
+              novalidate
+              @submit.prevent="handleVerifyOtpSubmit"
+            >
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="portal-reset-otp" class="text-[13px] font-semibold text-[#374151]">
@@ -954,13 +988,14 @@ async function handleGoogleSignIn() {
             </div>
           </form>
 
-          <!-- Step 3: Set New Password -->
-          <form
-            v-else
-            class="space-y-4"
-            novalidate
-            @submit.prevent="handleResetPasswordSubmit"
-          >
+            <!-- Step 3: Set New Password -->
+            <form
+              v-else
+              key="forgot-new-password"
+              class="space-y-4"
+              novalidate
+              @submit.prevent="handleResetPasswordSubmit"
+            >
             <div>
               <label for="portal-reset-password" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
                 New Password
@@ -1023,7 +1058,8 @@ async function handleGoogleSignIn() {
             >
               {{ isSubmitting ? 'Updating password...' : 'Update Password' }}
             </button>
-          </form>
+            </form>
+          </PageSideBySide>
 
           <button
             type="button"
@@ -1033,6 +1069,7 @@ async function handleGoogleSignIn() {
             ← Back to Sign In
           </button>
         </div>
+        </PageSideBySide>
       </section>
 
       <!-- Staff / Admin hint -->

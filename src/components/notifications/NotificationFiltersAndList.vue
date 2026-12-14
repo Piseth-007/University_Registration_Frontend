@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { notificationCategoryTabs } from '../../data/notificationsPageData'
+import NotificationBadge from '../common/NotificationBadge.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import type {
   PortalNotificationCategory,
   PortalNotificationFilterTab,
@@ -92,8 +94,10 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
       </div>
 
       <!-- Category Filter Tabs -->
-      <div
-        class="flex flex-wrap items-center gap-1.5"
+      <SlidingTabs
+        :model-value="activeCategory"
+        indicator-class="bg-[#781D2B] rounded-xl shadow-2xs"
+        class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F5F6F8] border border-[#E2E4E9] rounded-2xl"
         role="tablist"
         aria-label="Notification Categories"
       >
@@ -103,17 +107,17 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
           type="button"
           role="tab"
           :aria-selected="activeCategory === tab"
-          class="px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
+          class="t-tab px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
           :class="
             activeCategory === tab
-              ? 'bg-[#781D2B] text-white shadow-2xs'
-              : 'bg-[#F5F6F8] text-[#555555] hover:text-[#781D2B] border border-[#E2E4E9]'
+              ? 'text-white'
+              : 'text-[#555555] hover:text-[#781D2B]'
           "
           @click="emit('update:activeCategory', tab)"
         >
           {{ tab }}
         </button>
-      </div>
+      </SlidingTabs>
     </div>
 
     <!-- 8. Empty State ("No Notifications Yet") -->
@@ -317,19 +321,23 @@ function categoryBadgeClass(category: PortalNotificationCategory): string {
                   </span>
 
                   <!-- Read or Unread Indicator -->
-                  <span
-                    v-if="item.unread"
-                    class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#781D2B] text-white"
-                  >
-                    <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
-                    Unread
-                  </span>
-                  <span
-                    v-else
-                    class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F3F4F6] text-[#6B7280]"
-                  >
-                    Read
-                  </span>
+                  <NotificationBadge mode="out-in">
+                    <span
+                      v-if="item.unread"
+                      key="unread"
+                      class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-[#781D2B] text-white"
+                    >
+                      <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+                      Unread
+                    </span>
+                    <span
+                      v-else
+                      key="read"
+                      class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold bg-[#F3F4F6] text-[#6B7280]"
+                    >
+                      Read
+                    </span>
+                  </NotificationBadge>
                 </div>
 
                 <span class="text-[11.5px] font-medium text-[#6B7280]">

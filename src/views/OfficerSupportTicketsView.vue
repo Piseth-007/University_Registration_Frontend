@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
+import PageSideBySide from '../components/common/PageSideBySide.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -170,7 +172,7 @@ function formatDate(iso: string | null | undefined): string {
       <!-- Ticket List -->
       <div class="lg:col-span-5 bg-white rounded-2xl border border-[#E2E4E9] overflow-hidden">
         <div class="px-5 py-3.5 border-b border-[#EBECEF] text-[13.5px] font-bold text-[#252525]">
-          Tickets ({{ tickets.length }})
+          Tickets (<NumberPopIn :value="tickets.length" />)
         </div>
 
         <div v-if="isLoading" class="p-8 text-center text-[13px] text-[#6B7280]">
@@ -206,12 +208,13 @@ function formatDate(iso: string | null | undefined): string {
       </div>
 
       <!-- Ticket Detail & Reply -->
-      <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-5">
-        <div v-if="!selectedTicket" class="py-16 text-center text-[13.5px] text-[#6B7280]">
-          Select a support ticket to read and reply.
-        </div>
+      <div class="lg:col-span-7 bg-white rounded-2xl border border-[#E2E4E9] p-6">
+        <PageSideBySide>
+          <div v-if="!selectedTicket" key="ticket-empty" class="py-16 text-center text-[13.5px] text-[#6B7280]">
+            Select a support ticket to read and reply.
+          </div>
 
-        <template v-else>
+          <div v-else :key="selectedTicket.id" class="space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EBECEF]">
             <div>
               <span class="font-mono text-[12px] font-bold text-[#781D2B]">
@@ -278,7 +281,8 @@ function formatDate(iso: string | null | undefined): string {
               </button>
             </div>
           </form>
-        </template>
+          </div>
+        </PageSideBySide>
       </div>
     </section>
   </div>

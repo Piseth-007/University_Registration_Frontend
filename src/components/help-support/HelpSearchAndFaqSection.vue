@@ -3,6 +3,7 @@ import {
   helpFaqCategoryTabs,
   helpSuggestedKeywords,
 } from '../../data/helpSupportPageData'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import type {
   HelpFaqFilterTab,
   HelpFaqItem,
@@ -168,8 +169,10 @@ const emit = defineEmits<{
         </div>
 
         <!-- Category Tabs -->
-        <div
-          class="flex flex-wrap items-center gap-1.5"
+        <SlidingTabs
+          :model-value="activeCategory"
+          indicator-class="bg-[#781D2B] rounded-xl shadow-2xs"
+          class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F5F6F8] border border-[#E2E4E9] rounded-2xl"
           role="tablist"
           aria-label="FAQ Categories"
         >
@@ -179,17 +182,17 @@ const emit = defineEmits<{
             type="button"
             role="tab"
             :aria-selected="activeCategory === cat"
-            class="px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
+            class="t-tab px-3 py-1.5 rounded-xl text-[12px] font-semibold transition-colors cursor-pointer"
             :class="
               activeCategory === cat
-                ? 'bg-[#781D2B] text-white shadow-2xs'
-                : 'bg-[#F5F6F8] text-[#555555] hover:text-[#781D2B] border border-[#E2E4E9]'
+                ? 'text-white'
+                : 'text-[#555555] hover:text-[#781D2B]'
             "
             @click="emit('update:activeCategory', cat)"
           >
             {{ cat }}
           </button>
-        </div>
+        </SlidingTabs>
       </div>
 
       <!-- 9. Loading State Preview -->

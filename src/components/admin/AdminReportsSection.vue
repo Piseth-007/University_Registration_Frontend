@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
 import { navigateTo } from '../../router'
 import { ApiError } from '../../services/api'
 import { fetchAdminReportsApi, type ApiUniversityReport } from '../../services/adminPanelService'
@@ -330,34 +331,44 @@ onMounted(() => {
     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-4">
       <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5">
         <span class="text-[11px] font-bold uppercase text-[#6B7280]">All Applications</span>
-        <p class="text-[28px] font-bold text-[#781D2B] mt-1">{{ universityStats.total }}</p>
+        <p class="text-[28px] font-bold text-[#781D2B] mt-1">
+          <NumberPopIn :value="universityStats.total" />
+        </p>
         <p class="text-[12px] text-[#555555] mt-1">
-          Across {{ faculties.length || universityStats.totalFaculties }} faculties
+          Across <NumberPopIn :value="faculties.length || universityStats.totalFaculties" /> faculties
         </p>
       </div>
       <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5">
         <span class="text-[11px] font-bold uppercase text-[#6B7280]">Pending Review</span>
-        <p class="text-[28px] font-bold text-[#B45309] mt-1">{{ universityStats.pending }}</p>
+        <p class="text-[28px] font-bold text-[#B45309] mt-1">
+          <NumberPopIn :value="universityStats.pending" />
+        </p>
         <p class="text-[12px] text-[#555555] mt-1">Submitted &amp; Under Review</p>
       </div>
       <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5">
         <span class="text-[11px] font-bold uppercase text-[#6B7280]">Need Correction</span>
-        <p class="text-[28px] font-bold text-[#D97706] mt-1">{{ universityStats.correction }}</p>
+        <p class="text-[28px] font-bold text-[#D97706] mt-1">
+          <NumberPopIn :value="universityStats.correction" />
+        </p>
         <p class="text-[12px] text-[#555555] mt-1">Awaiting student re-upload</p>
       </div>
       <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5">
         <span class="text-[11px] font-bold uppercase text-[#6B7280]">Approved</span>
-        <p class="text-[28px] font-bold text-[#166534] mt-1">{{ universityStats.approved }}</p>
-        <p class="text-[12px] text-[#555555] mt-1">{{ universityStats.approvalRate }}% approval rate</p>
+        <p class="text-[28px] font-bold text-[#166534] mt-1">
+          <NumberPopIn :value="universityStats.approved" />
+        </p>
+        <p class="text-[12px] text-[#555555] mt-1">
+          <NumberPopIn :value="`${universityStats.approvalRate}%`" stagger-mode="decimal" /> approval rate
+        </p>
       </div>
       <div class="bg-white border border-[#E2E4E9] rounded-2xl p-5">
         <span class="text-[11px] font-bold uppercase text-[#6B7280]">Faculties &amp; Majors</span>
         <p class="text-[28px] font-bold text-[#252525] mt-1">
-          {{ faculties.length || universityStats.totalFaculties }} /
-          {{ majors.length || universityStats.totalMajors }}
+          <NumberPopIn :value="faculties.length || universityStats.totalFaculties" /> /
+          <NumberPopIn :value="majors.length || universityStats.totalMajors" />
         </p>
         <p class="text-[12px] text-[#555555] mt-1">
-          {{ universityStats.totalStaff }} staff • {{ universityStats.totalStudents }} students
+          <NumberPopIn :value="universityStats.totalStaff" /> staff • <NumberPopIn :value="universityStats.totalStudents" /> students
         </p>
       </div>
     </div>
@@ -370,37 +381,37 @@ onMounted(() => {
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Total Exams</span>
         <p class="text-[20px] font-bold text-[#252525] mt-0.5">
-          {{ report.examinations.total_examinations }}
+          <NumberPopIn :value="report.examinations.total_examinations" />
         </p>
       </div>
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Published Exams</span>
         <p class="text-[20px] font-bold text-[#781D2B] mt-0.5">
-          {{ report.examinations.published_examinations }}
+          <NumberPopIn :value="report.examinations.published_examinations" />
         </p>
       </div>
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Graded Candidates</span>
         <p class="text-[20px] font-bold text-[#252525] mt-0.5">
-          {{ report.examinations.graded_candidates }}
+          <NumberPopIn :value="report.examinations.graded_candidates" />
         </p>
       </div>
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Accepted</span>
         <p class="text-[20px] font-bold text-[#166534] mt-0.5">
-          {{ report.examinations.accepted }}
+          <NumberPopIn :value="report.examinations.accepted" />
         </p>
       </div>
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Not Accepted</span>
         <p class="text-[20px] font-bold text-[#991B1B] mt-0.5">
-          {{ report.examinations.not_accepted }}
+          <NumberPopIn :value="report.examinations.not_accepted" />
         </p>
       </div>
       <div>
         <span class="text-[10.5px] font-bold uppercase text-[#6B7280]">Exam Acceptance Rate</span>
         <p class="text-[20px] font-bold text-[#781D2B] mt-0.5">
-          {{ report.examinations.acceptance_rate }}%
+          <NumberPopIn :value="`${report.examinations.acceptance_rate}%`" stagger-mode="decimal" />
         </p>
       </div>
     </div>
@@ -444,7 +455,7 @@ onMounted(() => {
             </svg>
             <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
               <span class="text-[20px] font-bold text-[#252525] leading-none">
-                {{ universityStats.total }}
+                <NumberPopIn :value="universityStats.total" />
               </span>
               <span class="text-[10px] font-bold uppercase tracking-wider text-[#6B7280] mt-1">
                 Total Apps
@@ -466,7 +477,7 @@ onMounted(() => {
                 <span>{{ seg.label }}</span>
               </span>
               <span class="font-bold text-[#252525]">
-                {{ seg.count }} <span class="text-[#6B7280] font-normal">({{ seg.pct }}%)</span>
+                <NumberPopIn :value="seg.count" /> <span class="text-[#6B7280] font-normal">(<NumberPopIn :value="`${seg.pct}%`" />)</span>
               </span>
             </li>
           </ul>

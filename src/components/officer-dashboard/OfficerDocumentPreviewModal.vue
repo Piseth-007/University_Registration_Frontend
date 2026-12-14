@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref, watch } from 'vue'
+import ModalTransition from '../common/ModalTransition.vue'
 import { ApiError } from '../../services/api'
 import { fetchAdminDocumentBlobApi } from '../../services/officerDocumentService'
 
@@ -74,14 +75,15 @@ function triggerDownload() {
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-4"
-    @click.self="emit('close')"
-  >
+  <ModalTransition>
     <div
-      class="bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+      v-if="open"
+      class="fixed inset-0 z-50 bg-black/60 backdrop-blur-[1px] flex items-center justify-center p-4"
+      @click.self="emit('close')"
     >
+      <div
+        class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+      >
       <div class="px-5 py-4 border-b border-[#EBECEF] flex items-center justify-between gap-3">
         <div class="min-w-0">
           <h3 class="text-[15px] font-bold text-[#252525] truncate">{{ title }}</h3>
@@ -146,6 +148,7 @@ function triggerDownload() {
           </button>
         </div>
       </div>
+      </div>
     </div>
-  </div>
+  </ModalTransition>
 </template>

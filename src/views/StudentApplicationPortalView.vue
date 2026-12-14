@@ -1,6 +1,8 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, reactive, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from 'vue'
 import BakongKhqrCard from '../components/payment/BakongKhqrCard.vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
+import PageSideBySide from '../components/common/PageSideBySide.vue'
 import { useI18n } from '../i18n'
 import { ApiError } from '../services/api'
 import {
@@ -108,6 +110,11 @@ const examData = ref<ApiStudentExaminationData | null>(null)
 const examResult = ref<ApiStudentExaminationResultData | null>(null)
 
 const currentStep = ref<WizardStep>(1)
+const stepDirection = ref<'forward' | 'backward'>('forward')
+
+watch(currentStep, (next, prev) => {
+  stepDirection.value = next < prev ? 'backward' : 'forward'
+})
 
 // Step 1: Program Form
 const programForm = reactive({
@@ -1090,7 +1097,7 @@ function paymentMethodLabel(code?: string | null): string {
     >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <span class="text-[12px] font-bold uppercase tracking-wider text-[#6B7280]">
-          My Applications ({{ applications.length }})
+          My Applications (<NumberPopIn :value="applications.length" />)
         </span>
 
         <button
@@ -1187,13 +1194,13 @@ function paymentMethodLabel(code?: string | null): string {
               {{ application.academic_year }} Intake · {{ application.reference_number }}
             </span>
             <h1 class="text-[17px] sm:text-[19px] font-bold text-[#111827]">
-              Step {{ currentStep }} of 5 — {{ wizardSteps[currentStep - 1]?.title }}
+              Step <NumberPopIn :value="currentStep" /> of 5 — {{ wizardSteps[currentStep - 1]?.title }}
             </h1>
           </div>
           <span
             class="text-[12px] font-bold px-2.5 py-1 rounded-full bg-[#FDF2F4] text-[#781D2B] shrink-0"
           >
-            {{ completedStepCount }}/4 Ready
+            <NumberPopIn :value="completedStepCount" />/4 Ready
           </span>
         </div>
 
@@ -1223,11 +1230,13 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </div>
 
-      <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
-      <section
-        v-if="currentStep === 1"
-        class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
-      >
+      <PageSideBySide :direction="stepDirection">
+        <!-- ================= STEP 1: CHOOSE PROGRAM ================= -->
+        <section
+          v-if="currentStep === 1"
+          key="step-1"
+          class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-5"
+        >
         <div
           v-if="applications.length > 1 && stepCompletion[2] && stepCompletion[3]"
           class="rounded-xl border border-[#BBF7D0] bg-[#F0FDF4] px-3.5 py-2.5 text-[12.5px] font-medium text-[#166534]"
@@ -1396,8 +1405,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-      <!-- ================= STEP 2: PERSONAL & HIGH SCHOOL INFO ================= -->
-      <section v-else-if="currentStep === 2" class="space-y-4">
+        <!-- ================= STEP 2: PERSONAL & HIGH SCHOOL INFO ================= -->
+        <section v-else-if="currentStep === 2" key="step-2" class="space-y-4">
         <!-- Card A: Basic Identity -->
         <div class="bg-white rounded-2xl border border-[#E5E7EB] p-4 sm:p-6 space-y-4">
           <h2 class="text-[15px] font-bold text-[#111827] pb-2 border-b border-[#F3F4F6]">
@@ -2105,8 +2114,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-      <!-- ================= STEP 3: UPLOAD DOCUMENTS ================= -->
-      <section v-else-if="currentStep === 3" class="space-y-3">
+        <!-- ================= STEP 3: UPLOAD DOCUMENTS ================= -->
+        <section v-else-if="currentStep === 3" key="step-3" class="space-y-3">
         <div class="bg-[#F9FAFB] border border-[#E5E7EB] rounded-2xl p-3.5 text-[12.5px] text-[#4B5563]">
           Take a clear photo with your phone or choose a PDF/image (max 5 MB each). Items marked
           <span class="text-[#781D2B] font-bold">Required</span> must be uploaded.
@@ -2180,8 +2189,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-      <!-- ================= STEP 4: APPLICATION FEE PAYMENT ================= -->
-      <section v-else-if="currentStep === 4" class="space-y-4">
+        <!-- ================= STEP 4: APPLICATION FEE PAYMENT ================= -->
+        <section v-else-if="currentStep === 4" key="step-4" class="space-y-4">
         <!-- KHQR & School Account Card -->
         <div class="bg-white rounded-2xl border border-[#E5E7EB] overflow-hidden">
           <div class="bg-[#781D2B] text-white px-4 sm:px-6 py-4 flex items-center justify-between">
@@ -2190,9 +2199,12 @@ function paymentMethodLabel(code?: string | null): string {
                 Application &amp; Entrance Exam Fee
               </span>
               <p class="text-[22px] font-extrabold leading-tight mt-0.5">
-                ${{ (liveKhqr?.fee_usd ?? paymentForm.payment_amount ?? 15).toFixed(2) }}
+                <NumberPopIn
+                  :value="`$${(liveKhqr?.fee_usd ?? paymentForm.payment_amount ?? 15).toFixed(2)}`"
+                  stagger-mode="decimal"
+                />
                 <span class="text-[13px] font-medium text-white/85">
-                  USD (or {{ (liveKhqr?.fee_khr ?? Math.round((paymentForm.payment_amount || 15) * 4000)).toLocaleString() }} KHR)
+                  USD (or <NumberPopIn :value="(liveKhqr?.fee_khr ?? Math.round((paymentForm.payment_amount || 15) * 4000)).toLocaleString()" /> KHR)
                 </span>
               </p>
             </div>
@@ -2355,8 +2367,8 @@ function paymentMethodLabel(code?: string | null): string {
         </div>
       </section>
 
-      <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
-      <section v-else-if="currentStep === 5" class="space-y-4">
+        <!-- ================= STEP 5: REVIEW & SUBMIT ================= -->
+        <section v-else-if="currentStep === 5" key="step-5" class="space-y-4">
         <div class="bg-white rounded-2xl border border-[#E5E7EB] divide-y divide-[#F3F4F6]">
           <!-- 1. Program Summary -->
           <div class="p-4 sm:p-5 flex items-start justify-between gap-3">
@@ -2415,8 +2427,8 @@ function paymentMethodLabel(code?: string | null): string {
                 3. Supporting Documents
               </span>
               <p class="text-[14px] font-bold text-[#111827] mt-0.5">
-                {{ application.progress?.uploaded_required_documents_count ?? 0 }} /
-                {{ application.progress?.required_documents_count ?? 3 }} Required Documents Uploaded
+                <NumberPopIn :value="application.progress?.uploaded_required_documents_count ?? 0" /> /
+                <NumberPopIn :value="application.progress?.required_documents_count ?? 3" /> Required Documents Uploaded
               </p>
             </div>
             <button
@@ -2466,7 +2478,8 @@ function paymentMethodLabel(code?: string | null): string {
             are true and accurate.
           </span>
         </label>
-      </section>
+        </section>
+      </PageSideBySide>
 
       <!-- Sticky Mobile Bottom Action Bar -->
       <div
@@ -2688,8 +2701,11 @@ function paymentMethodLabel(code?: string | null): string {
           </div>
           <p v-if="examResult.summary" class="text-[14px] text-[#374151]">
             Total Score:
-            <strong>{{ examResult.summary.total_score }} / {{ examResult.summary.max_total_score }}</strong>
-            ({{ examResult.summary.percentage }}% · Grade
+            <strong>
+              <NumberPopIn :value="examResult.summary.total_score" stagger-mode="decimal" /> /
+              <NumberPopIn :value="examResult.summary.max_total_score" stagger-mode="decimal" />
+            </strong>
+            (<NumberPopIn :value="`${examResult.summary.percentage}%`" stagger-mode="decimal" /> · Grade
             <strong>{{ examResult.summary.overall_grade }}</strong>)
           </p>
         </section>

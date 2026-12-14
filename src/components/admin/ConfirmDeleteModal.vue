@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import ModalTransition from '../common/ModalTransition.vue'
 defineProps<{
   open: boolean
   title: string
@@ -15,15 +16,16 @@ const emit = defineEmits<{
 </script>
 
 <template>
-  <div
-    v-if="open"
-    class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4"
-    role="alertdialog"
-    aria-modal="true"
-    :aria-label="title"
-    @click.self="emit('cancel')"
-  >
-    <div class="bg-white border border-[#E2E4E9] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
+  <ModalTransition>
+    <div
+      v-if="open"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-[1px] p-4"
+      role="alertdialog"
+      aria-modal="true"
+      :aria-label="title"
+      @click.self="emit('cancel')"
+    >
+      <div class="t-modal-panel bg-white border border-[#E2E4E9] rounded-2xl shadow-2xl w-full max-w-md overflow-hidden">
       <div class="p-5 flex items-start gap-3.5">
         <span class="w-10 h-10 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C] flex items-center justify-center shrink-0 mt-0.5">
           <svg
@@ -87,6 +89,7 @@ const emit = defineEmits<{
           <span>{{ confirmLabel || 'Confirm Delete' }}</span>
         </button>
       </div>
+      </div>
     </div>
-  </div>
+  </ModalTransition>
 </template>

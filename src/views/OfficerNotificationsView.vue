@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
+import SlidingTabs from '../components/common/SlidingTabs.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -184,24 +186,30 @@ function formatDate(iso: string | null | undefined): string {
 
     <!-- Filter & Mark All Read Bar -->
     <section class="bg-white rounded-2xl border border-[#E2E4E9] p-4 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex gap-2">
+      <SlidingTabs
+        :model-value="activeFilter"
+        indicator-class="bg-[#781D2B] rounded-lg shadow-2xs"
+        class="inline-flex items-center gap-1 p-1 bg-[#F5F6F8] rounded-xl border border-[#E2E4E9]"
+      >
         <button
           type="button"
-          class="px-4 py-2 rounded-xl text-[12.5px] font-semibold cursor-pointer"
-          :class="activeFilter === 'all' ? 'bg-[#781D2B] text-white' : 'bg-[#F5F6F8] text-[#374151]'"
+          :data-tab-active="activeFilter === 'all' ? 'true' : undefined"
+          class="t-tab px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors cursor-pointer"
+          :class="activeFilter === 'all' ? 'text-white' : 'text-[#374151] hover:text-[#111827]'"
           @click="activeFilter = 'all'"
         >
-          All ({{ notifications.length }})
+          All (<NumberPopIn :value="notifications.length" />)
         </button>
         <button
           type="button"
-          class="px-4 py-2 rounded-xl text-[12.5px] font-semibold cursor-pointer"
-          :class="activeFilter === 'unread' ? 'bg-[#781D2B] text-white' : 'bg-[#F5F6F8] text-[#374151]'"
+          :data-tab-active="activeFilter === 'unread' ? 'true' : undefined"
+          class="t-tab px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors cursor-pointer"
+          :class="activeFilter === 'unread' ? 'text-white' : 'text-[#374151] hover:text-[#111827]'"
           @click="activeFilter = 'unread'"
         >
-          Unread ({{ unreadCount }})
+          Unread (<NumberPopIn :value="unreadCount" />)
         </button>
-      </div>
+      </SlidingTabs>
 
       <button
         v-if="unreadCount > 0"

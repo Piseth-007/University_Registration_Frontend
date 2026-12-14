@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
+import PageSideBySide from '../components/common/PageSideBySide.vue'
 import { ApiError } from '../services/api'
 import {
   assignExaminationApplicantsApi,
@@ -358,7 +360,7 @@ function examStatusBadge(status: string): string {
       <!-- Examinations List -->
       <div class="lg:col-span-4 bg-white rounded-2xl border border-[#E2E4E9] overflow-hidden">
         <div class="px-5 py-3.5 border-b border-[#EBECEF] font-bold text-[13.5px] text-[#252525]">
-          Scheduled Examinations ({{ examinations.length }})
+          Scheduled Examinations (<NumberPopIn :value="examinations.length" />)
         </div>
 
         <div v-if="isLoading" class="p-8 text-center text-[13px] text-[#6B7280]">
@@ -396,12 +398,13 @@ function examStatusBadge(status: string): string {
       </div>
 
       <!-- Selected Examination Roster & Controls -->
-      <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] p-6 space-y-5">
-        <div v-if="!selectedExam" class="py-16 text-center text-[13.5px] text-[#6B7280]">
-          Select an examination on the left to manage seat assignments and scores.
-        </div>
+      <div class="lg:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] p-6">
+        <PageSideBySide>
+          <div v-if="!selectedExam" key="exam-empty" class="py-16 text-center text-[13.5px] text-[#6B7280]">
+            Select an examination on the left to manage seat assignments and scores.
+          </div>
 
-        <template v-else>
+          <div v-else :key="selectedExam.id" class="space-y-5">
           <div class="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-[#EBECEF]">
             <div>
               <h2 class="text-[18px] font-bold text-[#252525]">{{ selectedExam.name }}</h2>
@@ -510,7 +513,8 @@ function examStatusBadge(status: string): string {
               </tbody>
             </table>
           </div>
-        </template>
+          </div>
+        </PageSideBySide>
       </div>
     </section>
 

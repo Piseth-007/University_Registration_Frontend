@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import NumberPopIn from '../common/NumberPopIn.vue'
 
 defineProps<{
   pageTitle: string
@@ -114,7 +115,7 @@ const emit = defineEmits<{
             Total Notifications
           </span>
           <p class="text-[26px] font-bold text-[#252525] mt-1 leading-none">
-            {{ isEmptyDemo ? 0 : totalCount }}
+            <NumberPopIn :value="isEmptyDemo ? 0 : totalCount" />
           </p>
           
         </div>
@@ -147,7 +148,7 @@ const emit = defineEmits<{
             Unread Notifications
           </span>
           <p class="text-[26px] font-bold text-[#781D2B] mt-1 leading-none">
-            {{ isEmptyDemo ? 0 : unreadCount }}
+            <NumberPopIn :value="isEmptyDemo ? 0 : unreadCount" />
           </p>
           
         </div>
@@ -182,7 +183,7 @@ const emit = defineEmits<{
             Read Notifications
           </span>
           <p class="text-[26px] font-bold text-[#166534] mt-1 leading-none">
-            {{ isEmptyDemo ? 0 : readCount }}
+            <NumberPopIn :value="isEmptyDemo ? 0 : readCount" />
           </p>
         
         </div>

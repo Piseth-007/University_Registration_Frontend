@@ -4,6 +4,9 @@ import type {
   OfficerNotificationDropdownItem,
 } from '../../types/admissions'
 import LanguageDropdown from '../layout/LanguageDropdown.vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
+import NotificationBadge from '../common/NotificationBadge.vue'
+import MenuDropdownTransition from '../common/MenuDropdownTransition.vue'
 
 withDefaults(
   defineProps<{
@@ -147,19 +150,22 @@ const emit = defineEmits<{
             <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" />
             <path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
           </svg>
-          <span
-            v-if="notifications.some((n) => n.unread)"
-            class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#781D2B] text-white text-[10px] font-bold flex items-center justify-center"
-          >
-            {{ notifications.filter((n) => n.unread).length }}
-          </span>
+          <NotificationBadge>
+            <span
+              v-if="notifications.some((n) => n.unread)"
+              class="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#781D2B] text-white text-[10px] font-bold flex items-center justify-center"
+            >
+              <NumberPopIn :value="notifications.filter((n) => n.unread).length" />
+            </span>
+          </NotificationBadge>
         </button>
 
         <!-- Notification Dropdown Panel -->
-        <div
-          v-if="notificationDropdownOpen"
-          class="absolute right-0 mt-2 w-[340px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg z-50 overflow-hidden"
-        >
+        <MenuDropdownTransition origin="top right">
+          <div
+            v-if="notificationDropdownOpen"
+            class="absolute right-0 mt-2 w-[340px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg z-50 overflow-hidden"
+          >
           <div
             class="px-4 py-3 bg-[#FAFAFB] border-b border-[#EBECEF] flex items-center justify-between"
           >
@@ -209,7 +215,8 @@ const emit = defineEmits<{
               View All Staff Alerts →
             </button>
           </div>
-        </div>
+          </div>
+        </MenuDropdownTransition>
       </div>
 
       <!-- Admission Officer Profile Avatar, Name & Role + Dropdown -->
@@ -249,17 +256,19 @@ const emit = defineEmits<{
             stroke-width="2"
             stroke-linecap="round"
             stroke-linejoin="round"
-            class="hidden sm:block"
+            class="hidden sm:block transition-transform duration-150"
+            :class="profileDropdownOpen ? 'rotate-180' : ''"
           >
             <path d="m6 9 6 6 6-6" />
           </svg>
         </button>
 
         <!-- Officer Profile Dropdown Menu -->
-        <div
-          v-if="profileDropdownOpen"
-          class="absolute right-0 mt-2 w-[250px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg py-1.5 z-50"
-        >
+        <MenuDropdownTransition origin="top right">
+          <div
+            v-if="profileDropdownOpen"
+            class="absolute right-0 mt-2 w-[250px] bg-white border border-[#E2E4E9] rounded-2xl shadow-lg py-1.5 z-50"
+          >
           <div class="px-3.5 py-2.5 border-b border-[#EBECEF]">
             <p class="text-[13px] font-bold text-[#252525]">{{ officerName }}</p>
             <p class="text-[11px] font-semibold text-[#781D2B] mt-0.5">{{ roleTitle }}</p>
@@ -286,7 +295,8 @@ const emit = defineEmits<{
           >
             Logout Staff Session
           </button>
-        </div>
+          </div>
+        </MenuDropdownTransition>
       </div>
     </div>
   </header>

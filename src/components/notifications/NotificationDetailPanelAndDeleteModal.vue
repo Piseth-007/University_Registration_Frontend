@@ -1,5 +1,8 @@
 <script setup lang="ts">
 import { navigateTo } from '../../router'
+import ModalTransition from '../common/ModalTransition.vue'
+import NotificationBadge from '../common/NotificationBadge.vue'
+import PageSideBySide from '../common/PageSideBySide.vue'
 import type { PortalNotificationItem } from '../../types/admissions'
 
 defineProps<{
@@ -32,21 +35,25 @@ const emit = defineEmits<{
         </h2>
       </div>
 
-      <span
-        v-if="selectedItem"
-        class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em]"
-        :class="
-          selectedItem.unread
-            ? 'bg-[#781D2B] text-white'
-            : 'bg-[#F3F4F6] text-[#6B7280]'
-        "
-      >
-        {{ selectedItem.unread ? 'Unread' : 'Read' }}
-      </span>
+      <NotificationBadge mode="out-in">
+        <span
+          v-if="selectedItem"
+          :key="selectedItem.unread ? 'unread' : 'read'"
+          class="px-2 py-0.5 rounded-full text-[10.5px] font-bold uppercase tracking-[0.06em]"
+          :class="
+            selectedItem.unread
+              ? 'bg-[#781D2B] text-white'
+              : 'bg-[#F3F4F6] text-[#6B7280]'
+          "
+        >
+          {{ selectedItem.unread ? 'Unread' : 'Read' }}
+        </span>
+      </NotificationBadge>
     </div>
 
     <!-- Selected Notification Detail View -->
-    <div v-if="selectedItem" class="space-y-4">
+    <PageSideBySide>
+      <div v-if="selectedItem" :key="selectedItem.id" class="space-y-4">
       <!-- Category & Sender Header -->
       <div class="p-3.5 rounded-xl bg-[#FAFAFB] border border-[#EBECEF] space-y-2">
         <div class="flex flex-wrap items-center justify-between gap-2">
@@ -168,24 +175,26 @@ const emit = defineEmits<{
     </div>
 
     <!-- No Notification Selected Placeholder -->
-    <div v-else class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
-      <p class="text-[13.5px] font-semibold text-[#252525]">
-        Select any notification from the list to inspect its full details and quick actions.
-      </p>
-    </div>
+      <div v-else key="notif-empty" class="py-10 px-4 text-center bg-[#FAFAFB] border border-[#EBECEF] rounded-xl">
+        <p class="text-[13.5px] font-semibold text-[#252525]">
+          Select any notification from the list to inspect its full details and quick actions.
+        </p>
+      </div>
+    </PageSideBySide>
 
     <!-- 6. Delete Notification Confirmation Dialog -->
-    <div
-      v-if="pendingDeleteItem"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="delete-notification-modal-title"
-      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
-      @click.self="emit('cancel-delete')"
-    >
+    <ModalTransition>
       <div
-        class="bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[460px] w-full overflow-hidden"
+        v-if="pendingDeleteItem"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-notification-modal-title"
+        class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+        @click.self="emit('cancel-delete')"
       >
+        <div
+          class="t-modal-panel bg-white border border-[#E2E4E9] rounded-2xl shadow-xl max-w-[460px] w-full overflow-hidden"
+        >
         <div class="px-6 py-4 bg-[#781D2B] text-white flex items-center justify-between">
           <h3 id="delete-notification-modal-title" class="text-[16px] font-bold">
             Delete Notification?
@@ -242,7 +251,8 @@ const emit = defineEmits<{
             Confirm Delete
           </button>
         </div>
+        </div>
       </div>
-    </div>
+    </ModalTransition>
   </section>
 </template>

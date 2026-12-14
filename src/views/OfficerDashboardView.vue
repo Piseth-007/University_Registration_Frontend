@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -246,7 +247,9 @@ function formatDateTime(iso: string | null | undefined): string {
           <p class="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
             Total Applications
           </p>
-          <p class="text-[28px] font-bold text-[#781D2B] mt-2">{{ appStats.total }}</p>
+          <p class="text-[28px] font-bold text-[#781D2B] mt-2">
+            <NumberPopIn :value="appStats.total" />
+          </p>
         </div>
 
         <div class="bg-white rounded-2xl border border-[#E2E4E9] p-5">
@@ -254,7 +257,7 @@ function formatDateTime(iso: string | null | undefined): string {
             Pending Review
           </p>
           <p class="text-[28px] font-bold text-[#B45309] mt-2">
-            {{ appStats.pendingReview + appStats.underReview }}
+            <NumberPopIn :value="appStats.pendingReview + appStats.underReview" />
           </p>
         
         </div>
@@ -263,7 +266,9 @@ function formatDateTime(iso: string | null | undefined): string {
           <p class="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
             Pending Documents
           </p>
-          <p class="text-[28px] font-bold text-[#C2410C] mt-2">{{ docStats.pending }}</p>
+          <p class="text-[28px] font-bold text-[#C2410C] mt-2">
+            <NumberPopIn :value="docStats.pending" />
+          </p>
         
         </div>
 
@@ -271,7 +276,9 @@ function formatDateTime(iso: string | null | undefined): string {
           <p class="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
             Approved Admissions
           </p>
-          <p class="text-[28px] font-bold text-[#166534] mt-2">{{ appStats.approved }}</p>
+          <p class="text-[28px] font-bold text-[#166534] mt-2">
+            <NumberPopIn :value="appStats.approved" />
+          </p>
         </div>
       </section>
 
@@ -319,8 +326,8 @@ function formatDateTime(iso: string | null | undefined): string {
                   <span class="text-[#374151] truncate">{{ seg.label }}</span>
                 </span>
                 <span class="font-bold text-[#252525]">
-                  {{ seg.count }}
-                  <span class="text-[#6B7280] font-normal">({{ seg.percentage }}%)</span>
+                  <NumberPopIn :value="seg.count" />
+                  <span class="text-[#6B7280] font-normal"> (<NumberPopIn :value="`${seg.percentage}%`" />)</span>
                 </span>
               </li>
             </ul>
@@ -337,7 +344,9 @@ function formatDateTime(iso: string | null | undefined): string {
               :key="point.year_month"
               class="flex-1 flex flex-col items-center gap-2 h-full justify-end"
             >
-              <span class="text-[11.5px] font-bold text-[#252525]">{{ point.count }}</span>
+              <span class="text-[11.5px] font-bold text-[#252525]">
+                <NumberPopIn :value="point.count" />
+              </span>
               <div class="w-full bg-[#F3F4F6] rounded-t-xl h-28 flex items-end overflow-hidden">
                 <div
                   class="w-full bg-[#781D2B] rounded-t-xl transition-all duration-300"
@@ -361,7 +370,9 @@ function formatDateTime(iso: string | null | undefined): string {
             <div v-for="item in majorBreakdown" :key="item.major_name">
               <div class="flex items-center justify-between text-[12.5px] mb-1">
                 <span class="font-medium text-[#252525] truncate pr-2">{{ item.major_name }}</span>
-                <span class="font-bold text-[#781D2B] shrink-0">{{ item.count }}</span>
+                <span class="font-bold text-[#781D2B] shrink-0">
+                  <NumberPopIn :value="item.count" />
+                </span>
               </div>
               <div class="h-2 bg-[#F3F4F6] rounded-full overflow-hidden">
                 <div
@@ -404,7 +415,9 @@ function formatDateTime(iso: string | null | undefined): string {
                   {{ task.priority }}
                 </span>
               </div>
-              <span class="text-[20px] font-bold text-[#781D2B] shrink-0">{{ task.count }}</span>
+              <span class="text-[20px] font-bold text-[#781D2B] shrink-0">
+                <NumberPopIn :value="task.count" />
+              </span>
             </button>
           </div>
         </div>

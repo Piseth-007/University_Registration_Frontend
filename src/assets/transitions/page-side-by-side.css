@@ -1,0 +1,105 @@
+/*
+ * transitions.dev — Page side-by-side
+ * Docs: https://transitions.dev/detail.html?t=page-side-by-side
+ *
+ * Symmetric, reversible horizontal page transition for list <-> detail
+ * and multi-step flows. Motion tokens are exposed on :root and can be
+ * overridden locally on any .t-page-stage / <PageSideBySide> container.
+ */
+
+:root {
+  --page-dur: 280ms;
+  --page-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-distance: 28px;
+  --page-blur: 2px;
+  --page-scale: 0.99;
+}
+
+/* Standalone side-by-side stage (for plain HTML/CSS usage) */
+.t-page-stage {
+  position: relative;
+  overflow-x: clip;
+}
+
+.t-page-track {
+  display: flex;
+  width: 200%;
+  transition: transform var(--page-dur) var(--page-ease);
+  will-change: transform;
+}
+
+.t-page-track.is-secondary {
+  transform: translateX(-50%);
+}
+
+.t-page-panel {
+  width: 50%;
+  flex-shrink: 0;
+}
+
+/* Vue <Transition> classes — Forward (enter from right, leave to left) */
+.t-page-side-forward-enter-active,
+.t-page-side-forward-leave-active,
+.t-page-side-backward-enter-active,
+.t-page-side-backward-leave-active {
+  transition:
+    transform var(--page-dur) var(--page-ease),
+    opacity var(--page-dur) var(--page-ease),
+    filter var(--page-dur) var(--page-ease);
+  will-change: transform, opacity, filter;
+}
+
+.t-page-side-forward-enter-from {
+  opacity: 0;
+  transform: translateX(var(--page-distance)) scale(var(--page-scale));
+  filter: blur(var(--page-blur));
+}
+
+.t-page-side-forward-leave-to {
+  opacity: 0;
+  transform: translateX(calc(var(--page-distance) * -1)) scale(var(--page-scale));
+  filter: blur(var(--page-blur));
+}
+
+/* Vue <Transition> classes — Backward (enter from left, leave to right) */
+.t-page-side-backward-enter-from {
+  opacity: 0;
+  transform: translateX(calc(var(--page-distance) * -1)) scale(var(--page-scale));
+  filter: blur(var(--page-blur));
+}
+
+.t-page-side-backward-leave-to {
+  opacity: 0;
+  transform: translateX(var(--page-distance)) scale(var(--page-scale));
+  filter: blur(var(--page-blur));
+}
+
+.t-page-side-forward-enter-to,
+.t-page-side-forward-leave-from,
+.t-page-side-backward-enter-to,
+.t-page-side-backward-leave-from {
+  opacity: 1;
+  transform: translateX(0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-page-track {
+    transition: none !important;
+  }
+
+  .t-page-side-forward-enter-active,
+  .t-page-side-forward-leave-active,
+  .t-page-side-backward-enter-active,
+  .t-page-side-backward-leave-active {
+    transition: opacity 150ms ease !important;
+  }
+
+  .t-page-side-forward-enter-from,
+  .t-page-side-forward-leave-to,
+  .t-page-side-backward-enter-from,
+  .t-page-side-backward-leave-to {
+    transform: none !important;
+    filter: none !important;
+  }
+}

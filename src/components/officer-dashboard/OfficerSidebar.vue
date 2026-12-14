@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import NotificationBadge from '../common/NotificationBadge.vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
 import { adminSidebarItems } from '../../data/officerDashboardData'
 import { navigateTo, useRoute } from '../../router'
 import { assignedStaffFaculty, userRoleName } from '../../stores/auth'
@@ -332,17 +334,19 @@ function handleSelect(id: OfficerNavId) {
             <span class="truncate">{{ item.label }}</span>
           </span>
 
-          <span
-            v-if="item.badge"
-            class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
-            :class="
-              activeId === item.id
-                ? 'bg-white/20 text-white'
-                : 'bg-[#F5F6F8] text-[#781D2B] border border-[#E2E4E9]'
-            "
-          >
-            {{ item.badge }}
-          </span>
+          <NotificationBadge>
+            <span
+              v-if="item.badge"
+              class="text-[11px] font-semibold px-2 py-0.5 rounded-full"
+              :class="
+                activeId === item.id
+                  ? 'bg-white/20 text-white'
+                  : 'bg-[#F5F6F8] text-[#781D2B] border border-[#E2E4E9]'
+              "
+            >
+              <NumberPopIn :value="item.badge" />
+            </span>
+          </NotificationBadge>
         </button>
         </template>
 

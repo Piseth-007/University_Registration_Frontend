@@ -295,7 +295,33 @@ if (typeof window !== 'undefined' && initialPath !== initialRawPath) {
   window.history.replaceState({}, '', initialPath)
 }
 
+export type NavigationDirection = 'forward' | 'backward'
+
 const currentPath = ref<string>(initialPath)
+const navigationDirection = ref<NavigationDirection>('forward')
+let currentHistoryIndex =
+  typeof window !== 'undefined' && typeof window.history.state?.__navIdx === 'number'
+    ? window.history.state.__navIdx
+    : 0
+
+if (typeof window !== 'undefined' && typeof window.history.state?.__navIdx !== 'number') {
+  window.history.replaceState({ ...(window.history.state || {}), __navIdx: currentHistoryIndex }, '', window.location.href)
+}
+
+function inferDirection(fromPath: string, toPath: string): NavigationDirection {
+  if (fromPath === '/officer-application-detail' && toPath === '/officer-applications') {
+    return 'backward'
+  }
+  if (fromPath === '/officer-applications' && toPath === '/officer-application-detail') {
+    return 'forward'
+  }
+  const fromIdx = routes.findIndex((r) => r.path === fromPath)
+  const toIdx = routes.findIndex((r) => r.path === toPath)
+  if (fromIdx !== -1 && toIdx !== -1 && toIdx < fromIdx) {
+    return 'backward'
+  }
+  return 'forward'
+}
 const currentQuery = ref<string>(
   typeof window !== 'undefined' ? window.location.search || '' : '',
 )
@@ -304,11 +330,16 @@ const currentHash = ref<string>(
 )
 
 if (typeof window !== 'undefined') {
-  window.addEventListener('popstate', () => {
+  window.addEventListener('popstate', (event: PopStateEvent) => {
     const requestedPath = window.location.pathname || '/'
     const allowedPath = resolveAuthorizedPath(requestedPath)
+    const nextIdx =
+      typeof event.state?.__navIdx === 'number' ? event.state.__navIdx : currentHistoryIndex - 1
+    navigationDirection.value = nextIdx < currentHistoryIndex ? 'backward' : 'forward'
+    currentHistoryIndex = nextIdx
+
     if (allowedPath !== requestedPath) {
-      window.history.replaceState({}, '', allowedPath)
+      window.history.replaceState({ ...(event.state || {}), __navIdx: currentHistoryIndex }, '', allowedPath)
     }
     currentPath.value = allowedPath
     currentQuery.value = window.location.search || ''
@@ -316,11 +347,15 @@ if (typeof window !== 'undefined') {
   })
 }
 
-export function navigateTo(target: string): void {
+export function navigateTo(
+  target: string,
+  options?: { direction?: NavigationDirection },
+): void {
   if (typeof window === 'undefined') return
 
   if (target.startsWith('#')) {
-    window.history.pushState({}, '', target)
+    currentHistoryIndex += 1
+    window.history.pushState({ __navIdx: currentHistoryIndex }, '', target)
     currentHash.value = target
     scrollToSection(target)
     return
@@ -333,7 +368,13 @@ export function navigateTo(target: string): void {
   const normalizedQuery = normalizedPath === requestedPath && queryPart ? `?${queryPart}` : ''
   const normalizedHash = normalizedPath === requestedPath && hashPart ? `#${hashPart}` : ''
 
-  window.history.pushState({}, '', `${normalizedPath}${normalizedQuery}${normalizedHash}`)
+  navigationDirection.value = options?.direction ?? inferDirection(currentPath.value, normalizedPath)
+  currentHistoryIndex += 1
+  window.history.pushState(
+    { __navIdx: currentHistoryIndex },
+    '',
+    `${normalizedPath}${normalizedQuery}${normalizedHash}`,
+  )
   currentPath.value = normalizedPath
   currentQuery.value = normalizedQuery
   currentHash.value = normalizedHash
@@ -369,6 +410,7 @@ export function useRoute() {
     path: currentPath,
     query: currentQuery,
     hash: currentHash,
+    direction: navigationDirection,
     matchedRoute,
   }
 }

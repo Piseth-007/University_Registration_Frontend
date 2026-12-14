@@ -1,0 +1,96 @@
+/*
+ * transitions.dev — Modal open/close
+ * Docs: https://transitions.dev/detail.html?t=modal-open-close
+ *
+ * Asymmetric scale-from-center modal transition: generous entrance,
+ * snappy exit, coordinated with backdrop opacity. Motion tokens are
+ * exposed on :root and can be overridden on any .t-modal-backdrop.
+ */
+
+:root {
+  --modal-open-dur: 260ms;
+  --modal-close-dur: 160ms;
+  --modal-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-close-ease: cubic-bezier(0.4, 0, 1, 1);
+  --modal-scale: 0.94;
+  --modal-distance: 8px;
+  --modal-blur: 2px;
+}
+
+.t-modal-panel {
+  will-change: transform, opacity, filter;
+}
+
+/* Vue <Transition name="t-modal"> — Enter (Open) */
+.t-modal-enter-active {
+  transition: opacity var(--modal-open-dur) var(--modal-open-ease);
+}
+
+.t-modal-enter-active .t-modal-panel {
+  transition:
+    transform var(--modal-open-dur) var(--modal-open-ease),
+    opacity var(--modal-open-dur) var(--modal-open-ease),
+    filter var(--modal-open-dur) var(--modal-open-ease);
+}
+
+.t-modal-enter-from {
+  opacity: 0;
+}
+
+.t-modal-enter-from .t-modal-panel {
+  opacity: 0;
+  transform: translateY(var(--modal-distance)) scale(var(--modal-scale));
+  filter: blur(var(--modal-blur));
+}
+
+.t-modal-enter-to,
+.t-modal-leave-from {
+  opacity: 1;
+}
+
+.t-modal-enter-to .t-modal-panel,
+.t-modal-leave-from .t-modal-panel {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+
+/* Vue <Transition name="t-modal"> — Leave (Close, faster asymmetric exit) */
+.t-modal-leave-active {
+  transition: opacity var(--modal-close-dur) var(--modal-close-ease);
+}
+
+.t-modal-leave-active .t-modal-panel {
+  transition:
+    transform var(--modal-close-dur) var(--modal-close-ease),
+    opacity var(--modal-close-dur) var(--modal-close-ease),
+    filter var(--modal-close-dur) var(--modal-close-ease);
+}
+
+.t-modal-leave-to {
+  opacity: 0;
+}
+
+.t-modal-leave-to .t-modal-panel {
+  opacity: 0;
+  transform: translateY(calc(var(--modal-distance) * 0.5)) scale(var(--modal-scale));
+  filter: blur(var(--modal-blur));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-modal-enter-active,
+  .t-modal-leave-active {
+    transition: opacity 140ms ease !important;
+  }
+
+  .t-modal-enter-active .t-modal-panel,
+  .t-modal-leave-active .t-modal-panel {
+    transition: opacity 140ms ease !important;
+  }
+
+  .t-modal-enter-from .t-modal-panel,
+  .t-modal-leave-to .t-modal-panel {
+    transform: none !important;
+    filter: none !important;
+  }
+}

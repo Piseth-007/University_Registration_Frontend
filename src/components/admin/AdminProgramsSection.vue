@@ -2,6 +2,9 @@
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import ConfirmDeleteModal from './ConfirmDeleteModal.vue'
 import UndoToast from './UndoToast.vue'
+import NumberPopIn from '../common/NumberPopIn.vue'
+import PageSideBySide from '../common/PageSideBySide.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import { ApiError } from '../../services/api'
 import {
   createFacultyApi,
@@ -47,6 +50,21 @@ function showSuccess(message: string) {
 
 // --- Master-Detail Selection & Filters ---
 const selectedFacultyId = ref<number | 'ALL'>('ALL')
+const facultyPanelDirection = ref<'forward' | 'backward'>('forward')
+
+watch(selectedFacultyId, (next, prev) => {
+  if (next === 'ALL') {
+    facultyPanelDirection.value = 'backward'
+    return
+  }
+  if (prev === 'ALL') {
+    facultyPanelDirection.value = 'forward'
+    return
+  }
+  const prevIdx = props.faculties.findIndex((f) => f.id === prev)
+  const nextIdx = props.faculties.findIndex((f) => f.id === next)
+  facultyPanelDirection.value = nextIdx < prevIdx ? 'backward' : 'forward'
+})
 const facultySearch = ref('')
 const majorSearch = ref('')
 const majorStatusFilter = ref<'ALL' | 'active' | 'inactive'>('ALL')
@@ -562,10 +580,10 @@ function studyModeChipClass(mode: string): string {
           Faculties
         </p>
         <p class="text-[28px] font-bold text-[#781D2B] mt-1.5">
-          {{ catalogStats.totalFaculties }}
+          <NumberPopIn :value="catalogStats.totalFaculties" />
         </p>
         <p class="text-[12px] text-[#6B7280] mt-1">
-          {{ catalogStats.activeFaculties }} Active • {{ catalogStats.inactiveFaculties }} Inactive
+          <NumberPopIn :value="catalogStats.activeFaculties" /> Active • <NumberPopIn :value="catalogStats.inactiveFaculties" /> Inactive
         </p>
       </div>
 
@@ -574,10 +592,10 @@ function studyModeChipClass(mode: string): string {
           Total Majors
         </p>
         <p class="text-[28px] font-bold text-[#252525] mt-1.5">
-          {{ catalogStats.totalMajors }}
+          <NumberPopIn :value="catalogStats.totalMajors" />
         </p>
         <p class="text-[12px] text-[#6B7280] mt-1">
-          {{ catalogStats.activeMajors }} Active • {{ catalogStats.inactiveMajors }} Inactive
+          <NumberPopIn :value="catalogStats.activeMajors" /> Active • <NumberPopIn :value="catalogStats.inactiveMajors" /> Inactive
         </p>
       </div>
 
@@ -586,10 +604,10 @@ function studyModeChipClass(mode: string): string {
           Degree Levels
         </p>
         <p class="text-[28px] font-bold text-[#1D4ED8] mt-1.5">
-          {{ catalogStats.bachelorCount }}
+          <NumberPopIn :value="catalogStats.bachelorCount" />
         </p>
         <p class="text-[12px] text-[#6B7280] mt-1">
-          Bachelor's • {{ catalogStats.otherDegreesCount }} Master's / Diploma
+          Bachelor's • <NumberPopIn :value="catalogStats.otherDegreesCount" /> Master's / Diploma
         </p>
       </div>
 
@@ -598,7 +616,7 @@ function studyModeChipClass(mode: string): string {
           Multi-Shift Majors
         </p>
         <p class="text-[28px] font-bold text-[#166534] mt-1.5">
-          {{ catalogStats.multiModeCount }}
+          <NumberPopIn :value="catalogStats.multiModeCount" />
         </p>
         <p class="text-[12px] text-[#6B7280] mt-1">
           Offering 2+ study shifts
@@ -615,7 +633,7 @@ function studyModeChipClass(mode: string): string {
         <div class="p-4 border-b border-[#EBECEF] space-y-3">
           <div class="flex items-center justify-between gap-2">
             <h2 class="text-[15px] font-bold text-[#252525]">
-              Faculties ({{ allVisibleFacultiesCount.length }})
+              Faculties (<NumberPopIn :value="allVisibleFacultiesCount.length" />)
             </h2>
           
           </div>
@@ -758,6 +776,8 @@ function studyModeChipClass(mode: string): string {
 
       <!-- RIGHT 8 COLS: Majors Workspace -->
       <div class="xl:col-span-8 bg-white rounded-2xl border border-[#E2E4E9] overflow-hidden">
+        <PageSideBySide :direction="facultyPanelDirection">
+          <div :key="String(selectedFacultyId)">
         <!-- Selected Faculty Banner & Toolbar -->
         <div class="p-5 border-b border-[#EBECEF] space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -784,22 +804,27 @@ function studyModeChipClass(mode: string): string {
             />
 
             <div class="flex flex-wrap items-center gap-2">
-              <div class="inline-flex rounded-xl bg-[#F5F6F8] p-1 border border-[#E2E4E9]">
+              <SlidingTabs
+                :model-value="majorStatusFilter"
+                indicator-class="bg-white rounded-lg shadow-2xs"
+                class="inline-flex rounded-xl bg-[#F5F6F8] p-1 border border-[#E2E4E9]"
+              >
                 <button
                   v-for="st in (['ALL', 'active', 'inactive'] as const)"
                   :key="st"
                   type="button"
-                  class="px-3 py-1 rounded-lg text-[12px] font-semibold capitalize transition-colors cursor-pointer"
+                  :data-tab-active="majorStatusFilter === st ? 'true' : undefined"
+                  class="t-tab px-3 py-1 rounded-lg text-[12px] font-semibold capitalize transition-colors cursor-pointer"
                   :class="
                     majorStatusFilter === st
-                      ? 'bg-white text-[#781D2B] shadow-2xs'
+                      ? 'text-[#781D2B]'
                       : 'text-[#6B7280] hover:text-[#252525]'
                   "
                   @click="majorStatusFilter = st"
                 >
                   {{ st === 'ALL' ? 'All' : st }}
                 </button>
-              </div>
+              </SlidingTabs>
 
               <select
                 v-model="majorDegreeFilter"
@@ -924,6 +949,8 @@ function studyModeChipClass(mode: string): string {
             </tbody>
           </table>
         </div>
+          </div>
+        </PageSideBySide>
       </div>
     </div>
 

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
+import NumberPopIn from '../components/common/NumberPopIn.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -268,7 +269,9 @@ const kpiCards = computed(() => [
         <p class="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#6B7280]">
           {{ card.label }}
         </p>
-        <p class="text-[26px] font-bold mt-1.5" :class="card.tone">{{ card.value }}</p>
+        <p class="text-[26px] font-bold mt-1.5" :class="card.tone">
+          <NumberPopIn :value="card.value" />
+        </p>
       </div>
     </section>
 
