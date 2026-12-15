@@ -1,0 +1,210 @@
+/*
+ * Smooth desktop sidebar collapse / expand (full-text <-> icon-only rail)
+ * Matches the project's shared cubic-bezier(0.22, 1, 0.36, 1) motion curve.
+ */
+
+:root {
+  --sidebar-dur: 300ms;
+  --sidebar-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sidebar-expanded-w: 276px;
+  --sidebar-collapsed-w: 72px;
+}
+
+.t-sidebar {
+  width: var(--sidebar-expanded-w);
+  transition:
+    width var(--sidebar-dur) var(--sidebar-ease),
+    transform 240ms var(--sidebar-ease);
+  will-change: width, transform;
+}
+
+.t-sidebar-header {
+  transition: padding var(--sidebar-dur) var(--sidebar-ease);
+}
+
+.t-sidebar-text {
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 220px;
+  opacity: 1;
+  transform: translateX(0);
+  transition:
+    opacity 200ms var(--sidebar-ease) 50ms,
+    max-width var(--sidebar-dur) var(--sidebar-ease),
+    transform 240ms var(--sidebar-ease) 30ms;
+}
+
+.t-sidebar-gap {
+  transition: gap var(--sidebar-dur) var(--sidebar-ease);
+}
+
+.t-sidebar-badge-full {
+  overflow: hidden;
+  max-width: 64px;
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 180ms var(--sidebar-ease) 60ms,
+    max-width var(--sidebar-dur) var(--sidebar-ease),
+    transform 200ms var(--sidebar-ease) 40ms;
+}
+
+.t-sidebar-badge-dot {
+  opacity: 0;
+  transform: scale(0.4);
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--sidebar-ease),
+    transform 220ms var(--sidebar-ease);
+}
+
+.t-sidebar-section-divider {
+  opacity: 0;
+  transform: scaleX(0.4);
+  pointer-events: none;
+  transition:
+    opacity 180ms var(--sidebar-ease),
+    transform 220ms var(--sidebar-ease);
+}
+
+.t-sidebar-card-grid {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--sidebar-dur) var(--sidebar-ease),
+    opacity 200ms var(--sidebar-ease) 50ms;
+}
+
+.t-sidebar-card-grid > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.t-sidebar-card-compact-grid {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows var(--sidebar-dur) var(--sidebar-ease),
+    opacity 180ms var(--sidebar-ease);
+}
+
+.t-sidebar-card-compact-grid > div {
+  overflow: hidden;
+  min-height: 0;
+}
+
+/* Keep SlidingTabs active indicator locked to button width frame-for-frame while resizing */
+.t-sidebar.is-resizing .t-tabs.is-ready .t-tabs-indicator {
+  transition: opacity var(--tabs-dur) var(--tabs-ease) !important;
+}
+
+/* Desktop-only icon rail collapse (mobile drawer always stays full width with labels) */
+@media (min-width: 1024px) {
+  .t-sidebar.is-collapsed {
+    width: var(--sidebar-collapsed-w);
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-header {
+    padding-left: 15px;
+    padding-right: 15px;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-text {
+    max-width: 0;
+    opacity: 0;
+    transform: translateX(-6px);
+    pointer-events: none;
+    transition:
+      opacity 140ms var(--sidebar-ease) 0ms,
+      max-width var(--sidebar-dur) var(--sidebar-ease) 0ms,
+      transform 180ms var(--sidebar-ease) 0ms;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-gap {
+    gap: 0;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-badge-full {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.75);
+    pointer-events: none;
+    transition:
+      opacity 120ms var(--sidebar-ease) 0ms,
+      max-width var(--sidebar-dur) var(--sidebar-ease) 0ms,
+      transform 150ms var(--sidebar-ease) 0ms;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-badge-dot {
+    opacity: 1;
+    transform: scale(1);
+    transition:
+      opacity 200ms var(--sidebar-ease) 100ms,
+      transform 240ms var(--sidebar-ease) 100ms;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-section-divider {
+    opacity: 1;
+    transform: scaleX(1);
+    transition:
+      opacity 200ms var(--sidebar-ease) 90ms,
+      transform 240ms var(--sidebar-ease) 90ms;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-card-grid {
+    grid-template-rows: 0fr;
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      grid-template-rows var(--sidebar-dur) var(--sidebar-ease) 0ms,
+      opacity 140ms var(--sidebar-ease) 0ms;
+  }
+
+  .t-sidebar.is-collapsed .t-sidebar-card-compact-grid {
+    grid-template-rows: 1fr;
+    opacity: 1;
+    pointer-events: auto;
+    transition:
+      grid-template-rows var(--sidebar-dur) var(--sidebar-ease) 40ms,
+      opacity 200ms var(--sidebar-ease) 100ms;
+  }
+}
+
+/* Floating tooltip animation when sidebar is in icon-only mode */
+.t-sidebar-tooltip-enter-active,
+.t-sidebar-tooltip-leave-active {
+  transition:
+    opacity 150ms var(--sidebar-ease),
+    transform 150ms var(--sidebar-ease);
+}
+
+.t-sidebar-tooltip-enter-from,
+.t-sidebar-tooltip-leave-to {
+  opacity: 0;
+  transform: translateY(-50%) translateX(-6px);
+}
+
+.t-sidebar-tooltip-enter-to,
+.t-sidebar-tooltip-leave-from {
+  opacity: 1;
+  transform: translateY(-50%) translateX(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-sidebar,
+  .t-sidebar-header,
+  .t-sidebar-text,
+  .t-sidebar-gap,
+  .t-sidebar-badge-full,
+  .t-sidebar-badge-dot,
+  .t-sidebar-section-divider,
+  .t-sidebar-card-grid,
+  .t-sidebar-card-compact-grid,
+  .t-sidebar-tooltip-enter-active,
+  .t-sidebar-tooltip-leave-active {
+    transition: none !important;
+  }
+}

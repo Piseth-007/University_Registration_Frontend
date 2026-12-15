@@ -14,6 +14,8 @@ import { authUser, officerBadgeCode, userInitials } from '../../stores/auth'
 import {
   officerGlobalSearchQuery,
   officerHeaderRefreshTick,
+  officerSidebarCollapsed,
+  toggleOfficerSidebarCollapsed,
 } from '../../stores/officerPortal'
 import type {
   OfficerNavId,
@@ -148,6 +150,7 @@ onMounted(() => {
       :items="sidebarItemsWithLiveBadges"
       :active-id="activeNav"
       :mobile-open="mobileSidebarOpen"
+      :collapsed="officerSidebarCollapsed"
       :officer-id="officerBadgeCode"
       @select="handleSelectNav"
       @close-mobile="mobileSidebarOpen = false"
@@ -163,11 +166,13 @@ onMounted(() => {
         :avatar-url="authUser?.avatar"
         :active-section-label="sectionLabel"
         academic-year="2026-2027"
+        :sidebar-collapsed="officerSidebarCollapsed"
         v-model:global-search-query="officerGlobalSearchQuery"
         :notifications="notifications"
         :notification-dropdown-open="notificationDropdownOpen"
         :profile-dropdown-open="profileDropdownOpen"
         @open-mobile-sidebar="mobileSidebarOpen = true"
+        @toggle-sidebar-collapse="toggleOfficerSidebarCollapsed"
         @toggle-notification-dropdown="
           notificationDropdownOpen = !notificationDropdownOpen;
           profileDropdownOpen = false

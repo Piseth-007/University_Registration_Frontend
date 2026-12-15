@@ -109,6 +109,8 @@ export const khmerTranslationsPart4: Record<string, string> = {
   'Admission Officer (Verification Desk)': 'មន្ត្រីទទួលពាក្យចូលរៀន (ផ្នែកផ្ទៀងផ្ទាត់)',
   'Admission Officer Navigation': 'របាររុករកមន្ត្រីទទួលពាក្យ',
   'Admission Officer Sidebar Navigation': 'របារចំហៀងមន្ត្រីទទួលពាក្យ',
+  'Collapse sidebar': 'បង្រួមរបារចំហៀង',
+  'Expand sidebar': 'ពង្រីករបារចំហៀង',
   'Admission Officer Top Navigation Bar': 'របារខាងលើមន្ត្រីទទួលពាក្យ',
   "Admission Officer checks the applicant's information and documents.": 'មន្ត្រីទទួលពាក្យពិនិត្យព័ត៌មាន និងឯកសាររបស់បេក្ខជន។',
   'Admission Officer requests corrections if information or documents are incomplete.': 'មន្ត្រីទទួលពាក្យស្នើសុំការកែតម្រូវប្រសិនបើព័ត៌មាន ឬឯកសារមិនពេញលេញ។',

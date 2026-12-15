@@ -27,6 +27,10 @@ import {
   type ApiMajor,
 } from '../services/programService'
 import { authUser, officerBadgeCode, userInitials } from '../stores/auth'
+import {
+  officerSidebarCollapsed,
+  toggleOfficerSidebarCollapsed,
+} from '../stores/officerPortal'
 import type {
   OfficerManagedApplicationRecord,
   OfficerNavId,
@@ -239,6 +243,7 @@ onMounted(() => {
       :items="officerSidebarItems"
       :active-id="activeSidebarId"
       :mobile-open="mobileSidebarOpen"
+      :collapsed="officerSidebarCollapsed"
       :officer-id="officerBadgeCode"
       @select="handleSelectModule"
       @close-mobile="mobileSidebarOpen = false"
@@ -253,11 +258,13 @@ onMounted(() => {
         :avatar-initials="authUser ? userInitials : 'AD'"
         :avatar-url="authUser?.avatar"
         :active-section-label="activeSectionLabel"
+        :sidebar-collapsed="officerSidebarCollapsed"
         v-model:global-search-query="globalSearchQuery"
         :notifications="notifications"
         :notification-dropdown-open="notificationDropdownOpen"
         :profile-dropdown-open="profileDropdownOpen"
         @open-mobile-sidebar="mobileSidebarOpen = true"
+        @toggle-sidebar-collapse="toggleOfficerSidebarCollapsed"
         @toggle-notification-dropdown="
           notificationDropdownOpen = !notificationDropdownOpen;
           profileDropdownOpen = false

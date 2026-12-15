@@ -21,14 +21,17 @@ withDefaults(
     notificationDropdownOpen: boolean
     profileDropdownOpen: boolean
     academicYear?: string
+    sidebarCollapsed?: boolean
   }>(),
   {
     academicYear: '2026-2027',
+    sidebarCollapsed: false,
   },
 )
 
 const emit = defineEmits<{
   (e: 'open-mobile-sidebar'): void
+  (e: 'toggle-sidebar-collapse'): void
   (e: 'update:globalSearchQuery', value: string): void
   (e: 'toggle-notification-dropdown'): void
   (e: 'toggle-profile-dropdown'): void
@@ -66,6 +69,37 @@ const emit = defineEmits<{
           <line x1="4" x2="20" y1="12" y2="12" />
           <line x1="4" x2="20" y1="6" y2="6" />
           <line x1="4" x2="20" y1="18" y2="18" />
+        </svg>
+      </button>
+
+      <!-- Desktop Sidebar Collapse / Expand Toggle (Full Text <-> Icon-Only Rail) -->
+      <button
+        type="button"
+        class="hidden lg:inline-flex items-center justify-center p-2 rounded-xl border border-[#E2E4E9] bg-white text-[#252525] hover:border-[#781D2B] hover:text-[#781D2B] hover:bg-[#FDF7F8] transition-colors cursor-pointer shrink-0"
+        :aria-label="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :title="sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'"
+        :aria-expanded="!sidebarCollapsed"
+        @click="emit('toggle-sidebar-collapse')"
+      >
+        <svg
+          width="18"
+          height="18"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <rect width="18" height="18" x="3" y="3" rx="2" />
+          <path d="M9 3v18" />
+          <path
+            d="m16 15-3-3 3-3"
+            class="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+            style="transform-box: fill-box; transform-origin: center;"
+            :class="sidebarCollapsed ? 'rotate-180' : ''"
+          />
         </svg>
       </button>
 
