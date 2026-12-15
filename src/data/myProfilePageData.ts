@@ -78,7 +78,7 @@ export function createInitialStudentProfileData(): StudentProfilePageData {
     },
 
     preferences: {
-      language: 'English',
+      language: 'Khmer',
       emailNotifications: true,
       inAppNotifications: true,
     },

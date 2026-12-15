@@ -271,30 +271,12 @@ const reqNumber = computed(() => /[0-9]/.test(props.passwordForm.newPassword))
         </div>
         <div>
           <span class="block text-[10px] font-bold uppercase tracking-[0.1em] text-[#781D2B]">
-            LANGUAGE &amp; ALERTS
+            NOTIFICATION ALERTS
           </span>
           <h2 id="preferences-heading" class="text-[17px] font-bold text-[#252525]">
             Preferences
           </h2>
         </div>
-      </div>
-
-      <!-- Language Selection Dropdown -->
-      <div>
-        <label
-          for="profile-language-select"
-          class="block text-[12px] font-bold text-[#252525] mb-1.5"
-        >
-          Portal Display Language
-        </label>
-        <select
-          id="profile-language-select"
-          v-model="profileData.preferences.language"
-          class="w-full h-10 px-3 rounded-xl text-[13.5px] bg-white border border-[#D1D5DB] text-[#252525] focus:border-[#781D2B] focus:outline-none"
-        >
-          <option value="English">English (International Academic Standard)</option>
-          <option value="Khmer">Khmer (ភាសាខ្មែរ — ផ្លូវការ)</option>
-        </select>
       </div>
 
       <!-- Supported Notification Channel Toggle Switches -->

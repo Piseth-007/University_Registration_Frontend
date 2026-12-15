@@ -16,7 +16,6 @@ import {
   uploadProfileAvatarApi,
 } from '../services/profileService'
 import { authUser, updateAuthUser, userInitials } from '../stores/auth'
-import { useI18n } from '../i18n'
 import type {
   ChangePasswordFormState,
   ProfileInteractionState,
@@ -30,10 +29,8 @@ const passwordModalOpen = ref(false)
 const savedSuccessMessage = ref<string | null>(null)
 const isUploadingAvatar = ref(false)
 
-const { activeLang, setLanguage } = useI18n()
-
 const profileData = reactive<StudentProfilePageData>(createInitialStudentProfileData())
-profileData.preferences.language = activeLang.value === 'KH' ? 'Khmer' : 'English'
+profileData.preferences.language = 'Khmer'
 
 watch(
   authUser,
@@ -46,23 +43,6 @@ watch(
     profileData.summary.avatarInitials = userInitials.value
   },
   { immediate: true },
-)
-
-watch(activeLang, (lang) => {
-  const mapped = lang === 'KH' ? 'Khmer' : 'English'
-  if (profileData.preferences.language !== mapped) {
-    profileData.preferences.language = mapped
-  }
-})
-
-watch(
-  () => profileData.preferences.language,
-  (prefLang) => {
-    const targetCode = prefLang === 'Khmer' ? 'KH' : 'EN'
-    if (activeLang.value !== targetCode) {
-      setLanguage(targetCode)
-    }
-  },
 )
 
 const backupContactInfo = ref({ ...profileData.contactInfo })
@@ -168,7 +148,7 @@ onMounted(async () => {
     if (profile.contact_info.commune) {
       profileData.contactInfo.commune = profile.contact_info.commune
     }
-    profileData.preferences.language = activeLang.value === 'KH' ? 'Khmer' : 'English'
+    profileData.preferences.language = 'Khmer'
     profileData.preferences.emailNotifications = profile.preferences.email_notifications
     profileData.preferences.inAppNotifications = profile.preferences.in_app_notifications
   } catch {
@@ -254,7 +234,7 @@ async function handleSubmitPasswordChange() {
 async function handleSavePreferences() {
   try {
     await updateProfileApi({
-      preferred_language: profileData.preferences.language === 'Khmer' ? 'km' : 'en',
+      preferred_language: 'km',
       email_notifications: profileData.preferences.emailNotifications,
       in_app_notifications: profileData.preferences.inAppNotifications,
     })
@@ -262,7 +242,7 @@ async function handleSavePreferences() {
     // Fallback gracefully
   }
   activeState.value = 'saved-success'
-  savedSuccessMessage.value = `Preferences saved (${profileData.preferences.language} language & notification settings updated).`
+  savedSuccessMessage.value = 'Notification preferences saved successfully.'
 }
 
 async function handleUploadAvatar(file: File) {

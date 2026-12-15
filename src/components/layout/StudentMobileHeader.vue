@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
-import LanguageDropdown from './LanguageDropdown.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import NotificationBadge from '../common/NotificationBadge.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
@@ -52,11 +51,8 @@ watch(path, () => {
           class="w-8.5 h-8.5 object-contain shrink-0"
         />
         <div class="min-w-0">
-          <span class="khmer-title block text-[10px] text-[#781D2B] leading-tight truncate">
+          <span class="khmer-title block text-[13.5px] sm:text-[14.5px] font-bold text-[#781D2B] leading-snug truncate">
             ប្រព័ន្ធដាក់ពាក្យចូលរៀន
-          </span>
-          <span class="block text-[13px] font-bold text-[#111827] leading-tight truncate">
-            Student Application
           </span>
         </div>
       </a>
@@ -118,10 +114,8 @@ watch(path, () => {
         </button>
       </SlidingTabs>
 
-      <!-- Right Controls: Language & Logout -->
+      <!-- Right Controls: Logout -->
       <div class="flex items-center gap-2 shrink-0">
-        <LanguageDropdown />
-
         <button
           type="button"
           class="h-8 px-2.5 rounded-lg border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] text-[12px] font-semibold text-[#781D2B] inline-flex items-center gap-1.5 cursor-pointer transition-colors"

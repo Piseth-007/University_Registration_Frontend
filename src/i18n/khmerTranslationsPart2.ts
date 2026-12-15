@@ -463,6 +463,8 @@ export const khmerTranslationsPart2: Record<string, string> = {
   'Includes both uppercase (A–Z) and lowercase (a–z) letters': 'រួមមានទាំងអក្សរធំ (A–Z) និងអក្សរតូច (a–z)',
   'Includes at least one numerical digit (0–9)': 'រួមមានលេខយ៉ាងតិចមួយតួ (0–9)',
   'LANGUAGE & ALERTS': 'ភាសា និងការជូនដំណឹង',
+  'NOTIFICATION ALERTS': 'ការជូនដំណឹង',
+  'Notification preferences saved successfully.': 'បានរក្សាទុកចំណូលចិត្តការជូនដំណឹងដោយជោគជ័យ។',
   'Preferences': 'ចំណូលចិត្ត',
   'Portal Display Language': 'ភាសាបង្ហាញក្នុងផតថល',
   'English (International Academic Standard)': 'ភាសាអង់គ្លេស (ស្តង់ដារសិក្សាអន្តរជាតិ)',

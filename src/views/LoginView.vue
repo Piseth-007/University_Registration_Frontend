@@ -8,7 +8,6 @@ import {
   verifyResetOtpApi,
 } from '../services/authService'
 import { ApiError } from '../services/api'
-import { useI18n } from '../i18n'
 import { navigateTo, useRoute } from '../router'
 import {
   authUser,
@@ -21,7 +20,6 @@ import {
 import type { AuthScreenMode } from '../types/admissions'
 
 const { path } = useRoute()
-const { activeLang, setLanguage } = useI18n()
 
 function getScreenFromPath(currentPath: string): AuthScreenMode {
   if (currentPath === '/register') return 'register'
@@ -127,7 +125,7 @@ const fieldErrors = ref<Record<string, string>>({})
 
 const passwordStrengthHint = computed(() => {
   const pwd = registerForm.password
-  if (!pwd) return 'Use 8+ chars with upper/lowercase, number, and symbol (e.g. Student@123).'
+  if (!pwd) return 'ប្រើយ៉ាងតិច ៨ តួអក្សរ រួមមានអក្សរធំ អក្សរតូច លេខ និងនិមិត្តសញ្ញា (ឧ. Student@123)។'
   const checks = [
     pwd.length >= 8,
     /[a-z]/.test(pwd) && /[A-Z]/.test(pwd),
@@ -135,8 +133,8 @@ const passwordStrengthHint = computed(() => {
     /[^A-Za-z0-9]/.test(pwd),
   ]
   const passed = checks.filter(Boolean).length
-  if (passed === 4) return 'Strong password — ready to create account.'
-  return 'Include 8+ chars, uppercase & lowercase letters, a number, and a symbol.'
+  if (passed === 4) return 'ពាក្យសម្ងាត់មានសុវត្ថិភាពខ្ពស់ — រួចរាល់សម្រាប់ការបង្កើតគណនី។'
+  return 'សូមប្រើឲ្យបានយ៉ាងតិច ៨ តួអក្សរ មានអក្សរធំ អក្សរតូច លេខ និងនិមិត្តសញ្ញា។'
 })
 
 function clearError(field: string) {
@@ -153,10 +151,10 @@ async function handleLoginSubmit() {
   fieldErrors.value = {}
 
   if (!loginForm.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(loginForm.email.trim())) {
-    fieldErrors.value.email = 'Please enter a valid email address.'
+    fieldErrors.value.email = 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ។'
   }
   if (!loginForm.password || loginForm.password.length < 6) {
-    fieldErrors.value.password = 'Please enter your password.'
+    fieldErrors.value.password = 'សូមបញ្ចូលពាក្យសម្ងាត់របស់អ្នក។'
   }
   if (Object.keys(fieldErrors.value).length > 0) return
 
@@ -178,7 +176,7 @@ async function handleLoginSubmit() {
         if (error.errors.password?.[0]) fieldErrors.value.password = error.errors.password[0]
       }
     } else {
-      apiError.value = 'Unable to sign in. Please check your connection.'
+      apiError.value = 'មិនអាចចូលគណនីបានទេ។ សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិតរបស់អ្នក។'
     }
   } finally {
     isSubmitting.value = false
@@ -190,16 +188,16 @@ async function handleRegisterSubmit() {
   fieldErrors.value = {}
 
   if (!registerForm.name.trim()) {
-    fieldErrors.value.name = 'Please enter your full name.'
+    fieldErrors.value.name = 'សូមបញ្ចូលឈ្មោះពេញរបស់អ្នក។'
   }
   if (!registerForm.email.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(registerForm.email.trim())) {
-    fieldErrors.value.email = 'Please enter a valid email address.'
+    fieldErrors.value.email = 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលត្រឹមត្រូវ។'
   }
   if (registerForm.password.length < 8) {
-    fieldErrors.value.password = 'Password must be at least 8 characters.'
+    fieldErrors.value.password = 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ។'
   }
   if (registerForm.password !== registerForm.confirmPassword) {
-    fieldErrors.value.confirmPassword = 'Passwords do not match.'
+    fieldErrors.value.confirmPassword = 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។'
   }
   if (Object.keys(fieldErrors.value).length > 0) return
 
@@ -221,7 +219,7 @@ async function handleRegisterSubmit() {
         if (error.errors.password?.[0]) fieldErrors.value.password = error.errors.password[0]
       }
     } else {
-      apiError.value = 'Unable to create account. Please try again.'
+      apiError.value = 'មិនអាចបង្កើតគណនីបានទេ។ សូមព្យាយាមម្តងទៀត។'
     }
   } finally {
     isSubmitting.value = false
@@ -235,7 +233,7 @@ async function handleForgotSubmit() {
 
   const email = forgotEmail.value.trim()
   if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    fieldErrors.value.forgotEmail = 'Please enter your registered email address.'
+    fieldErrors.value.forgotEmail = 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលបានចុះឈ្មោះ។'
     return
   }
 
@@ -243,7 +241,7 @@ async function handleForgotSubmit() {
   try {
     const res = await forgotPasswordApi({ email })
     forgotSuccess.value =
-      res.message || 'A 6-digit verification code has been sent to your email.'
+      res.message || 'លេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់ត្រូវបានផ្ញើទៅកាន់អ៊ីមែលរបស់អ្នក។'
     resetOtp.value = ''
     startResendCooldown(res.retry_after_seconds ?? 60)
     forgotStep.value = 'otp'
@@ -251,7 +249,7 @@ async function handleForgotSubmit() {
     apiError.value =
       error instanceof ApiError
         ? error.message
-        : 'Unable to send verification code. Please try again.'
+        : 'មិនអាចផ្ញើលេខកូដផ្ទៀងផ្ទាត់បានទេ។ សូមព្យាយាមម្តងទៀត។'
   } finally {
     isSubmitting.value = false
   }
@@ -267,14 +265,14 @@ async function handleResendOtp() {
   try {
     const res = await forgotPasswordApi({ email: forgotEmail.value.trim() })
     forgotSuccess.value =
-      res.message || 'A new 6-digit verification code has been sent to your email.'
+      res.message || 'លេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់ថ្មីត្រូវបានផ្ញើទៅកាន់អ៊ីមែលរបស់អ្នក។'
     resetOtp.value = ''
     startResendCooldown(res.retry_after_seconds ?? 60)
   } catch (error) {
     apiError.value =
       error instanceof ApiError
         ? error.message
-        : 'Unable to resend verification code. Please try again.'
+        : 'មិនអាចផ្ញើលេខកូដផ្ទៀងផ្ទាត់ម្តងទៀតបានទេ។ សូមព្យាយាមម្តងទៀត។'
   } finally {
     isSubmitting.value = false
   }
@@ -294,7 +292,7 @@ async function handleVerifyOtpSubmit() {
   fieldErrors.value = {}
 
   if (!/^\d{6}$/.test(resetOtp.value)) {
-    fieldErrors.value.otp = 'Please enter the 6-digit verification code sent to your email.'
+    fieldErrors.value.otp = 'សូមបញ្ចូលលេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់ដែលបានផ្ញើទៅអ៊ីមែលរបស់អ្នក។'
     return
   }
 
@@ -305,7 +303,7 @@ async function handleVerifyOtpSubmit() {
       otp: resetOtp.value,
     })
     forgotSuccess.value =
-      res.message || 'OTP verified successfully. You may now set a new password.'
+      res.message || 'ផ្ទៀងផ្ទាត់លេខកូដ OTP បានជោគជ័យ។ ឥឡូវនេះអ្នកអាចកំណត់ពាក្យសម្ងាត់ថ្មីបាន។'
     forgotStep.value = 'new-password'
   } catch (error) {
     if (error instanceof ApiError) {
@@ -314,7 +312,7 @@ async function handleVerifyOtpSubmit() {
         fieldErrors.value.otp = error.errors.otp[0]
       }
     } else {
-      apiError.value = 'Unable to verify OTP code. Please try again.'
+      apiError.value = 'មិនអាចផ្ទៀងផ្ទាត់លេខកូដ OTP បានទេ។ សូមព្យាយាមម្តងទៀត។'
     }
   } finally {
     isSubmitting.value = false
@@ -327,10 +325,10 @@ async function handleResetPasswordSubmit() {
   fieldErrors.value = {}
 
   if (resetPasswordForm.password.length < 8) {
-    fieldErrors.value.resetPassword = 'Password must be at least 8 characters.'
+    fieldErrors.value.resetPassword = 'ពាក្យសម្ងាត់ត្រូវមានយ៉ាងតិច ៨ តួអក្សរ។'
   }
   if (resetPasswordForm.password !== resetPasswordForm.confirmPassword) {
-    fieldErrors.value.resetConfirmPassword = 'Passwords do not match.'
+    fieldErrors.value.resetConfirmPassword = 'ពាក្យសម្ងាត់ទាំងពីរមិនដូចគ្នាទេ។'
   }
   if (Object.keys(fieldErrors.value).length > 0) return
 
@@ -346,7 +344,7 @@ async function handleResetPasswordSubmit() {
     loginForm.email = email
     loginForm.password = ''
     forgotSuccess.value =
-      res.message || 'Your password has been reset successfully. Please sign in.'
+      res.message || 'ពាក្យសម្ងាត់របស់អ្នកត្រូវបានកំណត់ឡើងវិញដោយជោគជ័យ។ សូមចូលគណនី។'
     switchScreen('login', true)
   } catch (error) {
     if (error instanceof ApiError) {
@@ -359,7 +357,7 @@ async function handleResetPasswordSubmit() {
         forgotStep.value = 'otp'
       }
     } else {
-      apiError.value = 'Unable to reset password. Please try again.'
+      apiError.value = 'មិនអាចកំណត់ពាក្យសម្ងាត់ឡើងវិញបានទេ។ សូមព្យាយាមម្តងទៀត។'
     }
   } finally {
     isSubmitting.value = false
@@ -383,7 +381,7 @@ async function handleGoogleSignIn() {
     apiError.value =
       error instanceof ApiError
         ? error.message
-        : 'Unable to start Google Sign-In. Please try again.'
+        : 'មិនអាចចាប់ផ្តើមការចូលគណនីជាមួយ Google បានទេ។ សូមព្យាយាមម្តងទៀត។'
     isGoogleLoading.value = false
   }
 }
@@ -391,54 +389,19 @@ async function handleGoogleSignIn() {
 
 <template>
   <main class="min-h-screen bg-[#F5F6FA] flex flex-col justify-between px-4 py-6 sm:py-10">
-    <!-- Top Bar: Language Toggle -->
-    <div class="w-full max-w-[440px] mx-auto flex items-center justify-between mb-4">
+    <!-- Top Bar: Brand -->
+    <div class="w-full max-w-[440px] mx-auto flex items-center justify-center mb-4">
       <div class="flex items-center gap-2.5 min-w-0">
         <img
           src="/images/rupp-logo.png"
-          alt="University Logo"
+          alt="និមិត្តសញ្ញាសាកលវិទ្យាល័យ"
           class="w-10 h-10 object-contain shrink-0"
         />
         <div class="min-w-0">
-          <span class="khmer-title block text-[11px] text-[#781D2B] leading-tight truncate">
-            ប្រព័ន្ធដាក់ពាក្យចូលរៀនសាកលវិទ្យាល័យ
-          </span>
-          <span class="block text-[13px] font-bold text-[#1F2937] truncate">
-            Online Admission Portal
+          <span class="khmer-title block text-[15px] sm:text-[16px] font-bold text-[#781D2B] leading-snug">
+            ប្រព័ន្ធចុះឈ្មោះចូលរៀនសាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ
           </span>
         </div>
-      </div>
-
-      <div
-        data-no-i18n="true"
-        role="group"
-        aria-label="Language Switcher"
-        class="inline-flex items-center bg-white border border-[#E5E7EB] rounded-lg p-0.5 shrink-0"
-      >
-        <button
-          type="button"
-          class="px-2.5 py-1 text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer"
-          :class="
-            activeLang === 'KH'
-              ? 'bg-[#781D2B] text-white'
-              : 'text-[#4B5563] hover:text-[#111827]'
-          "
-          @click="setLanguage('KH')"
-        >
-          ខ្មែរ
-        </button>
-        <button
-          type="button"
-          class="px-2.5 py-1 text-[11.5px] font-semibold rounded-md transition-colors cursor-pointer"
-          :class="
-            activeLang === 'EN'
-              ? 'bg-[#781D2B] text-white'
-              : 'text-[#4B5563] hover:text-[#111827]'
-          "
-          @click="setLanguage('EN')"
-        >
-          EN
-        </button>
       </div>
     </div>
 
@@ -463,7 +426,7 @@ async function handleGoogleSignIn() {
             "
             @click="switchScreen('login')"
           >
-            Sign In
+            ចូលគណនី
           </button>
           <button
             type="button"
@@ -476,7 +439,7 @@ async function handleGoogleSignIn() {
             "
             @click="switchScreen('register')"
           >
-            New Applicant
+            បេក្ខជនថ្មី
           </button>
         </SlidingTabs>
 
@@ -485,27 +448,27 @@ async function handleGoogleSignIn() {
           <h1 class="text-[21px] sm:text-[23px] font-bold text-[#111827] leading-snug">
             {{
               activeScreen === 'login'
-                ? 'Welcome back'
+                ? 'សូមស្វាគមន៍'
                 : activeScreen === 'register'
-                  ? 'Start your application'
+                  ? 'ចាប់ផ្តើមដាក់ពាក្យចូលរៀន'
                   : forgotStep === 'otp'
-                    ? 'Enter verification code'
+                    ? 'បញ្ចូលលេខកូដផ្ទៀងផ្ទាត់'
                     : forgotStep === 'new-password'
-                      ? 'Set a new password'
-                      : 'Reset your password'
+                      ? 'កំណត់ពាក្យសម្ងាត់ថ្មី'
+                      : 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ'
             }}
           </h1>
           <p class="text-[13.5px] text-[#6B7280] mt-1 leading-relaxed">
             {{
               activeScreen === 'login'
-                ? 'Sign in to complete your application, upload payment, or view your Exam Code.'
+                ? 'ចូលគណនី​ បំពេញព័ត៍មាន​ បង់ប្រាក់ និងពិនិត្យមើលលទ្ធផល'
                 : activeScreen === 'register'
-                  ? 'Create an account in seconds to fill out your form and receive your Exam Pass.'
+                  ? 'បង្កើតគណនីក្នុងរយៈពេលខ្លី ដើម្បីបំពេញទម្រង់ពាក្យសុំចូលរៀន និងទទួលបានប័ណ្ណអនុញ្ញាតប្រឡង។'
                   : forgotStep === 'otp'
-                    ? `We sent a 6-digit OTP code to ${forgotEmail.trim()}. Enter it below within 10 minutes.`
+                    ? `យើងបានផ្ញើលេខកូដ OTP ៦ ខ្ទង់ទៅកាន់ ${forgotEmail.trim()}។ សូមបញ្ចូលលេខកូដខាងក្រោមក្នុងរយៈពេល ១០ នាទី។`
                     : forgotStep === 'new-password'
-                      ? 'Your OTP is verified. Choose a strong new password for your account.'
-                      : 'Enter your registered email address and we will send you a 6-digit OTP code.'
+                      ? 'លេខកូដ OTP របស់អ្នកត្រូវបានផ្ទៀងផ្ទាត់ដោយជោគជ័យ។ សូមជ្រើសរើសពាក្យសម្ងាត់ថ្មីដែលមានសុវត្ថិភាពសម្រាប់គណនីរបស់អ្នក។'
+                      : 'សូមបញ្ចូលអាសយដ្ឋានអ៊ីមែលដែលបានចុះឈ្មោះ ហើយយើងនឹងផ្ញើលេខកូដ OTP ៦ ខ្ទង់ជូនអ្នក។'
             }}
           </p>
         </div>
@@ -541,42 +504,6 @@ async function handleGoogleSignIn() {
           {{ forgotSuccess }}
         </div>
 
-        <!-- Google Sign-In (for Login & Register) -->
-        <template v-if="activeScreen !== 'forgot-password'">
-          <button
-            type="button"
-            :disabled="isGoogleLoading || isSubmitting"
-            class="w-full h-11.5 px-4 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#1F2937] font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
-            @click="handleGoogleSignIn"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
-              />
-            </svg>
-            <span>{{ isGoogleLoading ? 'Connecting to Google...' : 'Continue with Google' }}</span>
-          </button>
-
-          <div class="relative my-5 flex items-center">
-            <div class="flex-1 border-t border-[#E5E7EB]"></div>
-            <span class="px-3 text-[11.5px] font-medium text-[#9CA3AF] uppercase">or with email</span>
-            <div class="flex-1 border-t border-[#E5E7EB]"></div>
-          </div>
-        </template>
-
         <!-- 1. LOGIN FORM -->
         <form
           v-if="activeScreen === 'login'"
@@ -586,7 +513,7 @@ async function handleGoogleSignIn() {
         >
           <div>
             <label for="portal-login-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Email Address
+              អាសយដ្ឋានអ៊ីមែល
             </label>
             <input
               id="portal-login-email"
@@ -594,7 +521,7 @@ async function handleGoogleSignIn() {
               type="email"
               inputmode="email"
               autocomplete="email"
-              placeholder="you@example.com"
+              placeholder="បញ្ចូលអាសយដ្ឋានអ៊ីមែល"
               class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
               :class="
                 fieldErrors.email
@@ -611,14 +538,14 @@ async function handleGoogleSignIn() {
           <div>
             <div class="flex items-center justify-between mb-1.5">
               <label for="portal-login-password" class="text-[13px] font-semibold text-[#374151]">
-                Password
+                ពាក្យសម្ងាត់
               </label>
               <button
                 type="button"
                 class="text-[12.5px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
                 @click="switchScreen('forgot-password')"
               >
-                Forgot password?
+                ភ្លេចពាក្យសម្ងាត់មែនទេ?
               </button>
             </div>
             <div class="relative">
@@ -627,7 +554,7 @@ async function handleGoogleSignIn() {
                 v-model="loginForm.password"
                 :type="showLoginPassword ? 'text' : 'password'"
                 autocomplete="current-password"
-                placeholder="Enter password"
+                placeholder="បញ្ចូលពាក្យសម្ងាត់"
                 class="w-full h-12 pl-3.5 pr-12 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
                 :class="
                   fieldErrors.password
@@ -641,7 +568,7 @@ async function handleGoogleSignIn() {
                 class="absolute inset-y-0 right-0 px-3.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
                 @click="showLoginPassword = !showLoginPassword"
               >
-                {{ showLoginPassword ? 'Hide' : 'Show' }}
+                {{ showLoginPassword ? 'លាក់' : 'បង្ហាញ' }}
               </button>
             </div>
             <p v-if="fieldErrors.password" class="mt-1 text-[12px] text-[#DC2626]">
@@ -651,7 +578,7 @@ async function handleGoogleSignIn() {
 
           <label class="inline-flex items-center gap-2 cursor-pointer select-none">
             <CheckboxCheck v-model="loginForm.rememberMe" size="sm" />
-            <span class="text-[13px] text-[#4B5563]">Keep me signed in on this device</span>
+            <span class="text-[13px] text-[#4B5563]">ចងចាំខ្ញុំនៅលើឧបករណ៍នេះ</span>
           </label>
 
           <button
@@ -659,7 +586,7 @@ async function handleGoogleSignIn() {
             :disabled="isSubmitting"
             class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-xs"
           >
-            <span>{{ isSubmitting ? 'Signing in...' : 'Sign In' }}</span>
+            <span>{{ isSubmitting ? 'កំពុងចូលគណនី...' : 'ចូលគណនី' }}</span>
           </button>
         </form>
 
@@ -672,14 +599,14 @@ async function handleGoogleSignIn() {
         >
           <div>
             <label for="portal-reg-name" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Full Name (English)
+              ឈ្មោះពេញ (ជាអក្សរឡាតាំង)
             </label>
             <input
               id="portal-reg-name"
               v-model="registerForm.name"
               type="text"
               autocomplete="name"
-              placeholder="e.g. Sokha Chan"
+              placeholder="ឧ. Sokha Chan"
               class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
               :class="
                 fieldErrors.name
@@ -695,7 +622,7 @@ async function handleGoogleSignIn() {
 
           <div>
             <label for="portal-reg-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Email Address
+              អាសយដ្ឋានអ៊ីមែល
             </label>
             <input
               id="portal-reg-email"
@@ -703,7 +630,7 @@ async function handleGoogleSignIn() {
               type="email"
               inputmode="email"
               autocomplete="email"
-              placeholder="you@example.com"
+              placeholder="បញ្ចូលអាសយដ្ឋានអ៊ីមែល"
               class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
               :class="
                 fieldErrors.email
@@ -719,7 +646,7 @@ async function handleGoogleSignIn() {
 
           <div>
             <label for="portal-reg-password" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Create Password
+              បង្កើតពាក្យសម្ងាត់
             </label>
             <div class="relative">
               <input
@@ -727,7 +654,7 @@ async function handleGoogleSignIn() {
                 v-model="registerForm.password"
                 :type="showRegisterPassword ? 'text' : 'password'"
                 autocomplete="new-password"
-                placeholder="Create a strong password"
+                placeholder="បង្កើតពាក្យសម្ងាត់ដែលមានសុវត្ថិភាព"
                 class="w-full h-12 pl-3.5 pr-12 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
                 :class="
                   fieldErrors.password
@@ -741,7 +668,7 @@ async function handleGoogleSignIn() {
                 class="absolute inset-y-0 right-0 px-3.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
                 @click="showRegisterPassword = !showRegisterPassword"
               >
-                {{ showRegisterPassword ? 'Hide' : 'Show' }}
+                {{ showRegisterPassword ? 'លាក់' : 'បង្ហាញ' }}
               </button>
             </div>
             <p v-if="fieldErrors.password" class="mt-1 text-[12px] text-[#DC2626]">
@@ -754,14 +681,14 @@ async function handleGoogleSignIn() {
 
           <div>
             <label for="portal-reg-confirm" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-              Confirm Password
+              បញ្ជាក់ពាក្យសម្ងាត់
             </label>
             <input
               id="portal-reg-confirm"
               v-model="registerForm.confirmPassword"
               :type="showRegisterPassword ? 'text' : 'password'"
               autocomplete="new-password"
-              placeholder="Re-enter password"
+              placeholder="បញ្ចូលពាក្យសម្ងាត់ម្តងទៀត"
               class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
               :class="
                 fieldErrors.confirmPassword
@@ -780,7 +707,7 @@ async function handleGoogleSignIn() {
             :disabled="isSubmitting"
             class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 shadow-xs"
           >
-            <span>{{ isSubmitting ? 'Creating account...' : 'Create Account & Apply' }}</span>
+            <span>{{ isSubmitting ? 'កំពុងបង្កើតគណនី...' : 'បង្កើតគណនី និងដាក់ពាក្យ' }}</span>
           </button>
         </form>
 
@@ -802,7 +729,7 @@ async function handleGoogleSignIn() {
               >
                 1
               </span>
-              <span class="truncate">Email</span>
+              <span class="truncate">អ៊ីមែល</span>
             </div>
             <div
               class="flex items-center gap-1.5 text-[11.5px] font-semibold"
@@ -826,7 +753,7 @@ async function handleGoogleSignIn() {
               >
                 2
               </span>
-              <span class="truncate">Verify OTP</span>
+              <span class="truncate">ផ្ទៀងផ្ទាត់ OTP</span>
             </div>
             <div
               class="flex items-center gap-1.5 text-[11.5px] font-semibold"
@@ -842,7 +769,7 @@ async function handleGoogleSignIn() {
               >
                 3
               </span>
-              <span class="truncate">New Password</span>
+              <span class="truncate">ពាក្យសម្ងាត់ថ្មី</span>
             </div>
           </div>
 
@@ -855,7 +782,7 @@ async function handleGoogleSignIn() {
           >
             <div>
               <label for="portal-forgot-email" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-                Registered Email Address
+                អាសយដ្ឋានអ៊ីមែលដែលបានចុះឈ្មោះ
               </label>
               <input
                 id="portal-forgot-email"
@@ -863,7 +790,7 @@ async function handleGoogleSignIn() {
                 type="email"
                 inputmode="email"
                 autocomplete="email"
-                placeholder="you@example.com"
+                placeholder="បញ្ចូលអាសយដ្ឋានអ៊ីមែល"
                 class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
                 :class="
                   fieldErrors.forgotEmail
@@ -882,7 +809,7 @@ async function handleGoogleSignIn() {
               :disabled="isSubmitting"
               class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
             >
-              {{ isSubmitting ? 'Sending OTP...' : 'Send 6-Digit OTP' }}
+              {{ isSubmitting ? 'កំពុងផ្ញើលេខកូដ OTP...' : 'ផ្ញើលេខកូដ OTP ៦ ខ្ទង់' }}
             </button>
           </form>
 
@@ -896,14 +823,14 @@ async function handleGoogleSignIn() {
             <div>
               <div class="flex items-center justify-between mb-1.5">
                 <label for="portal-reset-otp" class="text-[13px] font-semibold text-[#374151]">
-                  6-Digit Verification Code
+                  លេខកូដផ្ទៀងផ្ទាត់ ៦ ខ្ទង់
                 </label>
                 <button
                   type="button"
                   class="text-[12px] font-semibold text-[#781D2B] hover:underline cursor-pointer"
                   @click="goBackToForgotEmail"
                 >
-                  Change email
+                  ប្តូរអ៊ីមែល
                 </button>
               </div>
               <input
@@ -932,7 +859,7 @@ async function handleGoogleSignIn() {
               :disabled="isSubmitting || resetOtp.length !== 6"
               class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
             >
-              {{ isSubmitting ? 'Verifying...' : 'Verify OTP Code' }}
+              {{ isSubmitting ? 'កំពុងផ្ទៀងផ្ទាត់...' : 'ផ្ទៀងផ្ទាត់លេខកូដ OTP' }}
             </button>
 
             <div class="text-center">
@@ -949,8 +876,8 @@ async function handleGoogleSignIn() {
               >
                 {{
                   resendCooldown > 0
-                    ? `Resend OTP in ${resendCooldown}s`
-                    : 'Didn’t receive the code? Resend OTP'
+                    ? `ផ្ញើលេខកូដ OTP ម្តងទៀតក្នុងរយៈពេល ${resendCooldown} វិនាទី`
+                    : 'មិនទាន់ទទួលបានលេខកូដមែនទេ? ផ្ញើលេខកូដ OTP ម្តងទៀត'
                 }}
               </button>
             </div>
@@ -965,7 +892,7 @@ async function handleGoogleSignIn() {
           >
             <div>
               <label for="portal-reset-password" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-                New Password
+                ពាក្យសម្ងាត់ថ្មី
               </label>
               <div class="relative">
                 <input
@@ -973,7 +900,7 @@ async function handleGoogleSignIn() {
                   v-model="resetPasswordForm.password"
                   :type="showResetPassword ? 'text' : 'password'"
                   autocomplete="new-password"
-                  placeholder="Minimum 8 characters"
+                  placeholder="យ៉ាងតិច ៨ តួអក្សរ"
                   class="w-full h-12 pl-3.5 pr-12 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
                   :class="
                     fieldErrors.resetPassword
@@ -987,7 +914,7 @@ async function handleGoogleSignIn() {
                   class="absolute inset-y-0 right-0 px-3.5 text-[12px] font-semibold text-[#6B7280] hover:text-[#111827] cursor-pointer"
                   @click="showResetPassword = !showResetPassword"
                 >
-                  {{ showResetPassword ? 'Hide' : 'Show' }}
+                  {{ showResetPassword ? 'លាក់' : 'បង្ហាញ' }}
                 </button>
               </div>
               <p v-if="fieldErrors.resetPassword" class="mt-1 text-[12px] text-[#DC2626]">
@@ -997,14 +924,14 @@ async function handleGoogleSignIn() {
 
             <div>
               <label for="portal-reset-confirm" class="block text-[13px] font-semibold text-[#374151] mb-1.5">
-                Confirm New Password
+                បញ្ជាក់ពាក្យសម្ងាត់ថ្មី
               </label>
               <input
                 id="portal-reset-confirm"
                 v-model="resetPasswordForm.confirmPassword"
                 :type="showResetPassword ? 'text' : 'password'"
                 autocomplete="new-password"
-                placeholder="Re-enter new password"
+                placeholder="បញ្ចូលពាក្យសម្ងាត់ថ្មីម្តងទៀត"
                 class="w-full h-12 px-3.5 rounded-xl border text-[15px] text-[#111827] bg-white focus:outline-none transition-colors"
                 :class="
                   fieldErrors.resetConfirmPassword
@@ -1023,7 +950,7 @@ async function handleGoogleSignIn() {
               :disabled="isSubmitting"
               class="w-full h-12 rounded-xl bg-[#781D2B] hover:bg-[#5E1520] text-white font-semibold text-[15px] transition-colors cursor-pointer disabled:opacity-60"
             >
-              {{ isSubmitting ? 'Updating password...' : 'Update Password' }}
+              {{ isSubmitting ? 'កំពុងធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់...' : 'ធ្វើបច្ចុប្បន្នភាពពាក្យសម្ងាត់' }}
             </button>
           </form>
 
@@ -1032,19 +959,50 @@ async function handleGoogleSignIn() {
             class="w-full py-2.5 text-[13.5px] font-semibold text-[#4B5563] hover:text-[#111827] cursor-pointer"
             @click="switchScreen('login')"
           >
-            ← Back to Sign In
+            ← ត្រឡប់ទៅការចូលគណនី
           </button>
         </div>
-      </section>
 
-      <!-- Staff / Admin hint -->
-      <p class="text-center text-[12px] text-[#6B7280] mt-4">
-        Students, Admission Staff, and Administrators sign in here.
-      </p>
+        <!-- Google Sign-In (for Login & Register) -->
+        <template v-if="activeScreen !== 'forgot-password'">
+          <div class="relative my-5 flex items-center">
+            <div class="flex-1 border-t border-[#E5E7EB]"></div>
+            <span class="px-3 text-[11.5px] font-medium text-[#9CA3AF]">ឬចូលគណនីជាមួយ</span>
+            <div class="flex-1 border-t border-[#E5E7EB]"></div>
+          </div>
+
+          <button
+            type="button"
+            :disabled="isGoogleLoading || isSubmitting"
+            class="w-full h-11.5 px-4 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#1F2937] font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+            @click="handleGoogleSignIn"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                fill="#4285F4"
+                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
+              />
+            </svg>
+            <span>{{ isGoogleLoading ? 'កំពុងភ្ជាប់ទៅ Google...' : 'បន្តជាមួយ Google' }}</span>
+          </button>
+        </template>
+      </section>
     </div>
 
     <footer class="text-center text-[11.5px] text-[#9CA3AF] mt-6">
-      Royal University of Phnom Penh · Admission &amp; Examination System
+      សាកលវិទ្យាល័យភូមិន្ទភ្នំពេញ · ប្រព័ន្ធទទួលពាក្យ និងប្រឡងចូលរៀន
     </footer>
   </main>
 </template>

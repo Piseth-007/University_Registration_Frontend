@@ -91,15 +91,9 @@ function handleSelect(id: OfficerNavId) {
             class="w-10 h-10 object-contain shrink-0"
           />
           <div class="min-w-0">
-            <span class="khmer-title block text-[10.5px] text-[#781D2B] leading-tight truncate">
+            <span class="khmer-title block text-[13px] font-bold text-[#781D2B] leading-snug">
               ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន
             </span>
-            <span
-              class="block text-[13px] font-bold tracking-[0.01em] text-[#252525] leading-snug truncate"
-            >
-              University Registration System
-            </span>
-            
           </div>
         </a>
 

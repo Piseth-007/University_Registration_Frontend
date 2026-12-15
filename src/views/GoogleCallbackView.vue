@@ -40,13 +40,13 @@ onMounted(async () => {
 
     status.value = 'error'
     errorMessage.value =
-      'Missing Google authentication parameters. Please try signing in again.'
+      'ខ្វះព័ត៌មានផ្ទៀងផ្ទាត់ពី Google។ សូមព្យាយាមចូលគណនីម្តងទៀត។'
   } catch (error) {
     status.value = 'error'
     errorMessage.value =
       error instanceof ApiError
         ? error.message
-        : 'Google sign-in failed. Please try again.'
+        : 'ការចូលគណនីជាមួយ Google បានបរាជ័យ។ សូមព្យាយាមម្តងទៀត។'
   }
 })
 </script>
@@ -61,26 +61,26 @@ onMounted(async () => {
           class="w-10 h-10 mx-auto rounded-full border-3 border-[#781D2B]/25 border-t-[#781D2B] animate-spin"
           aria-hidden="true"
         ></div>
-        <h1 class="text-[20px] font-bold text-[#252525]">Completing Google Sign-In</h1>
+        <h1 class="text-[20px] font-bold text-[#252525]">កំពុងបញ្ចប់ការចូលគណនីជាមួយ Google</h1>
         <p class="text-[13.5px] text-[#555555]">
-          Please wait while we verify your Google account and start your session.
+          សូមរង់ចាំបន្តិច ខណៈពេលដែលយើងកំពុងផ្ទៀងផ្ទាត់គណនី Google របស់អ្នក។
         </p>
       </div>
 
       <div v-else-if="status === 'success'" class="space-y-3">
-        <h1 class="text-[20px] font-bold text-[#166534]">Sign-In Successful</h1>
-        <p class="text-[13.5px] text-[#555555]">Redirecting to your portal...</p>
+        <h1 class="text-[20px] font-bold text-[#166534]">ចូលគណនីដោយជោគជ័យ</h1>
+        <p class="text-[13.5px] text-[#555555]">កំពុងបញ្ជូនទៅកាន់ផតថលរបស់អ្នក...</p>
       </div>
 
       <div v-else class="space-y-4">
-        <h1 class="text-[20px] font-bold text-[#B91C1C]">Google Sign-In Failed</h1>
+        <h1 class="text-[20px] font-bold text-[#B91C1C]">ការចូលគណនីជាមួយ Google បានបរាជ័យ</h1>
         <p class="text-[13.5px] text-[#555555]">{{ errorMessage }}</p>
         <button
           type="button"
           class="inline-flex items-center justify-center px-5 py-2.5 bg-[#781D2B] hover:bg-[#5E1520] text-white text-[13.5px] font-semibold rounded-xl transition-colors cursor-pointer"
           @click="navigateTo('/login')"
         >
-          Back to Login
+          ត្រឡប់ទៅការចូលគណនី
         </button>
       </div>
     </section>

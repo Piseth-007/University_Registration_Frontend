@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import PageSideBySideTransition, {
   type PageSlideDirection,
 } from './components/common/PageSideBySideTransition.vue'
 import StudentMobileHeader from './components/layout/StudentMobileHeader.vue'
 import OfficerPortalLayout from './components/officer-dashboard/OfficerPortalLayout.vue'
+import { activeLang, setLanguage } from './i18n'
 import { useRoute } from './router'
 import { isAuthenticated, isStaffOrAdmin } from './stores/auth'
 
@@ -45,6 +46,20 @@ const showStudentHeader = computed(
     !isStaffOrAdmin.value &&
     !isStaffOrAdminLayout.value &&
     !isAuthScreen.value,
+)
+
+const shouldForceKhmer = computed(
+  () => showStudentHeader.value || isAuthScreen.value,
+)
+
+watch(
+  shouldForceKhmer,
+  (forceKhmer) => {
+    if (forceKhmer && activeLang.value !== 'KH') {
+      setLanguage('KH')
+    }
+  },
+  { immediate: true },
 )
 </script>
 
