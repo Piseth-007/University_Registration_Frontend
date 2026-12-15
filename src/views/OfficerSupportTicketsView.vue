@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
+import SlidingTabs from '../components/common/SlidingTabs.vue'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -134,7 +135,13 @@ function formatDate(iso: string | null | undefined): string {
 
     <!-- Filter Bar -->
     <section class="bg-white rounded-2xl border border-[#E2E4E9] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex flex-wrap gap-2">
+      <SlidingTabs
+        :model-value="statusFilter"
+        indicator-class="bg-[#781D2B] rounded-lg shadow-2xs"
+        class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F5F6F8] rounded-xl border border-[#E2E4E9]"
+        role="tablist"
+        aria-label="Support Ticket Status Filters"
+      >
         <button
           v-for="tab in [
             { id: 'ALL', label: 'All Tickets' },
@@ -145,13 +152,16 @@ function formatDate(iso: string | null | undefined): string {
           ]"
           :key="tab.id"
           type="button"
-          class="px-3.5 py-2 rounded-xl text-[12.5px] font-semibold cursor-pointer"
-          :class="statusFilter === tab.id ? 'bg-[#781D2B] text-white' : 'bg-[#F5F6F8] text-[#374151] hover:bg-[#EBECEF]'"
+          role="tab"
+          :aria-selected="statusFilter === tab.id"
+          :data-tab-active="statusFilter === tab.id ? 'true' : undefined"
+          class="t-tab px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors cursor-pointer"
+          :class="statusFilter === tab.id ? 'text-white' : 'text-[#374151] hover:text-[#111827]'"
           @click="statusFilter = tab.id as typeof statusFilter"
         >
           {{ tab.label }}
         </button>
-      </div>
+      </SlidingTabs>
       <input
         v-model="searchQuery"
         type="search"

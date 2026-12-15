@@ -335,20 +335,23 @@ onMounted(() => {
 
 <template>
   <section class="space-y-6">
-    <!-- Top Page Header -->
-    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+    <!-- Page Header -->
+    <div
+      class="bg-white rounded-2xl border border-[#E2E4E9] p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+    >
       <div>
-        <span class="block text-[10.5px] font-bold uppercase tracking-[0.12em] text-[#781D2B]">
-          ACCESS &amp; DIRECTORY MANAGEMENT
-        </span>
-        <h1 class="text-[20px] font-bold text-[#252525] mt-0.5">
+        <p class="text-[11px] font-bold uppercase tracking-[0.12em] text-[#781D2B]">
+          Access &amp; Directory Management
+        </p>
+        <h1 class="text-[22px] sm:text-[26px] font-bold text-[#252525] mt-1">
           Staff &amp; Student Users
         </h1>
       </div>
+
       <div class="flex flex-wrap items-center gap-2.5">
         <button
           type="button"
-          class="inline-flex items-center gap-2 px-3.5 py-2 text-[13px] font-semibold text-[#252525] bg-white border border-[#D1D5DB] hover:bg-[#F9FAFB] rounded-xl shadow-2xs transition-colors cursor-pointer"
+          class="inline-flex items-center gap-2 h-10 px-3.5 text-[13px] font-semibold text-[#374151] bg-white border border-[#E2E4E9] hover:border-[#781D2B] hover:text-[#781D2B] rounded-xl transition-colors cursor-pointer"
           @click="loadUsers(meta.current_page)"
         >
           <svg
@@ -366,11 +369,11 @@ onMounted(() => {
             <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16" />
             <path d="M16 16h5v5" />
           </svg>
-          <span>{{ isLoading ? 'Refreshing...' : 'Refresh' }}</span>
+          <span>{{ isLoading ? 'Refreshing…' : 'Refresh' }}</span>
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-2 px-4 py-2 text-[13px] font-semibold text-white bg-[#781D2B] hover:bg-[#5E1520] rounded-xl shadow-xs transition-colors cursor-pointer"
+          class="inline-flex items-center gap-2 h-10 px-4 text-[13px] font-semibold text-white bg-[#781D2B] hover:bg-[#5E1520] rounded-xl shadow-xs transition-colors cursor-pointer"
           @click="openCreateUserModal"
         >
           <svg

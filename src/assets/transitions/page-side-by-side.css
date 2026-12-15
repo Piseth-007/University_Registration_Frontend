@@ -1,0 +1,105 @@
+/*
+ * transitions.dev — Page side-by-side
+ * Docs: https://transitions.dev/detail.html?t=page-side-by-side
+ *
+ * Symmetric reversible horizontal slide transition between two side-by-side
+ * views (such as list <-> detail). Incoming and outgoing pages animate
+ * simultaneously inside a single-cell grid stage (overflow-x: clip preserves
+ * descendant position: sticky) with directional translateX, opacity, subtle
+ * scale, and velocity blur. Motion tokens are exposed on :root.
+ */
+
+:root {
+  --page-slide-dur: 280ms;
+  --page-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --page-slide-distance: 64px;
+  --page-slide-blur: 3px;
+  --page-slide-scale: 0.99;
+}
+
+.t-page-stage {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-x: clip;
+}
+
+.t-page-stage > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+
+/* Forward (List -> Detail): outgoing glides left, incoming glides in from right */
+.t-page-forward-enter-active,
+.t-page-forward-leave-active,
+.t-page-backward-enter-active,
+.t-page-backward-leave-active {
+  transition:
+    transform var(--page-slide-dur) var(--page-slide-ease),
+    opacity var(--page-slide-dur) var(--page-slide-ease),
+    filter var(--page-slide-dur) var(--page-slide-ease);
+  will-change: transform, opacity, filter;
+}
+
+.t-page-forward-enter-active,
+.t-page-backward-enter-active {
+  z-index: 2;
+}
+
+.t-page-forward-leave-active,
+.t-page-backward-leave-active {
+  z-index: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+.t-page-forward-enter-from {
+  opacity: 0;
+  transform: translate3d(var(--page-slide-distance), 0, 0) scale(var(--page-slide-scale));
+  filter: blur(var(--page-slide-blur));
+}
+
+.t-page-forward-leave-to {
+  opacity: 0;
+  transform: translate3d(calc(var(--page-slide-distance) * -1), 0, 0) scale(var(--page-slide-scale));
+  filter: blur(var(--page-slide-blur));
+}
+
+/* Backward (Detail -> List): outgoing glides right, incoming glides in from left */
+.t-page-backward-enter-from {
+  opacity: 0;
+  transform: translate3d(calc(var(--page-slide-distance) * -1), 0, 0) scale(var(--page-slide-scale));
+  filter: blur(var(--page-slide-blur));
+}
+
+.t-page-backward-leave-to {
+  opacity: 0;
+  transform: translate3d(var(--page-slide-distance), 0, 0) scale(var(--page-slide-scale));
+  filter: blur(var(--page-slide-blur));
+}
+
+.t-page-forward-enter-to,
+.t-page-forward-leave-from,
+.t-page-backward-enter-to,
+.t-page-backward-leave-from {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  filter: blur(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-page-forward-enter-active,
+  .t-page-forward-leave-active,
+  .t-page-backward-enter-active,
+  .t-page-backward-leave-active {
+    transition: opacity 140ms ease !important;
+  }
+
+  .t-page-forward-enter-from,
+  .t-page-forward-leave-to,
+  .t-page-backward-enter-from,
+  .t-page-backward-leave-to {
+    transform: none !important;
+    filter: none !important;
+  }
+}

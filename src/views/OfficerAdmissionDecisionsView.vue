@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import ModalTransition from '../components/common/ModalTransition.vue'
 import SkeletonReveal from '../components/common/SkeletonReveal.vue'
+import SlidingTabs from '../components/common/SlidingTabs.vue'
 import { navigateTo } from '../router'
 import { ApiError, isAbortError } from '../services/api'
 import {
@@ -186,7 +188,13 @@ function statusBadgeClass(status: string): string {
 
     <!-- Filter Tabs & Search -->
     <section class="bg-white rounded-2xl border border-[#E2E4E9] p-4 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-      <div class="flex flex-wrap gap-2">
+      <SlidingTabs
+        :model-value="statusFilter"
+        indicator-class="bg-[#781D2B] rounded-lg shadow-2xs"
+        class="inline-flex flex-wrap items-center gap-1 p-1 bg-[#F5F6F8] rounded-xl border border-[#E2E4E9]"
+        role="tablist"
+        aria-label="Admission Decision Status Filters"
+      >
         <button
           v-for="tab in [
             { id: 'ALL', label: `All (${summary.total})` },
@@ -197,17 +205,20 @@ function statusBadgeClass(status: string): string {
           ]"
           :key="tab.id"
           type="button"
-          class="px-3.5 py-2 rounded-xl text-[12.5px] font-semibold transition-colors cursor-pointer"
+          role="tab"
+          :aria-selected="statusFilter === tab.id"
+          :data-tab-active="statusFilter === tab.id ? 'true' : undefined"
+          class="t-tab px-3.5 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors cursor-pointer"
           :class="
             statusFilter === tab.id
-              ? 'bg-[#781D2B] text-white'
-              : 'bg-[#F5F6F8] text-[#374151] hover:bg-[#EBECEF]'
+              ? 'text-white'
+              : 'text-[#374151] hover:text-[#111827]'
           "
           @click="statusFilter = tab.id as typeof statusFilter"
         >
           {{ tab.label }}
         </button>
-      </div>
+      </SlidingTabs>
 
       <input
         v-model="searchQuery"
@@ -364,51 +375,55 @@ function statusBadgeClass(status: string): string {
     </div>
 
     <!-- Decision Confirmation Modal -->
-    <div
-      v-if="decisionTarget"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      @click.self="decisionTarget = null"
-    >
-      <div class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-md p-6 space-y-4">
-        <h3 class="text-[17px] font-bold text-[#252525]">
-          {{ decisionType === 'approved' ? 'Confirm Admission Approval' : 'Confirm Application Rejection' }}
-        </h3>
-        <p class="text-[13px] text-[#6B7280]">
-          Applicant: <strong class="text-[#252525]">{{ getApplicantName(decisionTarget) }}</strong>
-          ({{ decisionTarget.reference_number }})
-        </p>
+    <ModalTransition>
+      <div
+        v-if="decisionTarget"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="decisionTarget = null"
+      >
+        <div class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-md p-6 space-y-4">
+          <h3 class="text-[17px] font-bold text-[#252525]">
+            {{ decisionType === 'approved' ? 'Confirm Admission Approval' : 'Confirm Application Rejection' }}
+          </h3>
+          <p class="text-[13px] text-[#6B7280]">
+            Applicant: <strong class="text-[#252525]">{{ getApplicantName(decisionTarget) }}</strong>
+            ({{ decisionTarget.reference_number }})
+          </p>
 
-        <div>
-          <label class="block text-[12px] font-semibold text-[#374151] mb-1.5">
-            Official Feedback {{ decisionType === 'rejected' ? '(Required)' : '(Optional)' }}
-          </label>
-          <textarea
-            v-model="decisionFeedback"
-            rows="3"
-            placeholder="Enter official decision note..."
-            class="w-full p-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[13px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
-          ></textarea>
-        </div>
+          <div>
+            <label class="block text-[12px] font-semibold text-[#374151] mb-1.5">
+              Official Feedback {{ decisionType === 'rejected' ? '(Required)' : '(Optional)' }}
+            </label>
+            <textarea
+              v-model="decisionFeedback"
+              rows="3"
+              placeholder="Enter official decision note..."
+              class="w-full p-3 rounded-xl bg-[#F5F6F8] border border-[#E2E4E9] text-[13px] focus:bg-white focus:border-[#781D2B] focus:outline-none"
+            ></textarea>
+          </div>
 
-        <div class="flex justify-end gap-2.5 pt-2">
-          <button
-            type="button"
-            class="px-4 py-2 rounded-xl border border-[#E2E4E9] text-[13px] font-semibold text-[#555555] hover:bg-[#F5F6F8] cursor-pointer"
-            @click="decisionTarget = null"
-          >
-            Cancel
-          </button>
-          <button
-            type="button"
-            :disabled="isSubmitting"
-            class="px-4 py-2 rounded-xl text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
-            :class="decisionType === 'approved' ? 'bg-[#166534] hover:bg-[#14532D]' : 'bg-[#991B1B] hover:bg-[#7F1D1D]'"
-            @click="confirmDecision"
-          >
-            {{ isSubmitting ? 'Saving…' : decisionType === 'approved' ? 'Approve Admission' : 'Reject Application' }}
-          </button>
+          <div class="flex justify-end gap-2.5 pt-2">
+            <button
+              type="button"
+              class="px-4 py-2 rounded-xl border border-[#E2E4E9] text-[13px] font-semibold text-[#555555] hover:bg-[#F5F6F8] cursor-pointer"
+              @click="decisionTarget = null"
+            >
+              Cancel
+            </button>
+            <button
+              type="button"
+              :disabled="isSubmitting"
+              class="px-4 py-2 rounded-xl text-white text-[13px] font-semibold disabled:opacity-50 cursor-pointer"
+              :class="decisionType === 'approved' ? 'bg-[#166534] hover:bg-[#14532D]' : 'bg-[#991B1B] hover:bg-[#7F1D1D]'"
+              @click="confirmDecision"
+            >
+              {{ isSubmitting ? 'Saving…' : decisionType === 'approved' ? 'Approve Admission' : 'Reject Application' }}
+            </button>
+          </div>
         </div>
       </div>
-    </div>
+    </ModalTransition>
   </div>
 </template>

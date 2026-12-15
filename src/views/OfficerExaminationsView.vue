@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref, watch } from 'vue'
+import ModalTransition from '../components/common/ModalTransition.vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SkeletonReveal from '../components/common/SkeletonReveal.vue'
 import { ApiError, isAbortError } from '../services/api'
@@ -651,15 +652,18 @@ function examStatusBadge(status: string): string {
     </section>
 
     <!-- Create/Edit Examination Modal -->
-    <div
-      v-if="examModalOpen"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      @click.self="examModalOpen = false"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto"
-        @submit.prevent="saveExamination"
+    <ModalTransition>
+      <div
+        v-if="examModalOpen"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="examModalOpen = false"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+          @submit.prevent="saveExamination"
+        >
         <h3 class="text-[17px] font-bold text-[#252525]">
           {{ editingExamId ? 'Edit Examination' : 'Schedule New Examination' }}
         </h3>
@@ -720,19 +724,23 @@ function examStatusBadge(status: string): string {
             {{ isSavingExam ? 'Saving…' : 'Save Examination' }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
 
     <!-- Assign Applicant Modal -->
-    <div
-      v-if="assignModalOpen"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      @click.self="assignModalOpen = false"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-md p-6 space-y-4"
-        @submit.prevent="submitAssignment"
+    <ModalTransition>
+      <div
+        v-if="assignModalOpen"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="assignModalOpen = false"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-md p-6 space-y-4"
+          @submit.prevent="submitAssignment"
+        >
         <h3 class="text-[17px] font-bold text-[#252525]">Assign Applicant to Exam</h3>
         <div class="space-y-3 text-[13px]">
           <div>
@@ -763,19 +771,23 @@ function examStatusBadge(status: string): string {
             {{ isAssigning ? 'Assigning…' : 'Assign Seat' }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
 
     <!-- Record Scores Modal -->
-    <div
-      v-if="scoreTarget"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      @click.self="scoreTarget = null"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto"
-        @submit.prevent="submitScores"
+    <ModalTransition>
+      <div
+        v-if="scoreTarget"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="scoreTarget = null"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4 max-h-[90vh] overflow-y-auto"
+          @submit.prevent="submitScores"
+        >
         <h3 class="text-[17px] font-bold text-[#252525]">
           Record Examination Scores
         </h3>
@@ -838,7 +850,8 @@ function examStatusBadge(status: string): string {
             {{ isSavingScores ? 'Saving…' : 'Save Scores' }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
   </div>
 </template>

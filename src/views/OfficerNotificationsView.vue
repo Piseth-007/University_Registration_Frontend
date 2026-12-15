@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import ModalTransition from '../components/common/ModalTransition.vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SlidingTabs from '../components/common/SlidingTabs.vue'
 import { navigateTo } from '../router'
@@ -281,15 +282,18 @@ function formatDate(iso: string | null | undefined): string {
     </section>
 
     <!-- Broadcast Announcement Modal -->
-    <div
-      v-if="broadcastOpen"
-      class="fixed inset-0 z-50 bg-black/50 flex items-center justify-center p-4"
-      @click.self="broadcastOpen = false"
-    >
-      <form
-        class="bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4"
-        @submit.prevent="submitBroadcast"
+    <ModalTransition>
+      <div
+        v-if="broadcastOpen"
+        class="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] flex items-center justify-center p-4"
+        role="dialog"
+        aria-modal="true"
+        @click.self="broadcastOpen = false"
       >
+        <form
+          class="t-modal-panel bg-white rounded-2xl border border-[#E2E4E9] shadow-xl w-full max-w-lg p-6 space-y-4"
+          @submit.prevent="submitBroadcast"
+        >
         <div>
           <h3 class="text-[17px] font-bold text-[#252525]">Broadcast Student Announcement</h3>
           <p class="text-[12.5px] text-[#6B7280] mt-0.5">
@@ -329,7 +333,8 @@ function formatDate(iso: string | null | undefined): string {
             {{ isBroadcasting ? 'Sending…' : 'Send Broadcast' }}
           </button>
         </div>
-      </form>
-    </div>
+        </form>
+      </div>
+    </ModalTransition>
   </div>
 </template>

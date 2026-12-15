@@ -295,6 +295,7 @@ if (typeof window !== 'undefined' && initialPath !== initialRawPath) {
   window.history.replaceState({}, '', initialPath)
 }
 
+const previousPath = ref<string | null>(null)
 const currentPath = ref<string>(initialPath)
 const currentQuery = ref<string>(
   typeof window !== 'undefined' ? window.location.search || '' : '',
@@ -309,6 +310,9 @@ if (typeof window !== 'undefined') {
     const allowedPath = resolveAuthorizedPath(requestedPath)
     if (allowedPath !== requestedPath) {
       window.history.replaceState({}, '', allowedPath)
+    }
+    if (allowedPath !== currentPath.value) {
+      previousPath.value = currentPath.value
     }
     currentPath.value = allowedPath
     currentQuery.value = window.location.search || ''
@@ -334,6 +338,9 @@ export function navigateTo(target: string): void {
   const normalizedHash = normalizedPath === requestedPath && hashPart ? `#${hashPart}` : ''
 
   window.history.pushState({}, '', `${normalizedPath}${normalizedQuery}${normalizedHash}`)
+  if (normalizedPath !== currentPath.value) {
+    previousPath.value = currentPath.value
+  }
   currentPath.value = normalizedPath
   currentQuery.value = normalizedQuery
   currentHash.value = normalizedHash
@@ -367,6 +374,7 @@ export function useRoute() {
 
   return {
     path: currentPath,
+    previousPath,
     query: currentQuery,
     hash: currentHash,
     matchedRoute,

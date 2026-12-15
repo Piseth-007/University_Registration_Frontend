@@ -1,15 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import PageSideBySideTransition, {
+  type PageSlideDirection,
+} from './components/common/PageSideBySideTransition.vue'
 import StudentMobileHeader from './components/layout/StudentMobileHeader.vue'
 import OfficerPortalLayout from './components/officer-dashboard/OfficerPortalLayout.vue'
 import { useRoute } from './router'
 import { isAuthenticated, isStaffOrAdmin } from './stores/auth'
 
-const { matchedRoute } = useRoute()
+const { matchedRoute, previousPath } = useRoute()
 
 const isOfficerPortalRoute = computed(() =>
   matchedRoute.value.path.startsWith('/officer-'),
 )
+
+const officerPageTransitionDirection = computed<PageSlideDirection>(() => {
+  const current = matchedRoute.value.path
+  const prev = previousPath.value
+  if (!prev || !prev.startsWith('/officer-')) return 'none'
+  if (current === '/officer-application-detail' && prev !== '/officer-application-detail') {
+    return 'forward'
+  }
+  if (prev === '/officer-application-detail' && current !== '/officer-application-detail') {
+    return 'backward'
+  }
+  return 'none'
+})
 
 const isStaffOrAdminLayout = computed(
   () =>
@@ -36,7 +52,9 @@ const showStudentHeader = computed(
   <div id="top" class="min-h-screen bg-[#F5F6FA] text-[#111827]">
     <StudentMobileHeader v-if="showStudentHeader" />
     <OfficerPortalLayout v-if="isOfficerPortalRoute">
-      <component :is="matchedRoute.component" />
+      <PageSideBySideTransition :direction="officerPageTransitionDirection">
+        <component :is="matchedRoute.component" :key="matchedRoute.path" />
+      </PageSideBySideTransition>
     </OfficerPortalLayout>
     <component v-else :is="matchedRoute.component" />
   </div>

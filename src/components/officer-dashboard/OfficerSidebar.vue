@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 import NotificationBadge from '../common/NotificationBadge.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
+import SlidingTabs from '../common/SlidingTabs.vue'
 import { adminSidebarItems } from '../../data/officerDashboardData'
 import { navigateTo, useRoute } from '../../router'
 import { assignedStaffFaculty, userRoleName } from '../../stores/auth'
@@ -133,19 +134,22 @@ function handleSelect(id: OfficerNavId) {
       </div>
 
       <!-- Sidebar Links: Admin sees ONLY Admin items; Staff sees ONLY Staff items -->
-      <nav
+      <SlidingTabs
+        as="nav"
+        :model-value="`${isAdmin ? 'admin' : 'staff'}:${activeId}`"
+        indicator-class="bg-[#781D2B] rounded-xl shadow-xs"
         :aria-label="isAdmin ? 'System Admin Navigation' : 'Admission Officer Navigation'"
-        class="px-3 pb-4 space-y-1 flex-1 overflow-y-auto"
+        class="px-3 pb-4 flex flex-col gap-1 flex-1 overflow-y-auto"
       >
         <template v-if="!isAdmin">
           <button
             v-for="item in items"
             :key="item.id"
             type="button"
-            class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
+            class="t-tab w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
             :class="
               activeId === item.id
-                ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
+                ? 'text-white font-semibold'
                 : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
             "
             :aria-current="activeId === item.id ? 'page' : undefined"
@@ -352,20 +356,19 @@ function handleSelect(id: OfficerNavId) {
 
         <!-- Admin-Only Menu (No Staff Duplication) -->
         <template v-else>
-          <div class="space-y-1">
-            <button
-              v-for="adminItem in adminSidebarItems"
-              :key="adminItem.id"
-              type="button"
-              class="w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
-              :class="
-                activeId === adminItem.id
-                  ? 'bg-[#781D2B] text-white font-semibold shadow-xs'
-                  : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
-              "
-              :aria-current="activeId === adminItem.id ? 'page' : undefined"
-              @click="handleSelect(adminItem.id)"
-            >
+          <button
+            v-for="adminItem in adminSidebarItems"
+            :key="adminItem.id"
+            type="button"
+            class="t-tab w-full flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl text-[13.5px] transition-colors cursor-pointer text-left"
+            :class="
+              activeId === adminItem.id
+                ? 'text-white font-semibold'
+                : 'text-[#252525] font-medium hover:bg-[#F5F6F8] hover:text-[#781D2B]'
+            "
+            :aria-current="activeId === adminItem.id ? 'page' : undefined"
+            @click="handleSelect(adminItem.id)"
+          >
               <span class="flex items-center gap-3 min-w-0">
                 <!-- Faculties & Majors -->
                 <svg
@@ -458,9 +461,8 @@ function handleSelect(id: OfficerNavId) {
                 <span class="truncate">{{ adminItem.label }}</span>
               </span>
             </button>
-          </div>
         </template>
-      </nav>
+      </SlidingTabs>
     </div>
 
     <!-- Bottom Section: Officer Credential Badge, Switch to Student Portal & 9. Logout -->
