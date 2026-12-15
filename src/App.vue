@@ -35,9 +35,13 @@ const isStaffOrAdminLayout = computed(
 )
 
 const isAuthScreen = computed(() =>
-  ['/login', '/register', '/forgot-password', '/auth/google/callback'].includes(
-    matchedRoute.value.path,
-  ),
+  [
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/auth/google/callback',
+    '/auth/telegram/callback',
+  ].includes(matchedRoute.value.path),
 )
 
 const showStudentHeader = computed(

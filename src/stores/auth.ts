@@ -8,14 +8,17 @@ import {
 import {
   fetchCurrentUserApi,
   getGoogleAuthUrlApi,
+  getTelegramConfigApi,
   handleGoogleCallbackApi,
   loginApi,
+  loginWithTelegramCallbackApi,
   logoutApi,
   registerApi,
   type AuthResponse,
   type AuthUser,
   type LoginApiPayload,
   type RegisterApiPayload,
+  type TelegramAuthPayload,
 } from '../services/authService'
 
 const LEGACY_AUTH_KEY = 'urs_student_authenticated'
@@ -251,6 +254,121 @@ export async function completeGoogleTokenLogin(token: string): Promise<AuthUser>
   }
 }
 
+interface TelegramLoginGlobal {
+  Login?: {
+    auth: (
+      options: { bot_id: string | number; request_access?: boolean | string; lang?: string },
+      callback: (data: TelegramAuthPayload | false) => void,
+    ) => void
+  }
+}
+
+let telegramWidgetLoadPromise: Promise<void> | null = null
+
+function loadTelegramWidgetScript(): Promise<void> {
+  if (typeof window === 'undefined') {
+    return Promise.reject(new ApiError(500, 'Telegram login requires a browser environment.'))
+  }
+
+  const tgGlobal = (window as unknown as { Telegram?: TelegramLoginGlobal }).Telegram
+  if (tgGlobal?.Login?.auth) {
+    return Promise.resolve()
+  }
+
+  if (telegramWidgetLoadPromise) {
+    return telegramWidgetLoadPromise
+  }
+
+  telegramWidgetLoadPromise = new Promise<void>((resolve, reject) => {
+    const existing = document.querySelector<HTMLScriptElement>(
+      'script[src*="telegram.org/js/telegram-widget.js"]',
+    )
+    if (existing) {
+      existing.addEventListener('load', () => resolve(), { once: true })
+      existing.addEventListener(
+        'error',
+        () => {
+          telegramWidgetLoadPromise = null
+          reject(new ApiError(502, 'មិនអាចផ្ទុកស្គ្រីបចូលគណនី Telegram បានទេ។'))
+        },
+        { once: true },
+      )
+      return
+    }
+
+    const script = document.createElement('script')
+    script.src = 'https://telegram.org/js/telegram-widget.js?22'
+    script.async = true
+    script.onload = () => resolve()
+    script.onerror = () => {
+      telegramWidgetLoadPromise = null
+      reject(new ApiError(502, 'មិនអាចផ្ទុកស្គ្រីបចូលគណនី Telegram បានទេ។ សូមពិនិត្យការតភ្ជាប់អ៊ីនធឺណិត។'))
+    }
+    document.head.appendChild(script)
+  })
+
+  return telegramWidgetLoadPromise
+}
+
+export async function completeTelegramOAuthCallback(
+  payload: TelegramAuthPayload,
+): Promise<AuthResponse> {
+  isAuthLoading.value = true
+  try {
+    const response = await loginWithTelegramCallbackApi(payload)
+    setAuthSession(response.user, response.token, true)
+    return response
+  } finally {
+    isAuthLoading.value = false
+  }
+}
+
+export async function signInWithTelegramOAuth(): Promise<AuthResponse | null> {
+  isAuthLoading.value = true
+  try {
+    const config = await getTelegramConfigApi()
+    if (!config.enabled || !config.bot_id) {
+      throw new ApiError(
+        503,
+        'ការចូលគណនីតាម Telegram មិនទាន់បានកំណត់រចនាសម្ព័ន្ធនៅលើម៉ាស៊ីនមេនៅឡើយទេ។',
+      )
+    }
+
+    await loadTelegramWidgetScript()
+
+    const tgGlobal = (window as unknown as { Telegram?: TelegramLoginGlobal }).Telegram
+    if (!tgGlobal?.Login?.auth) {
+      throw new ApiError(502, 'មិនអាចចាប់ផ្តើម Telegram Login បានទេ។ សូមព្យាយាមម្តងទៀត។')
+    }
+
+    const tgPayload = await new Promise<TelegramAuthPayload | null>((resolve) => {
+      tgGlobal.Login!.auth(
+        {
+          bot_id: config.bot_id!,
+          request_access: true,
+        },
+        (data) => {
+          if (!data || !data.hash) {
+            resolve(null)
+            return
+          }
+          resolve(data)
+        },
+      )
+    })
+
+    if (!tgPayload) {
+      return null
+    }
+
+    const response = await loginWithTelegramCallbackApi(tgPayload)
+    setAuthSession(response.user, response.token, true)
+    return response
+  } finally {
+    isAuthLoading.value = false
+  }
+}
+
 export function useAuth() {
   return {
     token: authToken,
@@ -267,5 +385,7 @@ export function useAuth() {
     hydrate: hydrateAuthSession,
     redirectToGoogle: redirectToGoogleOAuth,
     completeGoogleCallback: completeGoogleOAuthCallback,
+    signInWithTelegram: signInWithTelegramOAuth,
+    completeTelegramCallback: completeTelegramOAuthCallback,
   }
 }

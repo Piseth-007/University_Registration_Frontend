@@ -16,6 +16,7 @@ import {
   loginWithApi,
   redirectToGoogleOAuth,
   registerWithApi,
+  signInWithTelegramOAuth,
 } from '../stores/auth'
 import type { AuthScreenMode } from '../types/admissions'
 
@@ -120,6 +121,7 @@ const showRegisterPassword = ref(false)
 const showResetPassword = ref(false)
 const isSubmitting = ref(false)
 const isGoogleLoading = ref(false)
+const isTelegramLoading = ref(false)
 const apiError = ref('')
 const fieldErrors = ref<Record<string, string>>({})
 
@@ -383,6 +385,24 @@ async function handleGoogleSignIn() {
         ? error.message
         : 'មិនអាចចាប់ផ្តើមការចូលគណនីជាមួយ Google បានទេ។ សូមព្យាយាមម្តងទៀត។'
     isGoogleLoading.value = false
+  }
+}
+
+async function handleTelegramSignIn() {
+  apiError.value = ''
+  isTelegramLoading.value = true
+  try {
+    const res = await signInWithTelegramOAuth()
+    if (res) {
+      navigateTo(getDefaultRouteForUser(res.user))
+    }
+  } catch (error) {
+    apiError.value =
+      error instanceof ApiError
+        ? error.message
+        : 'មិនអាចចាប់ផ្តើមការចូលគណនីជាមួយ Telegram បានទេ។ សូមព្យាយាមម្តងទៀត។'
+  } finally {
+    isTelegramLoading.value = false
   }
 }
 </script>
@@ -963,7 +983,7 @@ async function handleGoogleSignIn() {
           </button>
         </div>
 
-        <!-- Google Sign-In (for Login & Register) -->
+        <!-- Social OAuth Sign-In (Google & Telegram) -->
         <template v-if="activeScreen !== 'forgot-password'">
           <div class="relative my-5 flex items-center">
             <div class="flex-1 border-t border-[#E5E7EB]"></div>
@@ -971,32 +991,50 @@ async function handleGoogleSignIn() {
             <div class="flex-1 border-t border-[#E5E7EB]"></div>
           </div>
 
-          <button
-            type="button"
-            :disabled="isGoogleLoading || isSubmitting"
-            class="w-full h-11.5 px-4 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#1F2937] font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
-            @click="handleGoogleSignIn"
-          >
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path
-                fill="#4285F4"
-                d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
-              />
-              <path
-                fill="#34A853"
-                d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
-              />
-              <path
-                fill="#FBBC05"
-                d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z"
-              />
-              <path
-                fill="#EA4335"
-                d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
-              />
-            </svg>
-            <span>{{ isGoogleLoading ? 'កំពុងភ្ជាប់ទៅ Google...' : 'បន្តជាមួយ Google' }}</span>
-          </button>
+          <div class="space-y-2.5">
+            <button
+              type="button"
+              :disabled="isGoogleLoading || isTelegramLoading || isSubmitting"
+              class="w-full h-11.5 px-4 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F9FAFB] text-[#1F2937] font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+              @click="handleGoogleSignIn"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+                <path
+                  fill="#4285F4"
+                  d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82Z"
+                />
+                <path
+                  fill="#34A853"
+                  d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24Z"
+                />
+                <path
+                  fill="#FBBC05"
+                  d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29a11.99 11.99 0 0 0 0 10.76l3.98-3.09Z"
+                />
+                <path
+                  fill="#EA4335"
+                  d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96Z"
+                />
+              </svg>
+              <span>{{ isGoogleLoading ? 'កំពុងភ្ជាប់ទៅ Google...' : 'បន្តជាមួយ Google' }}</span>
+            </button>
+
+            <button
+              type="button"
+              :disabled="isTelegramLoading || isGoogleLoading || isSubmitting"
+              class="w-full h-11.5 px-4 rounded-xl border border-[#D1D5DB] bg-white hover:bg-[#F0F9FF] hover:border-[#2AABEE]/60 text-[#1F2937] font-semibold text-[13.5px] flex items-center justify-center gap-2.5 transition-colors cursor-pointer disabled:opacity-60"
+              @click="handleTelegramSignIn"
+            >
+              <svg width="19" height="19" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="12" fill="#2AABEE" />
+                <path
+                  fill="#FFFFFF"
+                  d="M17.34 7.18c.15-.63-.21-.94-.67-.77L5.64 10.67c-.74.29-.73.71-.13.9l2.82.88 6.53-4.12c.31-.19.59-.09.36.12l-5.29 4.77-.21 3.07c.31 0 .44-.14.61-.3l1.47-1.43 3.06 2.26c.56.31.97.15 1.11-.52l2.01-9.12Z"
+                />
+              </svg>
+              <span>{{ isTelegramLoading ? 'កំពុងភ្ជាប់ទៅ Telegram...' : 'បន្តជាមួយ Telegram' }}</span>
+            </button>
+          </div>
         </template>
       </section>
     </div>

@@ -22,6 +22,8 @@ export interface AuthUser {
   role?: AuthRole | null
   faculty?: AuthFacultySummary | null
   google_id?: string | null
+  telegram_id?: string | null
+  telegram_username?: string | null
   avatar?: string | null
   email_verified_at?: string | null
   created_at?: string
@@ -45,6 +47,22 @@ export interface LogoutResponse {
 
 export interface GoogleRedirectResponse {
   url: string
+}
+
+export interface TelegramConfigResponse {
+  enabled: boolean
+  bot_id: string | null
+  bot_username: string | null
+}
+
+export interface TelegramAuthPayload {
+  id: number | string
+  first_name: string
+  last_name?: string
+  username?: string
+  photo_url?: string
+  auth_date: number | string
+  hash: string
 }
 
 export interface LoginApiPayload {
@@ -102,6 +120,23 @@ export function handleGoogleCallbackApi(queryString: string): Promise<AuthRespon
     : ''
   return apiRequest<AuthResponse>(`/auth/google/callback${normalizedQuery}`, {
     method: 'GET',
+    skipAuth: true,
+  })
+}
+
+export function getTelegramConfigApi(): Promise<TelegramConfigResponse> {
+  return apiRequest<TelegramConfigResponse>('/auth/telegram/config', {
+    method: 'GET',
+    skipAuth: true,
+  })
+}
+
+export function loginWithTelegramCallbackApi(
+  payload: TelegramAuthPayload,
+): Promise<AuthResponse> {
+  return apiRequest<AuthResponse>('/auth/telegram/callback', {
+    method: 'POST',
+    body: JSON.stringify(payload),
     skipAuth: true,
   })
 }

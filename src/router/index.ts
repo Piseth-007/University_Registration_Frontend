@@ -20,6 +20,7 @@ import OfficerSupportTicketsView from '../views/OfficerSupportTicketsView.vue'
 
 const AdminPanelView = defineAsyncComponent(() => import('../views/AdminPanelView.vue'))
 const GoogleCallbackView = defineAsyncComponent(() => import('../views/GoogleCallbackView.vue'))
+const TelegramCallbackView = defineAsyncComponent(() => import('../views/TelegramCallbackView.vue'))
 const HelpSupportView = defineAsyncComponent(() => import('../views/HelpSupportView.vue'))
 const LoginView = defineAsyncComponent(() => import('../views/LoginView.vue'))
 const MyProfileView = defineAsyncComponent(() => import('../views/MyProfileView.vue'))
@@ -104,6 +105,12 @@ export const routes: RouteRecord[] = [
     name: 'google-callback',
     title: 'Google Sign-In — Online Admission Portal',
     component: GoogleCallbackView,
+  },
+  {
+    path: '/auth/telegram/callback',
+    name: 'telegram-callback',
+    title: 'Telegram Sign-In — Online Admission Portal',
+    component: TelegramCallbackView,
   },
   {
     path: '/apply',
