@@ -3,6 +3,7 @@ import { onMounted, ref, watch } from 'vue'
 import ModalTransition from '../components/common/ModalTransition.vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SkeletonReveal from '../components/common/SkeletonReveal.vue'
+import { t } from '../i18n'
 import { ApiError, isAbortError } from '../services/api'
 import {
   assignExaminationApplicantsApi,
@@ -244,7 +245,7 @@ async function saveExamination() {
 }
 
 async function handleDeleteExam(exam: ApiAdminExamination) {
-  if (!window.confirm(`Delete examination "${exam.name}"?`)) return
+  if (!window.confirm(t(`Delete examination "${exam.name}"?`))) return
   errorMessage.value = ''
   try {
     await deleteAdminExaminationApi(exam.id)
@@ -349,7 +350,11 @@ async function submitScores() {
 
 async function handlePublishResults() {
   if (!selectedExam.value) return
-  if (!window.confirm(`Publish official results for "${selectedExam.value.name}"? Students will be notified.`)) {
+  if (
+    !window.confirm(
+      t(`Publish official results for "${selectedExam.value.name}"? Students will be notified.`),
+    )
+  ) {
     return
   }
   errorMessage.value = ''

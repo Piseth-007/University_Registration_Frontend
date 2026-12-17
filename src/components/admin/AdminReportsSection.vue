@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
+import { activeLang, formatLocaleDate } from '../../i18n'
 import { navigateTo } from '../../router'
 import { ApiError } from '../../services/api'
 import { fetchAdminReportsApi, type ApiUniversityReport } from '../../services/adminPanelService'
@@ -174,12 +175,13 @@ const facultyDistribution = computed(() => {
 
 // Dynamic last-6-months submission trend computed from live applications
 const universityMonthlyTrend = computed(() => {
+  const locale = activeLang.value === 'KH' ? 'km-KH' : 'en-US'
   const now = new Date()
   const buckets: Array<{ key: string; month: string; total: number }> = []
   for (let i = 5; i >= 0; i--) {
     const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
     const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
-    const month = d.toLocaleString(undefined, { month: 'short' })
+    const month = d.toLocaleString(locale, { month: 'short' })
     buckets.push({ key, month, total: 0 })
   }
   const byKey = new Map(buckets.map((b) => [b.key, b]))
@@ -813,7 +815,13 @@ onMounted(() => {
               </td>
               <td class="px-4 py-3 font-medium">{{ app.faculty }}</td>
               <td class="px-4 py-3 text-[#555555]">{{ app.major }}</td>
-              <td class="px-4 py-3 text-[#6B7280] whitespace-nowrap">{{ app.submissionDate }}</td>
+              <td class="px-4 py-3 text-[#6B7280] whitespace-nowrap">
+                {{
+                  app.submissionSortKey
+                    ? formatLocaleDate(app.submissionSortKey)
+                    : app.submissionDate
+                }}
+              </td>
               <td class="px-4 py-3">
                 <span
                   class="px-2 py-0.5 rounded-full text-[11px] font-semibold"

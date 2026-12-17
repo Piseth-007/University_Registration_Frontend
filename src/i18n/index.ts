@@ -39,8 +39,9 @@ export async function ensureKhmerDictionaryLoaded(): Promise<void> {
     import('./khmerTranslationsPart4'),
     import('./khmerTranslationsPart5'),
     import('./khmerTranslationsStudentPortal'),
+    import('./khmerTranslationsStaffPortal'),
   ])
-    .then(([p1, p2, p3, p4, p5, studentPortal]) => {
+    .then(([p1, p2, p3, p4, p5, studentPortal, staffPortal]) => {
       const merged: Record<string, string> = {
         ...p1.khmerTranslationsPart1,
         ...p2.khmerTranslationsPart2,
@@ -48,6 +49,7 @@ export async function ensureKhmerDictionaryLoaded(): Promise<void> {
         ...p4.khmerTranslationsPart4,
         ...p5.khmerTranslationsPart5,
         ...studentPortal.khmerTranslationsStudentPortal,
+        ...staffPortal.khmerTranslationsStaffPortal,
       }
 
       for (const [en, kh] of Object.entries(merged)) {
@@ -169,9 +171,84 @@ const PHRASE_REPLACEMENTS: Array<[RegExp, string]> = [
   [/\bPlaceholder\b/gi, 'គំរូ'],
   [/\bIllustrative\b/gi, 'គំរូបង្ហាញ'],
   [/\bSample\b/gi, 'គំរូ'],
+  [/\bAll Faculties\b/gi, 'មហាវិទ្យាល័យទាំងអស់'],
+  [/\bUnassigned Faculty\b/gi, 'មិនទាន់កំណត់មហាវិទ្យាល័យ'],
+  [/\bUnassigned Major\b/gi, 'មិនទាន់កំណត់ជំនាញ'],
+  [/\bMorning\b/g, 'ពេលព្រឹក'],
+  [/\bAfternoon\b/g, 'ពេលរសៀល'],
+  [/\bEvening\b/g, 'ពេលល្ងាច'],
+  [/\bNight\b/g, 'ពេលយប់'],
+  [/\bWeekend\b/g, 'ចុងសប្តាហ៍'],
 ]
 
 const PATTERN_RULES: Array<[RegExp, (...args: string[]) => string]> = [
+  // Staff & Admin Portal dynamic labels, counts, pagination, badges & dialogs
+  [/^Faculties\s*\((\d+)\)\s*&\s*Majors\s*\((\d+)\)$/i, (_, f, m) => `មហាវិទ្យាល័យ (${f}) និងជំនាញ (${m})`],
+  [/^Study\s+Shifts\s*(\*?)\s*\((\d+)\s+selected\)$/i, (_, star, n) => `វេនសិក្សា${star ? ' *' : ''} (បានជ្រើសរើស ${n})`],
+  [/^Page\s+(\d+)\s+of\s+(\d+)\s*\((\d+)\s+(candidates|entries|accounts|applications|items)\)$/i, (_, a, b, total, unit) => `ទំព័រទី ${a} នៃ ${b} (${total} ${translateToKhmer(unit ?? '')})`],
+  [/^\((\d+)\s+(accounts|candidates|entries|applications|items)\)$/i, (_, n, unit) => `(${n} ${translateToKhmer(unit ?? '')})`],
+  [/^(\d+)\s+(majors?|total|assigned)$/i, (_, n, unit) => `${n} ${translateToKhmer(unit ?? '')}`],
+  [/^Exam\s+Code:\s*(.+)$/i, (_, code) => `លេខកូដប្រឡង៖ ${code}`],
+  [/^Grade:\s*(.+)$/i, (_, g) => `និទ្ទេស៖ ${g}`],
+  [/^Grade\s+([A-F][+-]?|—)\s*\((.+)\)$/i, (_, g, yr) => `និទ្ទេស ${g} (${yr})`],
+  [/^Assigned:\s*(.+)$/i, (_, v) => `បានចាត់តាំង៖ ${v}`],
+  [/^Graded:\s*(.+)$/i, (_, v) => `បានដាក់ពិន្ទុ៖ ${v}`],
+  [/^Accepted:\s*(\d+)$/i, (_, v) => `ជាប់ជាស្ថាពរ៖ ${v}`],
+  [/^Approved:\s*(\d+)$/i, (_, v) => `បានអនុម័ត៖ ${v}`],
+  [/^Pending:\s*(\d+)$/i, (_, v) => `កំពុងរង់ចាំ៖ ${v}`],
+  [/^Need\s+Correction:\s*(\d+)$/i, (_, v) => `ត្រូវការកែតម្រូវ៖ ${v}`],
+  [/^Rejected:\s*(\d+)$/i, (_, v) => `ត្រូវបានបដិសេធ៖ ${v}`],
+  [/^Room:\s*(.+)$/i, (_, r) => `បន្ទប់៖ ${translateToKhmer(r ?? '')}`],
+  [/^Seat:\s*(.+)$/i, (_, s) => `លេខតុ៖ ${translateToKhmer(s ?? '')}`],
+  [/^Date:\s*(.+)$/i, (_, d) => `កាលបរិច្ឆេទ៖ ${translateToKhmer(d ?? '')}`],
+  [/^Room\s+([A-Za-z0-9-]+)$/i, (_, r) => `បន្ទប់ ${r}`],
+  [/^Seat\s+([A-Za-z0-9-]+)$/i, (_, s) => `លេខតុ ${s}`],
+  [/^(.+?)\s*\/\s*Room\s+([A-Za-z0-9-]+)$/i, (_, bld, rm) => `${translateToKhmer(bld ?? '')} / បន្ទប់ ${rm}`],
+  [/^(.+?),\s*(.+?),\s*Room\s+([A-Za-z0-9-]+)$/i, (_, ctr, bld, rm) => `${translateToKhmer(ctr ?? '')}, ${translateToKhmer(bld ?? '')}, បន្ទប់ ${rm}`],
+  [/^Assigned\s+Exam:\s*(.+)$/i, (_, name) => `ការប្រឡងដែលបានចាត់តាំង៖ ${translateToKhmer(name ?? '')}`],
+  [/^Review\s+Completed\s*[—-]\s*(.+)$/i, (_, st) => `ការពិនិត្យបានបញ្ចប់ — ${translateToKhmer(st ?? '')}`],
+  [/^Decided\s+at:\s*(.+)$/i, (_, dt) => `បានសម្រេចនៅ៖ ${dt}`],
+  [/^Feedback:\s*(.+)$/i, (_, fb) => `មតិយោបល់៖ ${fb}`],
+  [/^View\s+([A-Z]+-\d+-\d+)\s*→?$/i, (_, ref) => `មើល ${ref} →`],
+  [/^Replied\s+by\s+(.+)$/i, (_, name) => `ឆ្លើយតបដោយ ${translateToKhmer(name ?? '')}`],
+  [/^Reply\s+sent\s+on\s+(.+?)\.?$/i, (_, id) => `បានផ្ញើការឆ្លើយតបលើ ${id}។`],
+  [/^Approved\s+([A-Z0-9-]+)\s*\(Exam\s+Code:\s*(.+)\)\.?$/i, (_, ref, code) => `បានអនុម័ត ${ref} (លេខកូដប្រឡង៖ ${translateToKhmer(code ?? '')})។`],
+  [/^Rejected\s+([A-Z0-9-]+)\.?$/i, (_, ref) => `បានបដិសេធ ${ref}។`],
+  [/^Application\s+approved!\s+Exam\s+code:\s*(.+?)\.?$/i, (_, code) => `បានអនុម័តពាក្យសុំហើយ! លេខកូដប្រឡង៖ ${translateToKhmer(code ?? '')}។`],
+  [/^Announcement\s+sent\s+to\s+(\d+)\s+student\(s\)\.?$/i, (_, n) => `បានផ្ញើសេចក្តីជូនដំណឹងទៅនិស្សិតចំនួន ${n} នាក់ហើយ។`],
+  [/^Automatically\s+targets\s+applicants\s+within\s+your\s+assigned\s+faculty\s*\((.+)\)\.?$/i, (_, fac) => `ផ្ញើដោយស្វ័យប្រវត្តិទៅកាន់បេក្ខជនក្នុងមហាវិទ្យាល័យដែលអ្នកទទួលបន្ទុក (${translateToKhmer(fac ?? '')})។`],
+  [/^Preview\s+is\s+not\s+supported\s+for\s+this\s+file\s+format\s*\((.+)\)\.?$/i, (_, fmt) => `មិនគាំទ្រការមើលជាមុនសម្រាប់ប្រភេទឯកសារនេះទេ (${fmt})។`],
+  [/^Permanent\s+in\s+(\d+)s$/i, (_, s) => `លុបជាអចិន្ត្រៃយ៍ក្នុងរយៈពេល ${s} វិនាទី`],
+  [/^Edit\s+User\s+#(\d+)$/i, (_, id) => `កែសម្រួលអ្នកប្រើប្រាស់ #${id}`],
+  [/^Updated\s+account\s+for\s+(.+?)\.?$/i, (_, name) => `បានធ្វើបច្ចុប្បន្នភាពគណនីសម្រាប់ ${name}។`],
+  [/^Created\s+(admin|staff|student)\s+account\s+for\s+(.+?)\.?$/i, (_, role, name) => `បានបង្កើតគណនី${translateToKhmer(role ?? '')}សម្រាប់ ${name}។`],
+  [/^Deleted\s+(user|faculty|major)\s+(.+)$/i, (_, kind, label) => `បានលុប${translateToKhmer(kind ?? '')} ${label}`],
+  [/^Restored\s+(user|faculty|major)\s+(.+?)\.?$/i, (_, kind, label) => `បានស្ដារឡើងវិញនូវ${translateToKhmer(kind ?? '')} ${label}។`],
+  [/^Failed\s+to\s+delete\s+(faculty|major|user)\.?$/i, (_, kind) => `បរាជ័យក្នុងការលុប${translateToKhmer(kind ?? '')}។`],
+  [/^(.+?)\s+marked\s+as\s+(active|inactive)\.?$/i, (_, name, st) => `បានសម្គាល់ ${translateToKhmer(name ?? '')} ថា${translateToKhmer(st ?? '')}។`],
+  [/^Delete\s+examination\s+"(.+)"\?$/i, (_, name) => `លុបការប្រឡង "${name}" មែនទេ?`],
+  [/^Publish\s+official\s+results\s+for\s+"(.+)"\?\s*Students\s+will\s+be\s+notified\.$/i, (_, name) => `ផ្សព្វផ្សាយលទ្ធផលផ្លូវការសម្រាប់ "${name}" មែនទេ? និស្សិតនឹងទទួលបានការជូនដំណឹង។`],
+  [/^Admissions\s+Office\s*[—-]\s*(.+)$/i, (_, fac) => `ការិយាល័យទទួលពាក្យចូលរៀន — ${translateToKhmer(fac ?? '')}`],
+
+  // Backend-generated officer notifications & activity history sentences
+  [/^New\s+application\s+([A-Z0-9-]+)\s+submitted\s+for\s+review\.?$/i, (_, ref) => `មានពាក្យសុំថ្មី ${ref} បានដាក់ស្នើសម្រាប់ពិនិត្យ។`],
+  [/^Application\s+([A-Z0-9-]+)\s+has\s+been\s+resubmitted\.?$/i, (_, ref) => `ពាក្យសុំ ${ref} ត្រូវបានដាក់ស្នើម្តងទៀតហើយ។`],
+  [/^(.+?)\s+submitted\s+an\s+application\s+for\s+(.+?)\.?$/i, (_, name, major) => `${name} បានដាក់ពាក្យសុំចូលរៀនសម្រាប់ ${translateToKhmer(major ?? '')}។`],
+  [/^Applicant\s+(.+?)\s+has\s+updated\s+and\s+resubmitted\s+application\s+([A-Z0-9-]+)\s+for\s+(.+?)\.\s*Please\s+review\s+the\s+updated\s+information\s+and\s+documents\.?$/i, (_, name, ref, major) => `បេក្ខជន ${name} បានកែតម្រូវ និងដាក់ស្នើពាក្យសុំ ${ref} ឡើងវិញសម្រាប់ ${translateToKhmer(major ?? '')}។ សូមពិនិត្យព័ត៌មាន និងឯកសារដែលបានធ្វើបច្ចុប្បន្នភាព។`],
+  [/^Applicant\s+(.+?)\s+has\s+submitted\s+a\s+new\s+application\s+\(([A-Z0-9-]+)\)\s+for\s+(.+?)\.\s*It\s+is\s+now\s+ready\s+for\s+review\s+in\s+the\s+applications\s+queue\.?$/i, (_, name, ref, major) => `បេក្ខជន ${name} បានដាក់ពាក្យសុំចូលរៀនថ្មី (${ref}) សម្រាប់ ${translateToKhmer(major ?? '')}។ ឥឡូវនេះរួចរាល់សម្រាប់ការពិនិត្យក្នុងបញ្ជីពាក្យសុំហើយ។`],
+  [/^Admission\s+Officer\s+started\s+review:\s*(.+)$/i, (_, note) => `មន្ត្រីទទួលពាក្យបានចាប់ផ្តើមពិនិត្យ៖ ${note}`],
+  [/^Admission\s+Officer\s+requested\s+corrections:\s*(.+)$/i, (_, reason) => `មន្ត្រីទទួលពាក្យបានស្នើសុំកែតម្រូវ៖ ${reason}`],
+  [/^Officer\s+requested\s+correction\s+for\s+(.+?):\s*(.+)$/i, (_, doc, reason) => `មន្ត្រីបានស្នើសុំកែតម្រូវសម្រាប់ ${translateToKhmer(doc ?? '')}៖ ${reason}`],
+  [/^Application\s+has\s+been\s+approved\s+by\s+the\s+Office\s+of\s+Admissions\.\s*Exam\s+Code\s+issued:\s*([A-Z0-9-]+)\.?$/i, (_, code) => `ពាក្យសុំត្រូវបានអនុម័តដោយការិយាល័យទទួលពាក្យចូលរៀន។ លេខកូដប្រឡង៖ ${code}។`],
+  [/^Online\s+application\s+([A-Z0-9-]+)\s+completed\s+and\s+officially\s+submitted\s+for\s+(.+?)\.?$/i, (_, ref, major) => `ពាក្យសុំតាមអ៊ីនធឺណិត ${ref} ត្រូវបានបំពេញ និងដាក់ស្នើជាផ្លូវការសម្រាប់ ${translateToKhmer(major ?? '')}។`],
+  [/^Online\s+application\s+([A-Z0-9-]+)\s+completed\s+and\s+officially\s+submitted\.?$/i, (_, ref) => `ពាក្យសុំតាមអ៊ីនធឺណិត ${ref} ត្រូវបានបំពេញ និងដាក់ស្នើជាផ្លូវការ។`],
+  [/^Corrected\s+application\s+([A-Z0-9-]+)\s+was\s+resubmitted\s+for\s+Admissions\s+Officer\s+verification\.?$/i, (_, ref) => `ពាក្យសុំដែលបានកែតម្រូវ ${ref} ត្រូវបានដាក់ស្នើម្តងទៀតសម្រាប់មន្ត្រីទទួលពាក្យផ្ទៀងផ្ទាត់។`],
+  [/^Support\s+reply\s+on\s+([A-Z0-9-]+)$/i, (_, tkt) => `ការឆ្លើយតបសំណើសុំជំនួយ ${tkt}`],
+
+  // Generic label + numeric count e.g. "All (12)", "Uploaded Documents (4)", "Under Review (3)"
+  [/^([A-Za-z][A-Za-z0-9\s&/'-]+?)\s*\((\d+)\)$/, (_, label, n) => `${translateToKhmer((label ?? '').trim())} (${n})`],
+
+  // Existing pattern rules
   [/^Step\s+(\d+)\s+of\s+(\d+)\s*[—-]\s*(.+)$/i, (_, a, b, rest) => `ជំហានទី ${a} នៃ ${b} — ${translateToKhmer(rest ?? '')}`],
   [/^Step\s+(\d+)\s+of\s+(\d+)$/i, (_, a, b) => `ជំហានទី ${a} នៃ ${b}`],
   [/^(\d+)\/(\d+)\s+Ready$/i, (_, a, b) => `រួចរាល់ ${a}/${b}`],
@@ -247,6 +324,27 @@ export function translateToKhmer(input: string): string {
     return `${leading}${direct}${trailing}`
   }
 
+  // 1b. Handle structural prefix/suffix wrappers (e.g. "+ Schedule Exam", "← Back", "View All →",
+  // "Academic Year:", "Exam Name *", "Tickets (", "• Assigned Scope:", "Active •", "Saving…")
+  const wrapperMatch = trimmed.match(/^([+←•]\s*)?(.+?)(\s*(?:→|:|\*|\(|\.\.\.|…|•))?$/)
+  if (wrapperMatch) {
+    const pre = wrapperMatch[1] ?? ''
+    const core = (wrapperMatch[2] ?? '').trim()
+    const suf = wrapperMatch[3] ?? ''
+    if ((pre || suf) && core && core !== trimmed) {
+      const coreDirect =
+        KHMER_DICTIONARY[core] ??
+        normalizedDictionary.get(core) ??
+        normalizedDictionary.get(core.toLowerCase())
+      if (coreDirect) {
+        const khSuf = suf === ':' ? '៖' : suf
+        const translated = `${pre}${coreDirect}${khSuf}`
+        translationCache.set(trimmed, translated)
+        return `${leading}${translated}${trailing}`
+      }
+    }
+  }
+
   // 2. Pattern rules
   for (const [regex, replacer] of PATTERN_RULES) {
     const m = trimmed.match(regex)
@@ -262,6 +360,41 @@ export function translateToKhmer(input: string): string {
     const translated = trimmed.split(' • ').map((p) => translateToKhmer(p.trim())).join(' • ')
     translationCache.set(trimmed, translated)
     return `${leading}${translated}${trailing}`
+  }
+
+  // 3b. Label with parenthetical qualifier e.g. "Bachelor's Degree (Morning)"
+  const parenMatch = trimmed.match(/^([A-Za-z][A-Za-z0-9\s&/'-]+?)\s*\(([^()]+)\)$/)
+  if (parenMatch) {
+    const left = (parenMatch[1] ?? '').trim()
+    const inner = (parenMatch[2] ?? '').trim()
+    const leftTr = translateToKhmer(left)
+    const innerTr = translateToKhmer(inner)
+    if (leftTr !== left || innerTr !== inner) {
+      const translated = `${leftTr} (${innerTr})`
+      translationCache.set(trimmed, translated)
+      return `${leading}${translated}${trailing}`
+    }
+  }
+
+  // 3c. Comma-separated translatable tokens (e.g. "Morning, Evening, Night")
+  if (trimmed.includes(', ') && !trimmed.includes('.')) {
+    const parts = trimmed.split(', ')
+    if (parts.length >= 2 && parts.length <= 6) {
+      const translatedParts = parts.map((p) => {
+        const pt = p.trim()
+        return (
+          KHMER_DICTIONARY[pt] ??
+          normalizedDictionary.get(pt) ??
+          normalizedDictionary.get(pt.toLowerCase()) ??
+          pt
+        )
+      })
+      if (translatedParts.some((tp, i) => tp !== parts[i]?.trim())) {
+        const translated = translatedParts.join(', ')
+        translationCache.set(trimmed, translated)
+        return `${leading}${translated}${trailing}`
+      }
+    }
   }
 
   // 4. Apply phrase replacements for longer prose/descriptions/composite strings
@@ -301,6 +434,30 @@ export function toggleLanguage(): void {
   setLanguage(activeLang.value === 'EN' ? 'KH' : 'EN')
 }
 
+export function formatLocaleDateTime(
+  iso: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' },
+  fallback = '—',
+): string {
+  if (!iso) return fallback
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return fallback
+  const locale = activeLang.value === 'KH' ? 'km-KH' : 'en-US'
+  return d.toLocaleString(locale, options)
+}
+
+export function formatLocaleDate(
+  iso: string | null | undefined,
+  options: Intl.DateTimeFormatOptions = { dateStyle: 'medium' },
+  fallback = '—',
+): string {
+  if (!iso) return fallback
+  const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return fallback
+  const locale = activeLang.value === 'KH' ? 'km-KH' : 'en-US'
+  return d.toLocaleDateString(locale, options)
+}
+
 export function useI18n() {
   return {
     activeLang,
@@ -308,6 +465,8 @@ export function useI18n() {
     setLanguage,
     toggleLanguage,
     t,
+    formatLocaleDate,
+    formatLocaleDateTime,
   }
 }
 
@@ -383,7 +542,9 @@ function processElementAttrs(el: Element, lang: LanguageCode): void {
 
     const lastTranslated = lastMap.get(attr)
     if (lastTranslated === undefined || val !== lastTranslated) {
-      origMap.set(attr, val)
+      const trimmedVal = val.replace(/\s+/g, ' ').trim()
+      const reverseEn = reverseKhmerMap.get(trimmedVal)
+      origMap.set(attr, reverseEn ?? val)
     }
 
     const original = origMap.get(attr) ?? val
@@ -442,10 +603,11 @@ export function applyDomTranslations(): void {
     walkAndTranslate(root, activeLang.value)
     // Also translate document.title
     if (document.title) {
-      if (!(document as unknown as { __origTitle?: string }).__origTitle || activeLang.value === 'EN') {
-        ;(document as unknown as { __origTitle?: string }).__origTitle = document.title
+      const docWithOrig = document as unknown as { __origTitle?: string }
+      if (!docWithOrig.__origTitle) {
+        docWithOrig.__origTitle = document.title
       }
-      const origTitle = (document as unknown as { __origTitle?: string }).__origTitle ?? document.title
+      const origTitle = docWithOrig.__origTitle ?? document.title
       document.title = activeLang.value === 'KH' ? translateToKhmer(origTitle) : origTitle
     }
   } finally {

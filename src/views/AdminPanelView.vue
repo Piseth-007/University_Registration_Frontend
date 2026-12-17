@@ -10,6 +10,7 @@ import OfficerSidebar from '../components/officer-dashboard/OfficerSidebar.vue'
 import OfficerTopNav from '../components/officer-dashboard/OfficerTopNav.vue'
 import OfficerProfileView from './OfficerProfileView.vue'
 import { officerSidebarItems } from '../data/officerDashboardData'
+import { formatLocaleDate, formatLocaleDateTime, t } from '../i18n'
 import { logoutStudentSession, navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -53,7 +54,22 @@ const mobileSidebarOpen = ref(false)
 const globalSearchQuery = ref('')
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>([])
+const rawNotifications = ref<
+  Array<{ id: string; title: string; created_at?: string | null; unread: boolean }>
+>([])
+
+const notifications = computed<OfficerNotificationDropdownItem[]>(() =>
+  rawNotifications.value.map((n) => ({
+    id: n.id,
+    title: n.title,
+    timestamp: formatLocaleDateTime(
+      n.created_at,
+      { dateStyle: 'short', timeStyle: 'short' },
+      t('Recently'),
+    ),
+    unread: n.unread,
+  })),
+)
 
 watch(path, (nextPath) => {
   activeSidebarId.value = getSectionFromPath(nextPath)
@@ -159,7 +175,7 @@ async function loadApplicationsAndNotifications() {
         academicYear: app.academic_year,
         faculty: app.faculty?.name || 'Unassigned',
         major: app.major?.name || 'Unassigned',
-        submissionDate: submittedDate ? new Date(submittedDate).toLocaleDateString() : 'Draft',
+        submissionDate: submittedDate ? formatLocaleDate(submittedDate) : 'Draft',
         submissionSortKey: submittedDate || '',
         status: mappedStatus,
         assignedOfficer: app.reviewer?.name || 'Unassigned',
@@ -168,15 +184,10 @@ async function loadApplicationsAndNotifications() {
       }
     })
 
-    notifications.value = notifRes.data.map((n) => ({
+    rawNotifications.value = notifRes.data.map((n) => ({
       id: String(n.id),
       title: n.title,
-      timestamp: n.created_at
-        ? new Date(n.created_at).toLocaleString(undefined, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-          })
-        : 'Recently',
+      created_at: n.created_at,
       unread: n.unread,
     }))
   } catch {
@@ -185,7 +196,7 @@ async function loadApplicationsAndNotifications() {
 }
 
 async function handleMarkAllNotificationsRead() {
-  notifications.value.forEach((n) => {
+  rawNotifications.value.forEach((n) => {
     n.unread = false
   })
   try {

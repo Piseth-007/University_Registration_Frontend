@@ -2,6 +2,7 @@
 import { onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SlidingTabs from '../components/common/SlidingTabs.vue'
+import { formatLocaleDateTime } from '../i18n'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -111,8 +112,7 @@ function ticketBadgeClass(status: string): string {
 }
 
 function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatLocaleDateTime(iso)
 }
 </script>
 

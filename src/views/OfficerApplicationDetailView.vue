@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import OfficerDocumentPreviewModal from '../components/officer-dashboard/OfficerDocumentPreviewModal.vue'
 import CheckboxCheck from '../components/common/CheckboxCheck.vue'
+import { formatLocaleDateTime } from '../i18n'
 import { navigateTo, useRoute } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -305,8 +306,7 @@ function docDotClass(status: string): string {
 }
 
 function formatDate(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatLocaleDateTime(iso)
 }
 </script>
 

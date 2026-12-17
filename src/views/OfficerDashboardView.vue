@@ -2,6 +2,7 @@
 import { computed, onMounted, ref, watch } from 'vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SkeletonReveal from '../components/common/SkeletonReveal.vue'
+import { formatLocaleDateTime } from '../i18n'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -188,11 +189,7 @@ function statusBadgeClass(status: string): string {
 }
 
 function formatDateTime(iso: string | null | undefined): string {
-  if (!iso) return '—'
-  return new Date(iso).toLocaleString(undefined, {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  })
+  return formatLocaleDateTime(iso)
 }
 </script>
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
+import { formatLocaleDateTime } from '../../i18n'
 import { ApiError } from '../../services/api'
 import { fetchAdminAuditLogsApi, type ApiAuditLog } from '../../services/adminPanelService'
 
@@ -122,12 +123,10 @@ onMounted(() => {
           <tr v-for="log in logs" :key="log.id">
             <td class="px-4 py-3 text-[#6B7280] whitespace-nowrap">
               {{
-                log.created_at
-                  ? new Date(log.created_at).toLocaleString(undefined, {
-                      dateStyle: 'short',
-                      timeStyle: 'short',
-                    })
-                  : '—'
+                formatLocaleDateTime(log.created_at, {
+                  dateStyle: 'short',
+                  timeStyle: 'short',
+                })
               }}
             </td>
             <td class="px-4 py-3 font-medium">

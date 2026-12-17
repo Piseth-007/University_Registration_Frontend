@@ -4,6 +4,7 @@ import NotificationBadge from '../common/NotificationBadge.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
 import { adminSidebarItems } from '../../data/officerDashboardData'
+import { isKhmer, t } from '../../i18n'
 import { navigateTo, useRoute } from '../../router'
 import { assignedStaffFaculty, userRoleName } from '../../stores/auth'
 import type { OfficerNavId, OfficerSidebarItem } from '../../types/admissions'
@@ -61,7 +62,7 @@ function showTooltip(
     target.querySelector<HTMLElement>('.t-sidebar-text')?.textContent?.trim() || fallbackLabel
   activeTooltip.value = {
     label: renderedLabel,
-    sublabel: options?.sublabel,
+    sublabel: options?.sublabel ? t(options.sublabel) : undefined,
     badge: options?.badge,
     top: rect.top + rect.height / 2,
     left: rect.right + 12,
@@ -149,11 +150,11 @@ function handleSelect(id: OfficerNavId) {
         <a
           :href="isAdmin ? '/admin/reports' : '/officer-dashboard'"
           class="t-sidebar-gap flex items-center gap-3 min-w-0"
-          :aria-label="collapsed ? 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន' : undefined"
+          :aria-label="collapsed ? (isKhmer ? 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន' : 'University Registration System') : undefined"
           @click.prevent="handleSelect(isAdmin ? 'reports' : 'dashboard')"
-          @mouseenter="showTooltip($event, 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន')"
+          @mouseenter="showTooltip($event, isKhmer ? 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន' : 'University Registration System')"
           @mouseleave="hideTooltip"
-          @focus="showTooltip($event, 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន')"
+          @focus="showTooltip($event, isKhmer ? 'ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន' : 'University Registration System')"
           @blur="hideTooltip"
         >
           <img
@@ -165,7 +166,7 @@ function handleSelect(id: OfficerNavId) {
             <span
               class="khmer-title block w-[184px] text-[13px] font-bold text-[#781D2B] leading-snug whitespace-normal"
             >
-              ប្រព័ន្ធគ្រប់គ្រងការចុះឈ្មោះចូលរៀន
+              University Registration System
             </span>
           </div>
         </a>

@@ -4,6 +4,7 @@ import DashboardFooter from '../dashboard/DashboardFooter.vue'
 import OfficerSidebar from './OfficerSidebar.vue'
 import OfficerTopNav from './OfficerTopNav.vue'
 import { officerSidebarItems } from '../../data/officerDashboardData'
+import { formatLocaleDateTime, t } from '../../i18n'
 import { logoutStudentSession, navigateTo, useRoute } from '../../router'
 import {
   fetchNotificationsApi,
@@ -28,7 +29,22 @@ const { path } = useRoute()
 const mobileSidebarOpen = ref(false)
 const notificationDropdownOpen = ref(false)
 const profileDropdownOpen = ref(false)
-const notifications = ref<OfficerNotificationDropdownItem[]>([])
+const rawNotifications = ref<
+  Array<{ id: string; title: string; created_at?: string | null; unread: boolean }>
+>([])
+
+const notifications = computed<OfficerNotificationDropdownItem[]>(() =>
+  rawNotifications.value.map((n) => ({
+    id: n.id,
+    title: n.title,
+    timestamp: formatLocaleDateTime(
+      n.created_at,
+      { dateStyle: 'short', timeStyle: 'short' },
+      t('Recently'),
+    ),
+    unread: n.unread,
+  })),
+)
 
 const activeNav = computed<OfficerNavId>(() => {
   const p = path.value
@@ -82,15 +98,10 @@ async function refreshHeaderData() {
   ])
 
   if (notifResult.status === 'fulfilled') {
-    notifications.value = notifResult.value.data.map((n) => ({
+    rawNotifications.value = notifResult.value.data.map((n) => ({
       id: String(n.id),
       title: n.title,
-      timestamp: n.created_at
-        ? new Date(n.created_at).toLocaleString(undefined, {
-            dateStyle: 'short',
-            timeStyle: 'short',
-          })
-        : 'Recently',
+      created_at: n.created_at,
       unread: n.unread,
     }))
     badgeCounts.value.unreadNotifications = notifResult.value.summary?.unread_count ?? 0
@@ -108,7 +119,7 @@ async function refreshHeaderData() {
 }
 
 async function handleMarkAllRead() {
-  notifications.value.forEach((n) => {
+  rawNotifications.value.forEach((n) => {
     n.unread = false
   })
   badgeCounts.value.unreadNotifications = 0

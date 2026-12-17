@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import ModalTransition from '../components/common/ModalTransition.vue'
 import NumberPopIn from '../components/common/NumberPopIn.vue'
 import SlidingTabs from '../components/common/SlidingTabs.vue'
+import { formatLocaleDateTime, t } from '../i18n'
 import { navigateTo } from '../router'
 import { ApiError } from '../services/api'
 import {
@@ -146,8 +147,7 @@ function openAction(item: ApiPortalNotification) {
 }
 
 function formatDate(iso: string | null | undefined): string {
-  if (!iso) return 'Recently'
-  return new Date(iso).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  return formatLocaleDateTime(iso, { dateStyle: 'medium', timeStyle: 'short' }, t('Recently'))
 }
 </script>
 

@@ -5,6 +5,7 @@ import UndoToast from './UndoToast.vue'
 import ModalTransition from '../common/ModalTransition.vue'
 import NumberPopIn from '../common/NumberPopIn.vue'
 import SlidingTabs from '../common/SlidingTabs.vue'
+import { formatLocaleDate } from '../../i18n'
 import { ApiError } from '../../services/api'
 import {
   createAdminUserApi,
@@ -663,7 +664,7 @@ onMounted(() => {
                 </span>
               </td>
               <td class="px-4 py-3.5 text-[#6B7280] whitespace-nowrap">
-                {{ u.created_at ? new Date(u.created_at).toLocaleDateString() : '—' }}
+                {{ formatLocaleDate(u.created_at) }}
               </td>
               <td class="px-5 py-3.5 text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-2">
