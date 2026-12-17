@@ -294,6 +294,15 @@ function resolveAuthorizedPath(rawPath: string): string {
   return normalizedInput
 }
 
+function syncDocumentTitleForPath(targetPath: string): void {
+  if (typeof document === 'undefined') return
+  const matched = routes.find((r) => r.path === targetPath) ?? routes[0]
+  if (matched) {
+    ;(document as unknown as { __origTitle?: string }).__origTitle = matched.title
+    document.title = t(matched.title)
+  }
+}
+
 const initialRawPath =
   typeof window !== 'undefined' ? window.location.pathname || '/' : '/'
 const initialPath = resolveAuthorizedPath(initialRawPath)
@@ -301,6 +310,8 @@ const initialPath = resolveAuthorizedPath(initialRawPath)
 if (typeof window !== 'undefined' && initialPath !== initialRawPath) {
   window.history.replaceState({}, '', initialPath)
 }
+
+syncDocumentTitleForPath(initialPath)
 
 const previousPath = ref<string | null>(null)
 const currentPath = ref<string>(initialPath)
@@ -324,6 +335,7 @@ if (typeof window !== 'undefined') {
     currentPath.value = allowedPath
     currentQuery.value = window.location.search || ''
     currentHash.value = window.location.hash || ''
+    syncDocumentTitleForPath(allowedPath)
   })
 }
 
@@ -352,11 +364,7 @@ export function navigateTo(target: string): void {
   currentQuery.value = normalizedQuery
   currentHash.value = normalizedHash
 
-  const matched = routes.find((r) => r.path === normalizedPath) ?? routes[0]
-  if (matched) {
-    ;(document as unknown as { __origTitle?: string }).__origTitle = matched.title
-    document.title = t(matched.title)
-  }
+  syncDocumentTitleForPath(normalizedPath)
 
   if (normalizedHash) {
     setTimeout(() => scrollToSection(normalizedHash), 60)

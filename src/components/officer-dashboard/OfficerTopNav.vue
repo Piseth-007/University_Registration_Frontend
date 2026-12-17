@@ -1,4 +1,7 @@
 <script setup lang="ts">
+import { computed } from 'vue'
+import { useRoute } from '../../router'
+import { userRoleName } from '../../stores/auth'
 import type {
   OfficerNavId,
   OfficerNotificationDropdownItem,
@@ -40,6 +43,12 @@ const emit = defineEmits<{
   (e: 'select-nav', id: OfficerNavId): void
   (e: 'logout'): void
 }>()
+
+const { path } = useRoute()
+
+const isAdmin = computed(
+  () => userRoleName.value === 'admin' || path.value.startsWith('/admin'),
+)
 
 </script>
 
@@ -204,7 +213,7 @@ const emit = defineEmits<{
             class="px-4 py-3 bg-[#FAFAFB] border-b border-[#EBECEF] flex items-center justify-between"
           >
             <span class="text-[12.5px] font-bold text-[#252525]">
-              Officer Notifications
+              {{ isAdmin ? 'Admin Notifications' : 'Officer Notifications' }}
             </span>
             <button
               type="button"
@@ -246,7 +255,7 @@ const emit = defineEmits<{
                 emit('close-dropdowns')
               "
             >
-              View All Staff Alerts →
+              {{ isAdmin ? 'View All Admin Alerts →' : 'View All Staff Alerts →' }}
             </button>
           </div>
           </div>
@@ -306,7 +315,9 @@ const emit = defineEmits<{
           <div class="px-3.5 py-2.5 border-b border-[#EBECEF]">
             <p class="text-[13px] font-bold text-[#252525]">{{ officerName }}</p>
             <p class="text-[11px] font-semibold text-[#781D2B] mt-0.5">{{ roleTitle }}</p>
-            <p class="text-[11px] text-[#6B7280] mt-0.5">Officer ID: {{ officerId }}</p>
+            <p class="text-[11px] text-[#6B7280] mt-0.5">
+              {{ isAdmin ? 'Admin ID:' : 'Officer ID:' }} {{ officerId }}
+            </p>
           </div>
 
           <button
@@ -317,7 +328,7 @@ const emit = defineEmits<{
               emit('close-dropdowns')
             "
           >
-            Officer Profile &amp; Security
+            {{ isAdmin ? 'Admin Profile & Security' : 'Officer Profile & Security' }}
           </button>
 
           <div class="my-1 border-t border-[#EBECEF]"></div>
@@ -327,7 +338,7 @@ const emit = defineEmits<{
             class="w-full px-3.5 py-2 text-left text-[12.5px] font-semibold text-[#781D2B] hover:bg-[#FDF2F4] cursor-pointer"
             @click="emit('logout')"
           >
-            Logout Staff Session
+            {{ isAdmin ? 'Logout Admin Session' : 'Logout Staff Session' }}
           </button>
           </div>
         </MenuDropdownTransition>

@@ -28,6 +28,9 @@ export const khmerTranslationsStaffPortal: Record<string, string> = {
   'View All Staff Alerts': 'មើលការជូនដំណឹងបុគ្គលិកទាំងអស់',
   'Officer Profile & Security': 'ប្រវត្តិរូបមន្ត្រី និងសុវត្ថិភាព',
   'Logout Staff Session': 'ចាកចេញពីសម័យបុគ្គលិក',
+  'Admin Notifications': 'ការជូនដំណឹងអ្នកគ្រប់គ្រង',
+  'View All Admin Alerts': 'មើលការជូនដំណឹងអ្នកគ្រប់គ្រងទាំងអស់',
+  'Logout Admin Session': 'ចាកចេញពីសម័យអ្នកគ្រប់គ្រង',
   'Staff Operations Menu': 'ម៉ឺនុយប្រតិបត្តិការបុគ្គលិក',
   'System Administration': 'ការគ្រប់គ្រងប្រព័ន្ធ',
   'System Administrator': 'អ្នកគ្រប់គ្រងប្រព័ន្ធ',
@@ -530,7 +533,7 @@ export const khmerTranslationsStaffPortal: Record<string, string> = {
   // Officer Profile View
   'Assigned Scope': 'វិសាលភាពដែលបានចាត់តាំង',
   'Profile Photo': 'រូបថតប្រវត្តិរូប',
-  'Upload Profile Photo': 'ផ្ទុកឡើងរូបថតប្រវត្តិរូប',
+  'Upload Profile Photo': 'ផ្លាស់ប្ដូររូបថត',
   'JPG, PNG, or WEBP • Max 2MB': 'JPG, PNG ឬ WEBP • អតិបរមា 2MB',
   'Loading profile': 'កំពុងផ្ទុកប្រវត្តិរូប',
   'Account Details & Preferences': 'ព័ត៌មានលម្អិតគណនី និងចំណូលចិត្ត',
@@ -733,9 +736,10 @@ export const khmerTranslationsStaffPortal: Record<string, string> = {
   'KHR Rate (per $1)': 'អត្រាប្តូរប្រាក់រៀល (ក្នុង ១ ដុល្លារ)',
   'QR Expiry (min)': 'រយៈពេលផុតកំណត់ QR (នាទី)',
   'Bakong Open API JWT Token (Optional — enables automatic payment detection)':
-    'Bakong Open API JWT Token (ជម្រើសបន្ថែម — បើកការរកឃើញការបង់ប្រាក់ស្វ័យប្រវត្តិ)',
+    'ថូខឹន Bakong Open API JWT (ជម្រើសបន្ថែម — បើកការផ្ទៀងផ្ទាត់ការបង់ប្រាក់ស្វ័យប្រវត្តិ)',
   'Paste Bakong Open API JWT token (leave blank to use payment slip upload)':
-    'បិទភ្ជាប់ Bakong Open API JWT token (ទុកទទេដើម្បីប្រើការផ្ទុកឡើងវិក្កយបត្រ)',
+    'បិទភ្ជាប់ថូខឹន Bakong Open API JWT (ទុកទទេដើម្បីប្រើការផ្ទុកឡើងវិក្កយបត្រ)',
+  'Phnom Penh': 'ភ្នំពេញ',
   'Save Admin Settings': 'រក្សាទុកការកំណត់អ្នកគ្រប់គ្រង',
   'Unable to load system settings.': 'មិនអាចផ្ទុកការកំណត់ប្រព័ន្ធបានទេ។',
   'Intake & system settings saved successfully.': 'បានរក្សាទុកការកំណត់វគ្គទទួលពាក្យ និងប្រព័ន្ធដោយជោគជ័យ។',
@@ -759,6 +763,27 @@ export const khmerTranslationsStaffPortal: Record<string, string> = {
   'application.approved': 'បានអនុម័តពាក្យសុំ',
   'application.rejected': 'បានបដិសេធពាក្យសុំ',
   'examination.published': 'បានផ្សព្វផ្សាយលទ្ធផលប្រឡង',
+  'faculty.created': 'បានបង្កើតមហាវិទ្យាល័យ',
+  'faculty.updated': 'បានកែប្រែមហាវិទ្យាល័យ',
+  'faculty.deleted': 'បានលុបមហាវិទ្យាល័យ',
+  'major.created': 'បានបង្កើតជំនាញ',
+  'major.updated': 'បានកែប្រែជំនាញ',
+  'major.deleted': 'បានលុបជំនាញ',
+  'SystemSetting': 'ការកំណត់ប្រព័ន្ធ',
+  'Updated university intake and system settings.':
+    'បានធ្វើបច្ចុប្បន្នភាពវគ្គទទួលពាក្យ និងការកំណត់ប្រព័ន្ធសាកលវិទ្យាល័យ។',
+  'You cannot remove your own administrator role.':
+    'អ្នកមិនអាចដកតួនាទីអ្នកគ្រប់គ្រងរបស់ខ្លួនឯងបានទេ។',
+  'You cannot delete your own account.': 'អ្នកមិនអាចលុបគណនីរបស់ខ្លួនឯងបានទេ។',
+  'Unable to connect to the authentication server. Please verify that the backend API is running.':
+    'មិនអាចភ្ជាប់ទៅម៉ាស៊ីនមេបានទេ។ សូមពិនិត្យថាប្រព័ន្ធខាងក្រោយ (API) កំពុងដំណើរការ។',
+  'Diploma / Foundation': 'បរិញ្ញាបត្ររង / ឆ្នាំមូលដ្ឋាន',
+  'Associate Degree': 'បរិញ្ញាបត្ររង',
+  'Doctorate / PhD': 'បណ្ឌិត (PhD)',
+  'Development Studies': 'សិក្សាអភិវឌ្ឍន៍',
+  'Humanities': 'មនុស្សសាស្ត្រ',
+  'Social Sciences': 'វិទ្យាសាស្ត្រសង្គម',
+  'Test Admin': 'អ្នកគ្រប់គ្រងសាកល្បង',
 
   // Backend Seeded Faculties, Short Names, Majors & Descriptions
   'Engineering': 'វិស្វកម្ម',
